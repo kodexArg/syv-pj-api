@@ -1,23 +1,23 @@
 # ADR-001: Stack — FastAPI + uv + async-first
 
-**Estado:** aceptado · **Fecha:** 2026-06-14
+**Status:** accepted · **Date:** 2026-06-14
 
-**Decisión:** el motor se implementa con **FastAPI + Pydantic** sobre **Python
-3.13**, gestionado con **`uv`**, en estilo **`async`-first** (todo handler es
-`async def`).
+**Decision:** the engine is built with **FastAPI + Pydantic** on **Python 3.13**,
+managed with **`uv`**, in an **`async`-first** style (every handler is `async def`).
 
-**Razón:** FastAPI da ASGI nativo y validación por Pydantic (el contrato como
-código); `async`-first encaja con el _event loop_ del runtime de Cloudflare
-Workers y con el I/O futuro (LLM vía `env.AI`, almacenamiento). `uv` es más
-rápido y reproducible que `pip` y es la política de la máquina.
+**Rationale:** FastAPI provides native ASGI and Pydantic validation (the contract
+as code); `async`-first fits the Cloudflare Workers runtime event loop and the
+future I/O (LLM via `env.AI`, storage). `uv` is faster and more reproducible than
+`pip`, and it is the machine policy.
 
-## Regla
+## Rule
 
-- Gestionar paquetes y entorno **solo con `uv`** (`uv add`, `uv run`, `uv sync`).
-  Nunca `pip` ni `requirements.txt` a mano.
-- Todo endpoint y toda operación de I/O del dominio se declara `async def`.
-- No introducir un framework web alternativo ni un ORM pesado sin un ADR que lo
-  reemplace; el dominio se mantiene agnóstico (ver [ADR-004](./adr-004-english-code-spanish-contract.md)).
+- Manage packages and the environment **with `uv` only** (`uv add`, `uv run`,
+  `uv sync`). Never `pip`, never a hand-written `requirements.txt`.
+- Every endpoint and every domain I/O operation is declared `async def`.
+- Do not introduce an alternative web framework or a heavy ORM without an ADR that
+  supersedes this one; the domain stays framework-agnostic
+  (see [ADR-004](./adr-004-english-code-spanish-contract.md)).
 
-✓ `async def get_personaje(...) -> Personaje:` · `uv add fastapi`
-✗ `def get_personaje(...)` (síncrono) · `pip install ...`
+✓ `async def get_character(...) -> Character:` · `uv add fastapi`
+✗ `def get_character(...)` (synchronous) · `pip install ...`

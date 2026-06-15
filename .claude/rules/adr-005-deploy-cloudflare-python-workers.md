@@ -1,43 +1,43 @@
-# ADR-005: Despliegue en Cloudflare Python Worker (sin Docker)
+# ADR-005: Deploy to a Cloudflare Python Worker (no Docker)
 
-**Estado:** aceptado — **diferido: fuera de scope hasta el final del proyecto** ·
-**Fecha:** 2026-06-14
+**Status:** accepted — **deferred: out of scope until the project is finished** ·
+**Date:** 2026-06-14
 
-**Decisión:** el motor se despliega como **Cloudflare Python Worker**
-(Pyodide/workerd): la app FastAPI corre como aplicación **ASGI** y se publica con
-**`wrangler`**. **No se usa Docker.**
+**Decision:** the engine is deployed as a **Cloudflare Python Worker**
+(Pyodide/workerd): the FastAPI app runs as an **ASGI** application and ships via
+**`wrangler`**. **No Docker.**
 
-> [!important] Fija el destino, no habilita el trabajo
-> Esta decisión congela el **destino** de despliegue. Su **ejecución está fuera de
-> scope hasta que la API esté completa y verde** — se documenta como intención
-> futura, no como trabajo activo. Nada de Cloudflare/`wrangler` se implementa
-> antes de terminar el resto.
+> [!important] Fixes the target, does not enable the work
+> This decision freezes the deployment **target**. Its **execution is out of scope
+> until the API is complete and green** — documented as future intent, not active
+> work. Nothing about Cloudflare/`wrangler` is implemented before the rest is done.
 
-**Razón:** la lógica es Python puro y agnóstica, sin dependencias nativas
-pesadas → encaja en el runtime Pyodide. El binding nativo **`env.AI`** (Workers
-AI) es el camino directo para la futura generación de prosa por LLM (fase 4 de
-`GET /generar` en `API.md`): ese es el "worker de AI" anticipado, sin servicio
-aparte. El deploy es el más simple posible — `wrangler deploy`, sin build de
-imagen, sin plan Paid de Containers, sin latencia de aprovisionamiento.
+**Rationale:** the logic is pure, framework-agnostic Python with no heavy native
+dependencies → it fits the Pyodide runtime. The native **`env.AI`** (Workers AI)
+binding is the direct path for the future LLM prose generation (the prose phase of
+the generation flow / `GET /generar`): the anticipated "AI worker", with no
+separate service. The deploy is as simple as possible — `wrangler deploy`, no image
+build, no Containers Paid plan, no provisioning latency.
 
-## Consecuencias
+## Consequences
 
-- **`uv`** gestiona el entorno **local** de dev/test ([ADR-001](./adr-001-stack-fastapi-uv-async.md));
-  el empaquetado al Worker sigue las reglas de Pyodide (wheels puros / provistos).
-- `wrangler.jsonc` declara el entrypoint del Worker y, cuando llegue la prosa
-  LLM, `"ai": { "binding": "AI" }` → se consume como `env.AI.run("@cf/...")`.
-- El symlink `API.md` resuelve en tiempo de _bundle_ porque el deploy se arma
-  desde el vault, con `syv-pj` presente como repo hermano
+- **`uv`** manages the **local** dev/test environment
+  ([ADR-001](./adr-001-stack-fastapi-uv-async.md)); bundling to the Worker follows
+  Pyodide rules (pure / provided wheels).
+- `wrangler.jsonc` declares the Worker entrypoint and, when LLM prose arrives,
+  `"ai": { "binding": "AI" }` → consumed as `env.AI.run("@cf/...")`.
+- The `API.md` symlink resolves at bundle time because the deploy is built from the
+  vault, with `syv-pj` present as a sibling repo
   ([ADR-003](./adr-003-api-md-read-only.md)).
 
-## Regla
+## Rule
 
-- **No** introducir un `Dockerfile` ni `containers` en `wrangler` mientras la
-  ruta Python Worker sea viable.
-- **Escape hatch (único reingreso de Docker):** si una dependencia no tiene wheel
-  compatible con Pyodide, o se chocan límites de CPU/memoria/tiempo, **detenerse y
-  registrar un ADR** que cambie a **Cloudflare Containers** (Dockerfile, plan
-  Paid, Durable Object de enlace). No saltar a Docker sin ese ADR.
+- Do **not** introduce a `Dockerfile` or a `wrangler` `containers` block while the
+  Python Worker path is viable.
+- **Escape hatch (the only re-entry of Docker):** if a dependency has no
+  Pyodide-compatible wheel, or runtime CPU/memory/time limits are hit, **stop and
+  record an ADR** that switches to **Cloudflare Containers** (Dockerfile, Paid plan,
+  linking Durable Object). Do not jump to Docker without that ADR.
 
-✓ `wrangler deploy` de un Python Worker con `env.AI` para la prosa
-✗ agregar un `Dockerfile` "por las dudas" antes de toparse con un límite real
+✓ `wrangler deploy` of a Python Worker with `env.AI` for the prose
+✗ adding a `Dockerfile` "just in case" before hitting a real limit

@@ -1,23 +1,24 @@
-# ADR-002: TDD contract-first sobre `API.md`
+# ADR-002: Contract-first TDD against `API.md`
 
-**Estado:** aceptado · **Fecha:** 2026-06-14
+**Status:** accepted · **Date:** 2026-06-14
 
-**Decisión:** se programa con **TDD dirigido por el contrato**. Cada endpoint
-nace de un test que codifica su contrato en [`API.md`](../../API.md) **antes** de
-escribir el handler.
+**Decision:** development is **contract-driven TDD**. Every endpoint starts from a
+test that encodes its contract in [`API.md`](../../API.md) **before** the handler
+is written.
 
-**Razón:** `API.md` es la SSOT del contrato HTTP. Si el test afirma el contrato,
-el rojo→verde garantiza que la implementación lo cumple, no que lo reinventa.
+**Rationale:** `API.md` is the SSOT of the HTTP contract. If the test asserts the
+contract, the red→green cycle guarantees the implementation honors it instead of
+reinventing it.
 
-## Regla
+## Rule
 
-- Ningún handler se escribe sin un test que **falle primero** y afirme: método y
-  ruta exactos, código de estado (incluidos los `404`/`409` del contrato), y la
-  forma de la respuesta con sus nombres de campo `snake_case_castellano`
-  (ver [ADR-004](./adr-004-english-code-spanish-contract.md)).
-- La meta de cobertura son los **11 endpoints** de la tabla §6 de `API.md`.
-- Si el test y `API.md` discrepan, **manda `API.md`** — se corrige el test, no el
-  contrato (que además es read-only: [ADR-003](./adr-003-api-md-read-only.md)).
+- No handler is written without a test that **fails first** and asserts: the exact
+  method and route, the status code (including the `404`/`409` cases in the
+  contract), and the response shape with its `snake_case_castellano` field names
+  (see [ADR-004](./adr-004-english-code-spanish-contract.md)).
+- The coverage target is the **11 endpoints** in `API.md` §6.
+- If a test and `API.md` disagree, **`API.md` wins** — fix the test, not the
+  contract (which is also read-only: [ADR-003](./adr-003-api-md-read-only.md)).
 
-✓ test de `409` para combinación de `tag` inviable en `GET /personaje`, antes del handler
-✗ implementar el handler y después "agregarle tests"
+✓ a `409` test for an infeasible `tag` combination on `GET /personaje`, before the handler
+✗ implementing the handler and "adding tests" afterwards

@@ -14,6 +14,9 @@ implementación de la spec [`syv-pj`](../syv-pj/). **Agnóstico al frontend.**
 
 - **Stack:** FastAPI + Pydantic, Python 3.13, `async`-first; `uv`, nunca `pip`.
   → [ADR-001](./.claude/rules/adr-001-stack-fastapi-uv-async.md)
+- **Estructura:** ports-and-adapters — dominio agnóstico + pipeline de 8 fases;
+  la frontera async vive aislada en el puerto de prosa (`ProseProvider`).
+  → [ADR-006](./.claude/rules/adr-006-package-structure-ports-adapters.md)
 - **TDD contract-first:** ningún handler sin un test que falle primero, derivado
   de `API.md`. → [ADR-002](./.claude/rules/adr-002-tdd-contract-first.md)
 - **`API.md` es SOLO LECTURA** desde acá (symlink a `../syv-pj/API.md`, SSOT del

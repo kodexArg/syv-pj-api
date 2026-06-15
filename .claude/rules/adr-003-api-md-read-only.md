@@ -1,24 +1,28 @@
-# ADR-003: `API.md` es solo lectura desde este repo
+# ADR-003: `API.md` is read-only from this repo
 
-**Estado:** aceptado · **Fecha:** 2026-06-14
+**Status:** accepted · **Date:** 2026-06-14
 
-**Decisión:** [`API.md`](../../API.md) es un **symlink** a `../syv-pj/API.md`, la
-SSOT del contrato. Desde `kdx-pj-api` es **estrictamente de solo lectura**. La
-misma restricción cubre cualquier destino dentro de `../syv-pj/` (`MODEL.md`,
-`docs/*`).
+**Decision:** [`API.md`](../../API.md) is a **symlink** to `../syv-pj/API.md`, the
+SSOT of the contract. From `kdx-pj-api` it is **strictly read-only**. The same
+restriction covers any target inside `../syv-pj/` (`MODEL.md`, `docs/*`).
 
-**Razón:** la fuente de verdad vive en `syv-pj`. Editar a través del symlink
-escribe en la SSOT y la corrompe silenciosamente. La separación spec↔implementación
-solo se sostiene si la implementación nunca toca la spec.
+**Rationale:** the source of truth lives in `syv-pj`. Editing through the symlink
+writes into the SSOT and corrupts it silently. The spec↔implementation split only
+holds if the implementation never touches the spec.
 
-## Regla (restricción para el agente)
+## Rule (agent restriction)
 
-- **NUNCA** editar, mover, renombrar ni reescribir `API.md` ni su destino real
-  `../syv-pj/API.md` (ni ningún archivo de `../syv-pj/`) desde una tarea en este
-  repo. Tampoco `Write`/`Edit` sobre el path del symlink.
-- Si el contrato necesita cambiar: **detenerse** y pedir orden explícita para
-  editar en `syv-pj`. El cambio se hace allá, no acá.
-- Leer `API.md` para derivar tests y tipos: **siempre permitido**.
+- **NEVER** edit, move, rename, or rewrite `API.md`, its real target
+  `../syv-pj/API.md`, or any file under `../syv-pj/` from a task in this repo. No
+  `Write`/`Edit` on the symlink path either.
+- **If the contract needs to change, STOP and explicitly ASK THE USER to change the
+  original contract in `syv-pj` (`API.md`).** Clearly state which route/field/rule
+  must change and why, then wait for the user's explicit instruction. The change is
+  made in `syv-pj`, by the user's order — **never unilaterally from here, and never
+  worked around silently.**
+- Reading `API.md` to derive tests and types is **always allowed**.
 
-✓ `Read API.md` para escribir un test del contrato
-✗ `Edit API.md` para "ajustar" una ruta o un campo desde kdx-pj-api
+✓ `Read API.md` to write a contract test
+✓ "The contract needs X, which I can't change here — do you want to update `syv-pj/API.md`?"
+✗ `Edit API.md` to "adjust" a route or field from kdx-pj-api
+✗ silently coding around a contract gap instead of asking the user

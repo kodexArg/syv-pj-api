@@ -18,7 +18,9 @@ esa base verde se construye todo lo demás.
 - [ ] Entorno de dev/test con `uv`: `pytest`, `httpx` (cliente ASGI),
       `pytest-asyncio`, `ruff`. → [ADR-001](./.claude/rules/adr-001-stack-fastapi-uv-async.md)
 - [ ] App FastAPI mínima + test que afirme **`200`** — el "hello world" verde.
-- [ ] Layout del paquete: dominio agnóstico separado del borde FastAPI.
+- [ ] Esqueleto **ports-and-adapters**: `domain/`, `generation/phases/`, `ports/`,
+      `adapters/` (con `prose/stub.py`), `api/`, `resources/`, `tests/`.
+      → [ADR-006](./.claude/rules/adr-006-package-structure-ports-adapters.md)
 - [ ] Arnés de tests que afirme rutas, status y `snake_case_castellano` _verbatim_
       contra `API.md`. → [ADR-004](./.claude/rules/adr-004-english-code-spanish-contract.md)
 
@@ -33,9 +35,11 @@ de menos a más acoplado:
 - [ ] **`GET /personaje`** — efímero determinístico por `(semilla, faccion, rango)`,
       campos derivados, poda por `campos=`, filtro `tag` en Y lógico, `409` si la
       combinación es inviable.
-- [ ] **`GET /generar`** — las 4 fases procedurales; equivalente de `GET /personaje`.
-      La fase 4 (prosa) se expone como un **puerto de dominio**; su adaptador LLM
-      concreto (Workers AI) queda diferido — ver _Fuera de scope_ abajo.
+- [ ] **`GET /generar`** — el pipeline procedural completo; equivalente de
+      `GET /personaje`. La prosa (fase final) se expone como puerto async
+      `ProseProvider` ([ADR-006](./.claude/rules/adr-006-package-structure-ports-adapters.md));
+      el adaptador stub sirve ahora, el de Workers AI queda diferido — ver
+      _Fuera de scope_ abajo.
 - [ ] **`POST /canonizar`** — persiste el efímero, slug `^[A-Z0-9]{8}$`, idempotente
       por `(semilla, faccion, rango)`. Depende de la Fase 2.
 - [ ] **`GET /personaje/{slug}`** y **`GET /personaje/{slug}/historial`** — lectura

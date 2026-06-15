@@ -1,27 +1,26 @@
-# ADR-004: Inglés en el código, contrato en castellano
+# ADR-004: English in the code, Spanish in the contract
 
-**Estado:** aceptado · **Fecha:** 2026-06-14
+**Status:** accepted · **Date:** 2026-06-14
 
-**Decisión:** el **código** va en **inglés estricto**; la **superficie HTTP**
-reproduce _verbatim_ el contrato de [`API.md`](../../API.md), que está en
-`snake_case_castellano` (castellano rioplatense).
+**Decision:** the **code** is in **strict English**; the **HTTP surface**
+reproduces the [`API.md`](../../API.md) contract **verbatim**, which is in
+`snake_case_castellano` (Rioplatense Spanish).
 
-**Razón:** es una API — el estándar de industria es código en inglés
-(mantenible, idiomático). Pero el contrato público es la SSOT en castellano y
-**no se traduce**: traducirlo rompería a todos los clientes y divergiría de
-`syv-pj`.
+**Rationale:** this is an API — the industry standard is English code (maintainable,
+idiomatic). But the public contract is the SSOT in Spanish and is **not
+translated**: translating it would break every client and diverge from `syv-pj`.
 
-## Regla
+## Rule
 
-- **Inglés:** identificadores, funciones, clases, comentarios, docstrings,
-  nombres de tests y mensajes de error internos.
-- **Castellano _verbatim_ desde `API.md`:** rutas (`/personaje`, `/canonizar`,
-  `/meta/facciones`) y nombres de campos de request/response (`identidad.slug`,
+- **English:** identifiers, functions, classes, comments, docstrings, test names,
+  and internal error messages.
+- **Spanish, verbatim from `API.md`:** routes (`/personaje`, `/canonizar`,
+  `/meta/facciones`) and request/response field names (`identidad.slug`,
   `atributos.fis`, `metadatos.canonizado_en`, `historial`).
-- El mapeo dominio↔inglés ↔ contrato-castellano vive en la capa de borde; usar
-  `alias`/`serialization_alias` de Pydantic si el modelo interno difiere del
-  nombre del contrato. El JSON expuesto **siempre** usa los nombres del contrato.
+- The domain↔English ↔ contract-Spanish mapping lives in the edge layer; use
+  Pydantic `alias`/`serialization_alias` when the internal model name differs from
+  the contract name. The exposed JSON **always** uses the contract names.
 
 ✓ `class Character(BaseModel): identity: Identity = Field(alias="identidad")`
-✓ ruta `@app.get("/personaje")`
-✗ ruta `@app.get("/character")` · ✗ campo de respuesta `metadata.canonized_at`
+✓ route `@app.get("/personaje")`
+✗ route `@app.get("/character")` · ✗ response field `metadata.canonized_at`
