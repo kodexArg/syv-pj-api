@@ -12,7 +12,7 @@
     - test: 43 tests passing, all contracts green
 - group: rules-names-migration
   priority: high
-  commit: pending
+  commit: dad39d1
   changes:
     - refactor(resources): resources/reglas.yaml → per-key markdown leaves under resources/reglas/<clave>.md (frontmatter: clave, valor)
     - refactor(resources): resources/nombres_{mujeres,varones}.yaml introduced; schema: entries with weighted apodos_patrones
