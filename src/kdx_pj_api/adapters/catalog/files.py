@@ -3,6 +3,8 @@
 JSON for structured config (factions, ranks, rules, tag catalogs), plain text
 for the name deposits (`Nombre|Apodo` per line). Everything is loaded once and
 cached; the files are data, not code (ADR-006).
+
+Vault: #syv/tags · [[sistema-tags]]
 """
 
 from __future__ import annotations

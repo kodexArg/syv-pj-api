@@ -1,4 +1,7 @@
-"""FastAPI application factory — composes the ASGI app and mounts the routers."""
+"""FastAPI application factory — composes the ASGI app and mounts the routers.
+
+Vault: #syv/pj/api · [[API]]
+"""
 
 from __future__ import annotations
 

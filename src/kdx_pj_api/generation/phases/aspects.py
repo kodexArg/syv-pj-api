@@ -3,6 +3,8 @@
 Quota by rank, weighted by `peso_narrativo`, respecting `requires`/`excluye` and
 biased by age. Campaign states (salud/moral/mental) are NOT drawn at birth; the
 only fixed state is `estado.disponible`.
+
+Vault: #syv/pj/generacion #syv/contratos · [[generacion-procedural]] [[contratos]] [[sistema-tags]]
 """
 
 from __future__ import annotations

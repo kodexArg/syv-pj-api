@@ -1,4 +1,7 @@
-"""Routes under `/personaje` (API.md §1)."""
+"""Routes under `/personaje` (API.md §1).
+
+Vault: #syv/pj/api · [[API]]
+"""
 
 from __future__ import annotations
 

@@ -2,6 +2,8 @@
 
 Generation (with tag filtering and the 409 inviable case), canonization (with
 seed idempotency), event application, and unique encounter plates.
+
+Vault: #syv/pj/api #syv/pj/historial · [[API]] [[historial]] [[casos-de-uso]]
 """
 
 from __future__ import annotations

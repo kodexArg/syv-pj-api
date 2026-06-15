@@ -1,6 +1,8 @@
 """Map the domain `Character` to the Spanish contract dict, and prune by `campos`.
 
 Keeps the English-domain ↔ Spanish-contract mapping in one place (ADR-004).
+
+Vault: #syv/pj/api #syv/pj/model · [[API]] [[MODEL]]
 """
 
 from __future__ import annotations

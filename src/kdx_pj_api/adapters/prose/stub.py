@@ -4,6 +4,8 @@ Implements `ProseProvider` without any model. Returns 120-200 words of lorem
 ipsum, lightly anchored with the character's name and any caller `metadatos`
 (e.g. a fixed origin) so the metadata path is exercised end to end. The real
 Workers AI adapter will drop in beside this one (ADR-005/006).
+
+Vault: #syv/pj/generacion · [[generacion-procedural]]
 """
 
 from __future__ import annotations

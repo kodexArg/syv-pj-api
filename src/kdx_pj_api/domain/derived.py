@@ -2,6 +2,8 @@
 
 Single source for `es_canon`, `fatiga_max`, `moral_max`, `fza_aportada`,
 `filiacion`. Recomputed on every read so they cannot drift from the sheet.
+
+Vault: #syv/pj/model #syv/pj/atributos · [[MODEL]] [[atributos]] [[hoja-personaje]]
 """
 
 from __future__ import annotations

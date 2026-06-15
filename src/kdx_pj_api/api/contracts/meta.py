@@ -1,4 +1,7 @@
-"""Contract models for the /meta/* catalog routes (API.md §4-5)."""
+"""Contract models for the /meta/* catalog routes (API.md §4-5).
+
+Vault: #syv/pj/api · [[API]] [[sistema-tags]]
+"""
 
 from __future__ import annotations
 

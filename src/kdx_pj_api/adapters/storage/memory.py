@@ -3,6 +3,8 @@
 Process-local; nothing survives a restart. This is the development seam behind
 the storage port — the deferred Cloudflare adapter (D1/KV/DO) replaces it later
 without the domain noticing (ADR-005/006).
+
+Vault: #syv/pj/model · [[MODEL]]
 """
 
 from __future__ import annotations

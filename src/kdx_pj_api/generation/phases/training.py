@@ -2,6 +2,8 @@
 
 A deterministic base by rank, a subfaction-biased extra, and the skill the
 operative role implies. First layer of drawn tags.
+
+Vault: #syv/pj/generacion #syv/habilidades · [[generacion-procedural]] [[contratos]]
 """
 
 from __future__ import annotations

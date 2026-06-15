@@ -2,6 +2,8 @@
 
 Tags use dot notation `<category>[.<subcategory>].<slug>` (sistema-tags §2).
 The list is NOT a multiset: on an exact repeat the last value wins.
+
+Vault: #syv/tags · [[sistema-tags]]
 """
 
 from __future__ import annotations

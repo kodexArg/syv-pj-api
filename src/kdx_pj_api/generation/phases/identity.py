@@ -1,6 +1,8 @@
 """Phase 2 — Identity: gender, age, name, nickname.
 
 Draws from the name deposits, honoring any age range Phase 1 imposed. Pure compute.
+
+Vault: #syv/pj/generacion · [[generacion-procedural]] [[hoja-personaje]]
 """
 
 from __future__ import annotations

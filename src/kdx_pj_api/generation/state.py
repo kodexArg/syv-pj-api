@@ -2,6 +2,8 @@
 
 Each phase reads what earlier phases fixed and appends to `tags`. The pipeline
 turns the final state into a domain `Character`.
+
+Vault: #syv/pj/procedural · [[generacion-procedural]]
 """
 
 from __future__ import annotations

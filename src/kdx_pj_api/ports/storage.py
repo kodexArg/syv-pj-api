@@ -3,6 +3,8 @@
 Deferred tech (D1/KV/Durable Objects) sits behind this seam (ADR-005/006). The
 in-memory adapter implements it for local dev and tests; a Cloudflare adapter
 arrives later without touching the domain.
+
+Vault: #syv/pj/model · [[MODEL]]
 """
 
 from __future__ import annotations

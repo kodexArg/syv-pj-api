@@ -4,6 +4,8 @@ Plain dataclasses, English identifiers (ADR-004). The Spanish contract surface
 lives at the edge (api/contracts). The persisted shape mirrors MODEL.md §1:
 identity, attributes, the flat tag list, the frozen story, the append-only
 history, audit metadata and the opaque `extras` escape hatch.
+
+Vault: #syv/pj/model #syv/pj/esquema #syv/pj/nucleo · [[MODEL]] [[hoja-personaje]]
 """
 
 from __future__ import annotations

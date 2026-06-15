@@ -4,6 +4,8 @@ Every quantitative rule (weights, tables, quotas, name deposits, tag catalogs)
 lives in `resources/` as data, not code (ADR-006). The pipeline and the /meta
 routes read through this port; the file adapter is the only thing that knows
 where the files are.
+
+Vault: #syv/tags #syv/pj/model · [[sistema-tags]] [[MODEL]]
 """
 
 from __future__ import annotations

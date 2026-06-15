@@ -2,6 +2,8 @@
 
 Situates the character in the chain of subordination. Sets the constraints
 (age range) that Phase 2 must respect. Pure compute.
+
+Vault: #syv/pj/generacion · [[generacion-procedural]] [[diegesis]]
 """
 
 from __future__ import annotations

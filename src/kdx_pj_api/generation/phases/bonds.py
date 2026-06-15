@@ -3,6 +3,8 @@
 Pure procedural generation seeds only the base loyalty to one's own faction —
 the floor of subordination. Allies and nemeses are earned in campaign, not at
 birth, so none are drawn here.
+
+Vault: #syv/pj/generacion #syv/pj/vinculos · [[generacion-procedural]] [[lealtad]] [[nemesis-y-aliados]]
 """
 
 from __future__ import annotations

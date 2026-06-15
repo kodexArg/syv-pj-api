@@ -1,6 +1,8 @@
 """Route `/generar` (API.md §2) — the full procedural flow.
 
 Semantically equivalent to GET /personaje; returns the same ephemeral payload.
+
+Vault: #syv/pj/api #syv/pj/generacion · [[API]] [[generacion-procedural]]
 """
 
 from __future__ import annotations

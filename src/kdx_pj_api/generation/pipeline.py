@@ -3,6 +3,8 @@
 Runs the phases in strict order (generacion-procedural). Phases 1-7 are pure and
 synchronous; the only `await` is the prose phase. Returns a fully-formed ephemeral
 `Character` (slug null, history empty, not canonized) plus the seed actually used.
+
+Vault: #syv/pj/generacion #syv/pj/procedural · [[generacion-procedural]]
 """
 
 from __future__ import annotations

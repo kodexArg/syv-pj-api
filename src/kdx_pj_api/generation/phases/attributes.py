@@ -2,6 +2,8 @@
 
 Zero randomness: a deterministic lookup on the rank's table in resources/. A
 character without a known rank falls to the `ciudadano` baseline.
+
+Vault: #syv/pj/atributos · [[atributos]] [[generacion-procedural]]
 """
 
 from __future__ import annotations

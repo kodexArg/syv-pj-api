@@ -3,6 +3,8 @@
 The last material layer before prose. Drawn per axis with a quota, weighted by
 `peso_sorteo` and biased toward role/faction/rank so the kit stays coherent
 (the designated marksman gets the long rifle, the recruit a worn carbine).
+
+Vault: #syv/pj/generacion · [[generacion-procedural]] [[sistema-tags]]
 """
 
 from __future__ import annotations

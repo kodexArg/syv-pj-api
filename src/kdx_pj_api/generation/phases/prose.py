@@ -2,6 +2,8 @@
 
 The single async boundary of the pipeline. Hands everything phases 1-7 fixed
 (plus optional caller metadata) to a `ProseProvider`. Volatile until canonized.
+
+Vault: #syv/pj/generacion · [[generacion-procedural]]
 """
 
 from __future__ import annotations

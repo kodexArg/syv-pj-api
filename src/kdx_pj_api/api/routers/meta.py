@@ -2,6 +2,8 @@
 
 Specific routes are declared BEFORE the generic `/meta/{categoria}` so they win
 the match (FastAPI resolves in declaration order).
+
+Vault: #syv/pj/api · [[API]] [[sistema-tags]]
 """
 
 from __future__ import annotations

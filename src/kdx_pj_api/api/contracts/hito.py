@@ -2,6 +2,8 @@
 
 `tipo` and `descripcion` are required; the rest defaults. `fecha` is stamped by
 the server when omitted.
+
+Vault: #syv/pj/api #syv/pj/historial · [[historial]] [[API]]
 """
 
 from __future__ import annotations
