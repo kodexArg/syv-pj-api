@@ -9,6 +9,10 @@ peso_sorteo: 3
 sesgo_faccion:
 - iglesia
 - inquisicion
+- exorcistas
+sesgo_rol:
+- rol.paranormal.exorcista
+- rol.oficio.predicador
 tags:
 - catalogo/equipo
 - equipo/crucifijo_consagrado

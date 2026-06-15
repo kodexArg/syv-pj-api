@@ -10,6 +10,9 @@ sesgo_faccion:
 - arpistas
 - los_hackers
 - los_criptografos
+sesgo_rol:
+- rol.oficio.tecnico
+- rol.oficio.hacker
 tags:
 - catalogo/equipo
 - equipo/sonda_voltaje

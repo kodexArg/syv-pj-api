@@ -10,6 +10,9 @@ sesgo_faccion:
 - los_criptografos
 - los_hackers
 - resistencia_subterranea
+sesgo_rol:
+- rol.oficio.tecnico
+- rol.oficio.hacker
 tags:
 - catalogo/equipo
 - equipo/herramientas_madera

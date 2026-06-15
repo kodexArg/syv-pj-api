@@ -7,8 +7,14 @@ descripcion: Vial de extracto procesado de efecto regenerativo documentado. Esca
 peso: 1
 peso_sorteo: 2
 sesgo_faccion:
-- guardianes_de_la_memoria
-- shipibo_conibo
+- curatores
+- sanidad
+- congregacion_caridad_divina
+sesgo_rol:
+- rol.oficio.medico
+- rol.oficio.boticario
+- rol.oficio.cirujano
+- rol.paranormal.sanador
 tags:
 - catalogo/equipo
 - equipo/pocion_sanadora

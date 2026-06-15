@@ -9,6 +9,11 @@ peso_sorteo: 2
 sesgo_faccion:
 - iglesia
 - alto_clero
+- curia_romana
+sesgo_rol:
+- rol.oficio.prelado
+- rol.oficio.cardenal
+- rol.oficio.predicador
 tags:
 - catalogo/equipo
 - equipo/banda_eclesiastica

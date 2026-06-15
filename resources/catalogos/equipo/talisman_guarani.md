@@ -9,6 +9,10 @@ peso_sorteo: 2
 sesgo_faccion:
 - kuna_mbarete
 - shipibo_conibo
+- los_umbanda
+sesgo_rol:
+- rol.paranormal.ritualista
+- rol.paranormal.curandero
 tags:
 - catalogo/equipo
 - equipo/talisman_guarani

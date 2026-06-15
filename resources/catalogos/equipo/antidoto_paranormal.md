@@ -7,9 +7,14 @@ descripcion: Compuesto de origen incierto. Revierte síntomas de contaminación 
 peso: 1
 peso_sorteo: 1
 sesgo_faccion:
-- exorcistas
-- guardianes_de_la_memoria
+- curatores
 - sanidad
+- congregacion_caridad_divina
+sesgo_rol:
+- rol.oficio.medico
+- rol.oficio.boticario
+- rol.oficio.cirujano
+- rol.paranormal.sanador
 tags:
 - catalogo/equipo
 - equipo/antidoto_paranormal

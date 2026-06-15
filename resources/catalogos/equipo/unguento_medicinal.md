@@ -7,9 +7,14 @@ descripcion: Pasta densa de hierbas procesadas y grasa. Cierra heridas menores, 
 peso: 1
 peso_sorteo: 3
 sesgo_faccion:
-- iglesia
-- los_umbanda
-- shipibo_conibo
+- curatores
+- sanidad
+- congregacion_caridad_divina
+sesgo_rol:
+- rol.oficio.medico
+- rol.oficio.boticario
+- rol.oficio.cirujano
+- rol.paranormal.sanador
 tags:
 - catalogo/equipo
 - equipo/unguento_medicinal

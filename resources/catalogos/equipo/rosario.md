@@ -8,6 +8,10 @@ peso: 1
 peso_sorteo: 4
 sesgo_faccion:
 - iglesia
+- congregacion_caridad_divina
+- alto_clero
+sesgo_rol:
+- rol.oficio.predicador
 tags:
 - catalogo/equipo
 - equipo/rosario

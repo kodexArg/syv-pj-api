@@ -35,6 +35,16 @@ def _tags_with(tags, prefix):
     return [t for t in tags if t == prefix or t.startswith(prefix + ".")]
 
 
+def _operative_role(tags):
+    return next((t for t in tags if t.startswith("rol.")), None)
+
+
+# Generic firearms have no faction/role bias; the role gate guards them.
+_GENERIC_FIREARMS = frozenset(
+    {f"equipo.arma.{s}" for s in ("fusil", "pistola_9mm", "rifle", "subfusil")}
+)
+
+
 # ── Phase 3 — attributes ────────────────────────────────────────────────────────
 
 def test_ranked_faction_gets_non_baseline_attributes():
@@ -94,12 +104,109 @@ def test_lealtad_tracks_the_faction():
     assert "lealtad.fuerzas_armadas" in char.tags
 
 
-# ── Phase 7 — equipment: equipo.arma.* ───────────────────────────────────────────
+# ── Phase 7 — equipment: equipo.arma.* + role-gated kit ──────────────────────────
 
-def test_armed_faction_gets_a_weapon():
-    for i in range(20):
+def test_combat_role_always_carries_a_weapon():
+    # The weapon now keys on the role gate: every COMBAT-role unit is armed.
+    surveyed = False
+    for i in range(80):
         char = _gen(f"arma-{i}", faccion="fuerzas_armadas")
-        assert _tags_with(char.tags, "equipo.arma"), "an armed unit always carries one weapon"
+        rol = _operative_role(char.tags)
+        if rol and rol.startswith("rol.combate."):
+            surveyed = True
+            assert _tags_with(char.tags, "equipo.arma"), "a combat-role unit carries a weapon"
+    assert surveyed, "the survey drew at least one combat role to check"
+
+
+def test_spiritual_faction_never_gets_a_generic_firearm():
+    # Pure spiritual factions (no combat roles, no firearm bias) draw NO generic
+    # firearm — the curandera/shaman is not handed an assault rifle.
+    for i in range(60):
+        char = _gen(f"spir-{i}", faccion="shipibo_conibo")
+        assert not (_GENERIC_FIREARMS & set(char.tags)), "a shaman draws no generic firearm"
+
+
+def test_thematic_kit_subcategories_are_reachable():
+    # ritual reaches spiritual units; medico reaches medics; herramienta reaches oficio.
+    reached = {"ritual": False, "medico": False, "herramienta": False}
+    for i in range(120):
+        for fac in ("shipibo_conibo", "arpistas", "iglesia", "guardianes_de_la_memoria"):
+            char = _gen(f"kit-{fac}-{i}", faccion=fac)
+            for sub in reached:
+                if _tags_with(char.tags, f"equipo.{sub}"):
+                    reached[sub] = True
+        if all(reached.values()):
+            break
+    assert all(reached.values()), f"thematic kit subcategories must be reachable: {reached}"
+
+
+# Slugs of the faction membership an equipo item is biased toward. Subfaction slugs
+# count as faction membership (curatores/sanidad belong to iglesia, dns to fuerzas).
+def _faction_membership(tags):
+    members = set()
+    for t in tags:
+        if t.startswith("faccion."):
+            members.add(t.split(".", 1)[1])
+        elif t.startswith("subfaccion."):
+            members.add(t.split(".", 1)[1])
+    return members
+
+
+# Every catalogued equipo item, indexed by its drawn tag, with its raw sesgo lists.
+def _equipo_by_tag():
+    index = {}
+    for e in CATALOG.categoria("equipo"):
+        tag = f"equipo.{e['subcategoria']}.{e['slug']}"
+        index[tag] = (set(e.get("sesgo_faccion", [])), set(e.get("sesgo_rol", [])))
+    return index
+
+
+def test_no_drawn_equipo_has_a_disjoint_faction_bias():
+    # The generalized thematic gate: across every faction, no unit may carry an
+    # equipo item whose faction bias is disjoint from {faccion, subfaccion} unless
+    # its operative role matches instead. A no-sesgo (generic) item is exempt.
+    index = _equipo_by_tag()
+    facs = sorted(f["slug"] for f in CATALOG.facciones())
+    checked = 0
+    for fac in facs:
+        for i in range(8):
+            char = _gen(f"gate-{fac}-{i}", faccion=fac)
+            members = _faction_membership(char.tags)
+            rol = _operative_role(char.tags)
+            for t in _tags_with(char.tags, "equipo"):
+                sesgo_fac, sesgo_rol = index.get(t, (set(), set()))
+                if not sesgo_fac and not sesgo_rol:
+                    continue  # generic item — drawable by anyone
+                checked += 1
+                faction_ok = bool(members & sesgo_fac)
+                role_ok = rol is not None and rol in sesgo_rol
+                assert faction_ok or role_ok, (
+                    f"{fac} drew {t} with bias faccion={sesgo_fac} rol={sesgo_rol} "
+                    f"disjoint from members={members} rol={rol}"
+                )
+    assert checked, "the survey must exercise at least one thematic item"
+
+
+def test_medic_role_unit_can_draw_a_medico_item():
+    # equipo.medico.* must be reachable: a sanidad/curatores medic-role unit draws
+    # a medico item across a seeded batch (the gate makes it eligible and the ×4
+    # subfaction-bias weight surfaces it).
+    _MEDIC_ROLES = ("rol.oficio.medico", "rol.oficio.boticario", "rol.oficio.cirujano", "rol.paranormal.sanador")
+    drew_medico = False
+    surveyed_medic = False
+    for sub in ("sanidad", "curatores"):
+        for i in range(120):
+            char = _gen(f"med-{sub}-{i}", faccion="iglesia", subfaccion=sub)
+            rol = _operative_role(char.tags)
+            if rol in _MEDIC_ROLES:
+                surveyed_medic = True
+                if _tags_with(char.tags, "equipo.medico"):
+                    drew_medico = True
+                    break
+        if drew_medico:
+            break
+    assert surveyed_medic, "the survey drew at least one medic-role unit to check"
+    assert drew_medico, "a medic-role unit must be able to draw an equipo.medico.* item"
 
 
 # ── Reproducibility — same seed → identical tags (behaviour-preserving) ──────────

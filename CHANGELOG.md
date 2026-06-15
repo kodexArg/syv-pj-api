@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- group: phase-7-equipment-and-role-training
+  priority: high
+  commit: pending
+  changes:
+    - feat(generation/equipo): thematic eligibility gate across all axes (arma · kit · vestidura); items with sesgo_faccion/sesgo_rol now drawable only by matching character membership; generic firearms gated to combat/militarized roles; every kit subcategoria (utilitario · herramienta · ritual · medico · insignia) reachable
+    - feat(reglas): entrenamiento_base_por_rango per-rango baselines (80+ units now trained, up from 3/80); habilidad_por_rol mapped to 5 real skills by exact rol slug
+    - fix(catalogos/equipo): sesgo_faccion/sesgo_rol routing added to ~30 thematic items (ritual · herramienta · medico · insignia); phantom factions corrected (uniforme_linea confederados → fuerzas_armadas, uniforme_rojo ejercito_rojo → resistencia_subterranea)
+    - refactor(resources/personajes): curated 16 examples down to 5 stereotyped anchors (severo · yara · cosme · iracema · luisa); migrated tags to sistema-tags game-tag form
+    - test: phase coherence + reproducibility; 56 tests passing
 - group: catalog-markdown-migration
   priority: high
   commit: e05a4b5

@@ -9,6 +9,10 @@ peso_sorteo: 2
 sesgo_faccion:
 - los_umbanda
 - shipibo_conibo
+- kuna_mbarete
+sesgo_rol:
+- rol.paranormal.ritualista
+- rol.paranormal.medium
 tags:
 - catalogo/equipo
 - equipo/agogo
