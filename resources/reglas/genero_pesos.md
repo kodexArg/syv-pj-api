@@ -1,4 +1,5 @@
 ---
+tags: ["regla", "regla/genero_pesos"]
 clave: genero_pesos
 valor:
   masculino: 45

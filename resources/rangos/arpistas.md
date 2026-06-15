@@ -1,4 +1,5 @@
 ---
+tags: ["rangos", "rangos/arpistas", "faccion/arpistas"]
 rangos:
 - slug: contacto
   nombre: Contacto

@@ -1,4 +1,5 @@
 ---
+tags: ["regla", "regla/sobrenombre_prob"]
 clave: sobrenombre_prob
 valor: 50
 ---

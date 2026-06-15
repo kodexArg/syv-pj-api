@@ -1,4 +1,5 @@
 ---
+tags: ["rangos", "rangos/kuna_mbarete", "faccion/kuna_mbarete"]
 rangos:
 - slug: guerrera_kuna
   nombre: Guerrera

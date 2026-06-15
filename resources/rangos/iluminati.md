@@ -1,4 +1,5 @@
 ---
+tags: ["rangos", "rangos/iluminati", "faccion/iluminati"]
 rangos:
 - slug: adepto
   nombre: Adepto

@@ -1,4 +1,5 @@
 ---
+tags: ["regla", "regla/aspecto_cuota_por_rango"]
 clave: aspecto_cuota_por_rango
 valor:
   default:
@@ -14,4 +15,4 @@ valor:
   - 1
   - 3
 ---
-Cuota [min, max] de aspectos sorteados por rango en la fase 5.
+Cuota [min, max] de aspectos sorteados por rango en la fase 5. Ver [[rangos]].

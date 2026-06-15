@@ -1,4 +1,5 @@
 ---
+tags: ["regla", "regla/entrenamiento_base_por_rango"]
 clave: entrenamiento_base_por_rango
 valor:
   militante: agitacion
@@ -10,4 +11,4 @@ valor:
   segundo_al_mando: liderazgo_de_campo
   lider_de_escuadra: liderazgo_de_campo
 ---
-Entrenamiento base asignado a cada rango en la fase 4.
+Entrenamiento base asignado a cada rango en la fase 4. Ver [[rangos]].

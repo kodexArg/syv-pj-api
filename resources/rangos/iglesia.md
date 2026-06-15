@@ -1,4 +1,5 @@
 ---
+tags: ["rangos", "rangos/iglesia", "faccion/iglesia"]
 rangos:
 - slug: lego
   nombre: Lego

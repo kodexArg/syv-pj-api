@@ -1,4 +1,5 @@
 ---
+tags: ["regla", "regla/rasgo_prob"]
 clave: rasgo_prob
 valor: 40
 ---

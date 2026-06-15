@@ -1,4 +1,5 @@
 ---
+tags: ["regla", "regla/equipo_cuota"]
 clave: equipo_cuota
 valor:
   arma:

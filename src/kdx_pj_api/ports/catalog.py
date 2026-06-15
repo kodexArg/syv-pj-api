@@ -35,8 +35,16 @@ class CatalogProvider(Protocol):
     def categoria(self, categoria: str) -> list[dict]:
         """Tag-catalog entries for one category (served by GET /meta/{categoria})."""
 
-    def nombres(self, genero: str) -> list[tuple[str, str | None]]:
-        """Name deposit `(nombre, apodo)` pairs for a gender."""
+    def nombres(self, genero: str) -> list[dict]:
+        """Name deposit for a gender. Each entry is a dict:
+
+        `{"nombre": str,
+          "apodos_patrones": [{"sufijo": str, "peso": float, "ejemplo": str}, ...]}`
+
+        `apodos_patrones` weights sum to 1.0; an empty list means the name offers
+        no nickname. The `nombre` phase draws one pattern weighted by `peso` and
+        keeps its `ejemplo`. Consumed by the `nombre` phase.
+        """
 
     def apellidos(self) -> list[str]:
         """Surname deposit."""

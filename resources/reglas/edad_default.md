@@ -1,4 +1,5 @@
 ---
+tags: ["regla", "regla/edad_default"]
 clave: edad_default
 valor:
   min: 12
