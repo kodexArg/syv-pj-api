@@ -8,13 +8,13 @@ Vault: #syv/pj/atributos · [[atributos]] [[generacion-procedural]]
 
 from __future__ import annotations
 
-from ..state import GenState
+from ..builder import CharacterBuilder
 
 _BASELINE = {"fis": 2, "tac": 2, "men": 2}
 
 
-def run(state: GenState) -> None:
-    if state.rango_data and state.rango_data.get("atributos_base"):
-        state.atributos = dict(state.rango_data["atributos_base"])
+def run(builder: CharacterBuilder) -> None:
+    if builder.rango_data and builder.rango_data.get("atributos_base"):
+        builder.atributos = dict(builder.rango_data["atributos_base"])
     else:
-        state.atributos = dict(_BASELINE)
+        builder.atributos = dict(_BASELINE)

@@ -11,7 +11,7 @@ def test_meta_facciones(client):
     resp = client.get("/meta/facciones")
     assert resp.status_code == 200
     slugs = {f["slug"] for f in resp.json()}
-    assert {"confederados", "ejercito_rojo"} <= slugs
+    assert {"iglesia", "fuerzas_armadas", "gremio_de_comercio"} <= slugs
     for f in resp.json():
         assert set(f.keys()) == {"slug", "nombre", "descripcion"}
 
@@ -20,9 +20,10 @@ def test_meta_rangos_carries_attribute_table_and_cultural_role(client):
     resp = client.get("/meta/rangos")
     assert resp.status_code == 200
     entradas = resp.json()
-    tirador = next(e for e in entradas if e["slug"] == "tirador_designado" and e["faccion"] == "ejercito_rojo")
-    assert tirador["atributos_base"] == {"fis": 4, "tac": 5, "men": 3}
-    assert tirador["rol_cultural"] == "Francotirador de Partido"
+    sargento = next(e for e in entradas if e["slug"] == "sargento" and e["faccion"] == "fuerzas_armadas")
+    assert sargento["atributos_base"] == {"fis": 5, "tac": 4, "men": 3}
+    assert sargento["rol_cultural"] == "Sargento"
+    assert sargento["mando_default"] == "teniente"
 
 
 def test_meta_tipos_hito_is_open_list(client):

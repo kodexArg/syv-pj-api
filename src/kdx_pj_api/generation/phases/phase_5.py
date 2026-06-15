@@ -9,7 +9,7 @@ Vault: #syv/pj/generacion #syv/contratos · [[generacion-procedural]] [[contrato
 
 from __future__ import annotations
 
-from ..state import GenState
+from ..builder import CharacterBuilder
 
 
 def _meets_requires(entry: dict, current: set[str]) -> bool:
@@ -25,31 +25,31 @@ def _meets_requires(entry: dict, current: set[str]) -> bool:
     return True
 
 
-def _eligible(entry: dict, state: GenState, current: set[str]) -> bool:
-    if state.edad < entry.get("requiere_edad_min", 0):
+def _eligible(entry: dict, builder: CharacterBuilder, current: set[str]) -> bool:
+    if builder.edad < entry.get("requiere_edad_min", 0):
         return False
     if any(t in current for t in entry.get("excluye", [])):
         return False
     return _meets_requires(entry, current)
 
 
-def run(state: GenState) -> None:
-    catalog, rng = state.catalog, state.rng
+def run(builder: CharacterBuilder) -> None:
+    catalog, rng = builder.catalog, builder.rng
     reglas = catalog.reglas()
 
     cuota_por_rango = reglas["aspecto_cuota_por_rango"]
-    low, high = cuota_por_rango.get(state.rango, cuota_por_rango["default"])
+    low, high = cuota_por_rango.get(builder.rango, cuota_por_rango["default"])
     target = rng.randint(low, high)
 
-    current = set(state.tags)
-    pool = [a for a in catalog.categoria("aspecto") if _eligible(a, state, current)]
+    current = set(builder.tags)
+    pool = [a for a in catalog.categoria("aspecto") if _eligible(a, builder, current)]
 
     for _ in range(target):
         if not pool:
             break
         pick = rng.weighted_choice(pool, lambda a: a.get("peso_narrativo", 1))
         pick_tag = f"aspecto.{pick['slug']}"
-        state.tags.append(pick_tag)
+        builder.tags.append(pick_tag)
         current.add(pick_tag)
         # Drop the pick and anything mutually exclusive with it.
         pool = [
@@ -64,7 +64,7 @@ def run(state: GenState) -> None:
         rasgos = catalog.categoria("rasgo")
         if rasgos:
             rasgo = rng.weighted_choice(rasgos, lambda r: r.get("peso_narrativo", 1))
-            state.tags.append(f"rasgo.{rasgo['slug']}")
+            builder.tags.append(f"rasgo.{rasgo['slug']}")
 
     # 5.3 Operative state — deterministic.
-    state.tags.append("estado.disponible")
+    builder.tags.append("estado.disponible")

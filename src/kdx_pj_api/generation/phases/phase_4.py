@@ -8,24 +8,24 @@ Vault: #syv/pj/generacion #syv/habilidades · [[generacion-procedural]] [[contra
 
 from __future__ import annotations
 
-from ..state import GenState
+from ..builder import CharacterBuilder
 
 
-def run(state: GenState) -> None:
-    catalog, rng = state.catalog, state.rng
+def run(builder: CharacterBuilder) -> None:
+    catalog, rng = builder.catalog, builder.rng
     reglas = catalog.reglas()
 
     # 4.1 Base training implied by the rank (deterministic).
     base_por_rango = reglas["entrenamiento_base_por_rango"]
-    if state.rango in base_por_rango:
-        state.tags.append(f"entrenamiento.{base_por_rango[state.rango]}")
+    if builder.rango in base_por_rango:
+        builder.tags.append(f"entrenamiento.{base_por_rango[builder.rango]}")
 
     # 4.1b A subfaction biases one extra training.
-    if state.subfaccion_data and state.subfaccion_data.get("sesgo_entrenamiento"):
-        extra = rng.choice(state.subfaccion_data["sesgo_entrenamiento"])
-        state.tags.append(f"entrenamiento.{extra}")
+    if builder.subfaccion_data and builder.subfaccion_data.get("sesgo_entrenamiento"):
+        extra = rng.choice(builder.subfaccion_data["sesgo_entrenamiento"])
+        builder.tags.append(f"entrenamiento.{extra}")
 
     # 4.2 Skill implied by the operative role (deterministic).
     habilidad_por_rol = reglas["habilidad_por_rol"]
-    if state.rol_operativo in habilidad_por_rol:
-        state.tags.append(f"habilidad.{habilidad_por_rol[state.rol_operativo]}")
+    if builder.rol_operativo in habilidad_por_rol:
+        builder.tags.append(f"habilidad.{habilidad_por_rol[builder.rol_operativo]}")

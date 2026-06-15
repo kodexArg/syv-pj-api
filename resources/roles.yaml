@@ -1,0 +1,477 @@
+# Roles operativos de la fase 1 — pool por facción O subfacción (override).
+# `probabilidad` totaliza 100% por pool e incluye `sin_rol` (rango plano).
+# Una facción SIN clave acá nunca recibe rol (p. ej. refugiados_y_parias).
+# Si el personaje tiene subfacción con pool propio, ese pool gana al de facción.
+
+fuerzas_armadas:
+- slug: rol.combate.fusilero
+  nombre: Fusilero
+  probabilidad: 30
+- slug: rol.combate.tirador
+  nombre: Tirador
+  probabilidad: 18
+- slug: rol.combate.asalto
+  nombre: Asaltante
+  probabilidad: 14
+- slug: rol.combate.zapador
+  nombre: Zapador
+  probabilidad: 10
+- slug: rol.combate.lider
+  nombre: Líder de Escuadra
+  probabilidad: 8
+- slug: rol.investigacion.interrogador
+  nombre: Interrogador
+  probabilidad: 8
+- slug: rol.oficio.medico
+  nombre: Médico de Campo
+  probabilidad: 6
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 6
+direccion_nacional_de_seguridad:
+- slug: rol.investigacion.detective
+  nombre: Detective
+  probabilidad: 28
+- slug: rol.investigacion.interrogador
+  nombre: Interrogador
+  probabilidad: 20
+- slug: rol.investigacion.espia
+  nombre: Espía Interno
+  probabilidad: 16
+- slug: rol.investigacion.rastreador
+  nombre: Rastreador
+  probabilidad: 12
+- slug: rol.combate.asalto
+  nombre: Asaltante
+  probabilidad: 12
+- slug: rol.oficio.censor
+  nombre: Censor
+  probabilidad: 8
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 4
+rtu:
+- slug: rol.combate.asalto
+  nombre: Asaltante
+  probabilidad: 38
+- slug: rol.combate.tirador
+  nombre: Tirador
+  probabilidad: 22
+- slug: rol.combate.heroe
+  nombre: Punta de Lanza
+  probabilidad: 12
+- slug: rol.combate.lider
+  nombre: Jefe de Equipo
+  probabilidad: 12
+- slug: rol.oficio.medico
+  nombre: Médico de Combate
+  probabilidad: 8
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 8
+seguridad_urbana:
+- slug: rol.investigacion.vigilante
+  nombre: Vigilante
+  probabilidad: 30
+- slug: rol.investigacion.espia
+  nombre: Soplón
+  probabilidad: 22
+- slug: rol.investigacion.detective
+  nombre: Detective
+  probabilidad: 18
+- slug: rol.combate.fusilero
+  nombre: Patrullero
+  probabilidad: 14
+- slug: rol.oficio.informante
+  nombre: Informante
+  probabilidad: 10
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 6
+iglesia:
+- slug: rol.oficio.predicador
+  nombre: Predicador
+  probabilidad: 26
+- slug: rol.oficio.escriba
+  nombre: Escriba
+  probabilidad: 18
+- slug: rol.investigacion.inquisidor_menor
+  nombre: Familiar del Santo Oficio
+  probabilidad: 14
+- slug: rol.paranormal.vidente
+  nombre: Vidente
+  probabilidad: 12
+- slug: rol.oficio.medico
+  nombre: Sanador
+  probabilidad: 12
+- slug: rol.combate.cruzado
+  nombre: Cruzado
+  probabilidad: 10
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 8
+inquisicion:
+- slug: rol.investigacion.inquisidor
+  nombre: Inquisidor
+  probabilidad: 30
+- slug: rol.paranormal.cazador
+  nombre: Cazador de Herejes
+  probabilidad: 20
+- slug: rol.investigacion.interrogador
+  nombre: Interrogador
+  probabilidad: 18
+- slug: rol.combate.cruzado
+  nombre: Cruzado
+  probabilidad: 14
+- slug: rol.investigacion.espia
+  nombre: Delator
+  probabilidad: 10
+- slug: rol.oficio.verdugo
+  nombre: Verdugo
+  probabilidad: 8
+exorcistas:
+- slug: rol.paranormal.exorcista
+  nombre: Exorcista
+  probabilidad: 40
+- slug: rol.paranormal.ritualista
+  nombre: Ritualista
+  probabilidad: 22
+- slug: rol.paranormal.medium
+  nombre: Médium
+  probabilidad: 16
+- slug: rol.oficio.medico
+  nombre: Médico del Alma
+  probabilidad: 12
+- slug: rol.combate.cruzado
+  nombre: Cruzado
+  probabilidad: 10
+curatores:
+- slug: rol.oficio.medico
+  nombre: Médico
+  probabilidad: 46
+- slug: rol.oficio.cirujano
+  nombre: Cirujano
+  probabilidad: 24
+- slug: rol.oficio.boticario
+  nombre: Boticario
+  probabilidad: 16
+- slug: rol.paranormal.sanador
+  nombre: Sanador por Fe
+  probabilidad: 10
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 4
+sanidad:
+- slug: rol.oficio.enfermero
+  nombre: Enfermero
+  probabilidad: 40
+- slug: rol.oficio.medico
+  nombre: Médico
+  probabilidad: 28
+- slug: rol.oficio.boticario
+  nombre: Boticario
+  probabilidad: 18
+- slug: rol.investigacion.forense
+  nombre: Forense
+  probabilidad: 10
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 4
+congregacion_caridad_divina:
+- slug: rol.oficio.asistente
+  nombre: Asistente Social
+  probabilidad: 38
+- slug: rol.oficio.predicador
+  nombre: Predicador
+  probabilidad: 24
+- slug: rol.paranormal.exorcista
+  nombre: Exorcista de Barrio
+  probabilidad: 16
+- slug: rol.oficio.medico
+  nombre: Sanador
+  probabilidad: 14
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 8
+archivistas_y_cientificos_teologicos:
+- slug: rol.oficio.escriba
+  nombre: Escriba
+  probabilidad: 30
+- slug: rol.investigacion.archivista
+  nombre: Archivista
+  probabilidad: 24
+- slug: rol.oficio.cientifico
+  nombre: Científico Teológico
+  probabilidad: 20
+- slug: rol.oficio.maestro
+  nombre: Maestro
+  probabilidad: 16
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 10
+alto_clero:
+- slug: rol.oficio.prelado
+  nombre: Prelado
+  probabilidad: 44
+- slug: rol.oficio.diplomatico
+  nombre: Diplomático
+  probabilidad: 26
+- slug: rol.investigacion.inquisidor
+  nombre: Inquisidor
+  probabilidad: 16
+- slug: rol.oficio.predicador
+  nombre: Predicador
+  probabilidad: 14
+curia_romana:
+- slug: rol.oficio.canonista
+  nombre: Canonista
+  probabilidad: 40
+- slug: rol.oficio.diplomatico
+  nombre: Diplomático
+  probabilidad: 28
+- slug: rol.investigacion.inquisidor
+  nombre: Inquisidor
+  probabilidad: 20
+- slug: rol.oficio.predicador
+  nombre: Orador Sacro
+  probabilidad: 12
+gremio_de_comercio:
+- slug: rol.oficio.comerciante
+  nombre: Comerciante
+  probabilidad: 30
+- slug: rol.oficio.contrabandista
+  nombre: Contrabandista
+  probabilidad: 22
+- slug: rol.investigacion.tasador
+  nombre: Tasador
+  probabilidad: 14
+- slug: rol.oficio.contable
+  nombre: Contable
+  probabilidad: 12
+- slug: rol.combate.maton
+  nombre: Matón
+  probabilidad: 12
+- slug: rol.investigacion.espia
+  nombre: Espía Comercial
+  probabilidad: 6
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 4
+arpistas:
+- slug: rol.investigacion.espia
+  nombre: Espía
+  probabilidad: 26
+- slug: rol.oficio.arqueologo_tech
+  nombre: Arqueólogo Tecnológico
+  probabilidad: 24
+- slug: rol.oficio.tecnico
+  nombre: Técnico
+  probabilidad: 20
+- slug: rol.investigacion.rastreador
+  nombre: Rastreador
+  probabilidad: 16
+- slug: rol.combate.tirador
+  nombre: Tirador
+  probabilidad: 10
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 4
+resistencia_subterranea:
+- slug: rol.combate.saboteador
+  nombre: Saboteador
+  probabilidad: 30
+- slug: rol.investigacion.espia
+  nombre: Espía
+  probabilidad: 22
+- slug: rol.combate.asalto
+  nombre: Asaltante
+  probabilidad: 18
+- slug: rol.oficio.propagandista
+  nombre: Propagandista
+  probabilidad: 16
+- slug: rol.combate.lider
+  nombre: Cabecilla de Acción
+  probabilidad: 8
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 6
+saqueadores_y_traficantes:
+- slug: rol.oficio.saqueador
+  nombre: Saqueador
+  probabilidad: 34
+- slug: rol.combate.maton
+  nombre: Matón
+  probabilidad: 22
+- slug: rol.oficio.contrabandista
+  nombre: Contrabandista
+  probabilidad: 20
+- slug: rol.oficio.arqueologo_tech
+  nombre: Buscador de Reliquias
+  probabilidad: 16
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 8
+traficantes_de_almas:
+- slug: rol.combate.maton
+  nombre: Matón
+  probabilidad: 30
+- slug: rol.oficio.tratante
+  nombre: Tratante
+  probabilidad: 28
+- slug: rol.investigacion.espia
+  nombre: Ojeador
+  probabilidad: 16
+- slug: rol.oficio.contrabandista
+  nombre: Contrabandista
+  probabilidad: 16
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 10
+masones:
+- slug: rol.oficio.erudito
+  nombre: Erudito
+  probabilidad: 30
+- slug: rol.investigacion.conspirador
+  nombre: Conspirador
+  probabilidad: 24
+- slug: rol.oficio.diplomatico
+  nombre: Diplomático
+  probabilidad: 18
+- slug: rol.paranormal.ocultista
+  nombre: Ocultista
+  probabilidad: 16
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 12
+los_hackers:
+- slug: rol.oficio.hacker
+  nombre: Hacker
+  probabilidad: 40
+- slug: rol.investigacion.criptoanalista
+  nombre: Criptoanalista
+  probabilidad: 26
+- slug: rol.oficio.tecnico
+  nombre: Técnico
+  probabilidad: 20
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 14
+los_umbanda:
+- slug: rol.paranormal.medium
+  nombre: Médium
+  probabilidad: 34
+- slug: rol.paranormal.ritualista
+  nombre: Ritualista
+  probabilidad: 24
+- slug: rol.oficio.curandero
+  nombre: Curandero
+  probabilidad: 22
+- slug: rol.paranormal.vidente
+  nombre: Vidente
+  probabilidad: 12
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 8
+canales_ocultos:
+- slug: rol.investigacion.espia
+  nombre: Espía
+  probabilidad: 32
+- slug: rol.oficio.contrabandista
+  nombre: Contrabandista
+  probabilidad: 24
+- slug: rol.investigacion.informante
+  nombre: Informante
+  probabilidad: 22
+- slug: rol.oficio.corredor
+  nombre: Corredor
+  probabilidad: 14
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 8
+iluminati:
+- slug: rol.investigacion.conspirador
+  nombre: Conspirador
+  probabilidad: 36
+- slug: rol.paranormal.ocultista
+  nombre: Ocultista
+  probabilidad: 28
+- slug: rol.oficio.titiritero
+  nombre: Titiritero
+  probabilidad: 22
+- slug: rol.paranormal.vidente
+  nombre: Vidente
+  probabilidad: 14
+los_criptografos:
+- slug: rol.oficio.criptografo
+  nombre: Criptógrafo
+  probabilidad: 44
+- slug: rol.investigacion.criptoanalista
+  nombre: Criptoanalista
+  probabilidad: 30
+- slug: rol.oficio.tecnico
+  nombre: Técnico
+  probabilidad: 18
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 8
+guardianes_de_la_memoria:
+- slug: rol.investigacion.archivista
+  nombre: Archivista
+  probabilidad: 34
+- slug: rol.oficio.erudito
+  nombre: Erudito
+  probabilidad: 26
+- slug: rol.oficio.coleccionista
+  nombre: Coleccionista
+  probabilidad: 22
+- slug: rol.paranormal.ocultista
+  nombre: Ocultista
+  probabilidad: 10
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 8
+kuna_mbarete:
+- slug: rol.combate.guerrera
+  nombre: Guerrera
+  probabilidad: 34
+- slug: rol.paranormal.chamana
+  nombre: Chamana
+  probabilidad: 28
+- slug: rol.paranormal.sanadora
+  nombre: Sanadora
+  probabilidad: 20
+- slug: rol.combate.heroe
+  nombre: Heroína
+  probabilidad: 10
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 8
+shipibo_conibo:
+- slug: rol.paranormal.curandero
+  nombre: Curandero
+  probabilidad: 36
+- slug: rol.paranormal.medium
+  nombre: Médium
+  probabilidad: 26
+- slug: rol.oficio.herbolario
+  nombre: Herbolario
+  probabilidad: 22
+- slug: rol.paranormal.vidente
+  nombre: Vidente
+  probabilidad: 10
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 6
+los_remanentes:
+- slug: rol.paranormal.oraculo
+  nombre: Oráculo
+  probabilidad: 40
+- slug: rol.oficio.inteligencia_qia
+  nombre: Inteligencia QIA
+  probabilidad: 30
+- slug: rol.investigacion.criptoanalista
+  nombre: Criptoanalista
+  probabilidad: 20
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 10

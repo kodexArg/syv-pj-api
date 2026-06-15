@@ -24,6 +24,10 @@ from .services import EncounterPlates
 _DB_PATH = os.environ.get("KDX_PJ_DB", "./var/kdx_pj.db")
 
 
+def get_db_path() -> str:
+    return _DB_PATH
+
+
 @lru_cache
 def get_catalog() -> CatalogProvider:
     return FileCatalog()

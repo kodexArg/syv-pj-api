@@ -22,12 +22,12 @@ def test_get_personaje_returns_ephemeral_shape(client):
 
 
 def test_get_personaje_respects_faccion_and_rango(client):
-    resp = client.get("/personaje", params={"faccion": "ejercito_rojo", "rango": "tirador_designado"})
+    resp = client.get("/personaje", params={"faccion": "fuerzas_armadas", "rango": "sargento"})
     body = resp.json()
-    assert "faccion.ejercito_rojo" in body["tags"]
-    assert "rango.tirador_designado" in body["tags"]
-    # Deterministic attribute table for tirador_designado (generacion-procedural Fase 3).
-    assert body["atributos"] == {"fis": 4, "tac": 5, "men": 3}
+    assert "faccion.fuerzas_armadas" in body["tags"]
+    assert "rango.sargento" in body["tags"]
+    # Deterministic attribute table for sargento (generacion-procedural Fase 3).
+    assert body["atributos"] == {"fis": 5, "tac": 4, "men": 3}
 
 
 def test_campos_prunes_response(client):

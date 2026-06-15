@@ -30,4 +30,13 @@ implementación de la spec [`syv-pj`](../syv-pj/). **Agnóstico al frontend.**
   → [ADR-005](./.claude/rules/adr-005-deploy-cloudflare-python-workers.md)
 - **Dominio agnóstico al framework:** se piensa en **entidades**, no en clases de
   un framework. Ver el `AGENTS.md` raíz del vault SyV.
+- **Datos en YAML/Markdown, nunca JSON.** Para `resources/` (catálogos, tablas,
+  reglas, depósitos) y cualquier dato editable a mano: usar `*.yaml` (o `*.md`
+  con frontmatter cuando sea prosa). **No introducir `*.json`** si un `*.yaml` o
+  `*.md` sirve. JSON solo en el borde de transporte (payloads HTTP, blobs en DB).
+- **Slugs cortos y sin ambigüedad.** El tag ya da contexto por su categoría: usar
+  el slug mínimo que siga siendo único en su eje (`aspecto.tirador`, no
+  `aspecto.tirador_experto`; `aspecto.veterano`, no `aspecto.veterano_de_campo`).
+  Nada de slugs confusos o compuestos que mezclen dos ideas — partirlos o
+  eliminarlos.
 - `syv-pj/` es la especificación: read-only salvo orden explícita.

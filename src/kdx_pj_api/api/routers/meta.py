@@ -34,24 +34,17 @@ async def meta_facciones(catalog=Depends(get_catalog)):
 @router.get("/rangos", response_model=list[RangoOut])
 async def meta_rangos(catalog=Depends(get_catalog)):
     """Ranks with their deterministic attribute table and per-faction role (API.md §4.2)."""
-    faccion_slugs = [f["slug"] for f in catalog.facciones()]
-    salida: list[dict] = []
-    for rango in catalog.rangos():
-        cultural = rango.get("rol_cultural", {})
-        for faccion in faccion_slugs:
-            if faccion not in cultural:
-                continue
-            salida.append(
-                {
-                    "slug": rango["slug"],
-                    "nombre": rango["nombre"],
-                    "faccion": faccion,
-                    "atributos_base": rango["atributos_base"],
-                    "mando_default": rango.get("mando_default"),
-                    "rol_cultural": cultural[faccion],
-                }
-            )
-    return salida
+    return [
+        {
+            "slug": rango["slug"],
+            "nombre": rango["nombre"],
+            "faccion": rango["faccion"],
+            "atributos_base": rango["atributos_base"],
+            "mando_default": rango.get("mando_default"),
+            "rol_cultural": rango["rol_cultural"],
+        }
+        for rango in catalog.rangos()
+    ]
 
 
 @router.get("/tipos_hito", response_model=list[str])

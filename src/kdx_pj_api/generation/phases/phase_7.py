@@ -9,7 +9,7 @@ Vault: #syv/pj/generacion · [[generacion-procedural]] [[sistema-tags]]
 
 from __future__ import annotations
 
-from ..state import GenState
+from ..builder import CharacterBuilder
 
 
 def _meets_requires(entry: dict, current: set[str]) -> bool:
@@ -25,44 +25,44 @@ def _meets_requires(entry: dict, current: set[str]) -> bool:
     return True
 
 
-def _weight(entry: dict, state: GenState) -> float:
+def _weight(entry: dict, builder: CharacterBuilder) -> float:
     base = float(entry.get("peso_sorteo", 1))
-    if state.rol_operativo and state.rol_operativo in entry.get("sesgo_rol", []):
+    if builder.rol_operativo and builder.rol_operativo in entry.get("sesgo_rol", []):
         base *= 4
-    if state.faccion and state.faccion in entry.get("sesgo_faccion", []):
+    if builder.faccion and builder.faccion in entry.get("sesgo_faccion", []):
         base *= 4
-    if state.rango and state.rango in entry.get("sesgo_rango", []):
+    if builder.rango and builder.rango in entry.get("sesgo_rango", []):
         base *= 3
     return base
 
 
-def _axis(equipo: list[dict], sub: str, state: GenState, current: set[str]) -> list[dict]:
+def _axis(equipo: list[dict], sub: str, builder: CharacterBuilder, current: set[str]) -> list[dict]:
     return [
         e for e in equipo
         if e.get("subcategoria") == sub and _meets_requires(e, current)
     ]
 
 
-def run(state: GenState) -> None:
-    catalog, rng = state.catalog, state.rng
+def run(builder: CharacterBuilder) -> None:
+    catalog, rng = builder.catalog, builder.rng
     cuota = catalog.reglas()["equipo_cuota"]
     equipo = catalog.categoria("equipo")
-    current = set(state.tags)
+    current = set(builder.tags)
 
     # Main weapon — exactly one.
-    armas = _axis(equipo, "arma", state, current)
+    armas = _axis(equipo, "arma", builder, current)
     if armas:
-        arma = rng.weighted_choice(armas, lambda e: _weight(e, state))
-        state.tags.append(f"equipo.arma.{arma['slug']}")
+        arma = rng.weighted_choice(armas, lambda e: _weight(e, builder))
+        builder.tags.append(f"equipo.arma.{arma['slug']}")
 
     # Utility — 0..N within quota.
-    utils = _axis(equipo, "utilitario", state, current)
+    utils = _axis(equipo, "utilitario", builder, current)
     k_util = rng.randint(*cuota["utilitario"])
-    for item in rng.weighted_sample(utils, lambda e: _weight(e, state), k_util):
-        state.tags.append(f"equipo.utilitario.{item['slug']}")
+    for item in rng.weighted_sample(utils, lambda e: _weight(e, builder), k_util):
+        builder.tags.append(f"equipo.utilitario.{item['slug']}")
 
     # Garment — 0..1.
-    vest = _axis(equipo, "vestidura", state, current)
+    vest = _axis(equipo, "vestidura", builder, current)
     if vest and rng.randint(*cuota["vestidura"]) >= 1:
-        prenda = rng.weighted_choice(vest, lambda e: _weight(e, state))
-        state.tags.append(f"equipo.vestidura.{prenda['slug']}")
+        prenda = rng.weighted_choice(vest, lambda e: _weight(e, builder))
+        builder.tags.append(f"equipo.vestidura.{prenda['slug']}")

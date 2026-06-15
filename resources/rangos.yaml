@@ -1,0 +1,642 @@
+# Rangos de la fase 1 — escalera jerárquica por facción (SEED mock data).
+# `probabilidad` totaliza 100% DENTRO de cada facción (sorteo condicional).
+# `mando_default`: rango inmediato superior (null en la cima). `mando`: si
+# está presente, el rango ejerce mando (scope del tag mando.<scope>).
+# `atributos_base`: tabla determinística (fase 3, cero azar).
+
+- slug: recluta
+  nombre: Recluta
+  faccion: fuerzas_armadas
+  rol_cultural: Conscripto
+  probabilidad: 30
+  atributos_base:
+    fis: 3
+    tac: 2
+    men: 2
+  edad_min: 18
+  edad_max: 24
+  mando_default: soldado_linea
+- slug: soldado_linea
+  nombre: Soldado
+  faccion: fuerzas_armadas
+  rol_cultural: Soldado de Línea
+  probabilidad: 26
+  atributos_base:
+    fis: 4
+    tac: 3
+    men: 2
+  edad_min: 19
+  edad_max: 30
+  mando_default: cabo
+- slug: cabo
+  nombre: Cabo
+  faccion: fuerzas_armadas
+  rol_cultural: Cabo
+  probabilidad: 18
+  atributos_base:
+    fis: 4
+    tac: 4
+    men: 3
+  edad_min: 22
+  edad_max: 35
+  mando_default: sargento
+  mando: escuadra
+- slug: sargento
+  nombre: Sargento
+  faccion: fuerzas_armadas
+  rol_cultural: Sargento
+  probabilidad: 14
+  atributos_base:
+    fis: 5
+    tac: 4
+    men: 3
+  edad_min: 26
+  edad_max: 45
+  mando_default: teniente
+  mando: peloton
+- slug: teniente
+  nombre: Teniente
+  faccion: fuerzas_armadas
+  rol_cultural: Teniente
+  probabilidad: 8
+  atributos_base:
+    fis: 4
+    tac: 5
+    men: 4
+  edad_min: 28
+  edad_max: 50
+  mando_default: coronel
+  mando: compania
+- slug: coronel
+  nombre: Coronel
+  faccion: fuerzas_armadas
+  rol_cultural: Coronel
+  probabilidad: 4
+  atributos_base:
+    fis: 4
+    tac: 5
+    men: 5
+  edad_min: 38
+  edad_max: 60
+  mando_default: null
+  mando: regimiento
+- slug: lego
+  nombre: Lego
+  faccion: iglesia
+  rol_cultural: Fiel Devoto
+  probabilidad: 24
+  atributos_base:
+    fis: 2
+    tac: 2
+    men: 3
+  edad_min: 16
+  edad_max: 60
+  mando_default: novicio
+- slug: novicio
+  nombre: Novicio
+  faccion: iglesia
+  rol_cultural: Novicio
+  probabilidad: 22
+  atributos_base:
+    fis: 2
+    tac: 3
+    men: 4
+  edad_min: 17
+  edad_max: 30
+  mando_default: hermano
+- slug: hermano
+  nombre: Hermano
+  faccion: iglesia
+  rol_cultural: Hermano de Orden
+  probabilidad: 20
+  atributos_base:
+    fis: 3
+    tac: 3
+    men: 4
+  edad_min: 20
+  edad_max: 55
+  mando_default: sacerdote
+- slug: sacerdote
+  nombre: Sacerdote
+  faccion: iglesia
+  rol_cultural: Padre
+  probabilidad: 15
+  atributos_base:
+    fis: 3
+    tac: 4
+    men: 5
+  edad_min: 28
+  edad_max: 65
+  mando_default: canonigo
+  mando: parroquia
+- slug: canonigo
+  nombre: Canónigo
+  faccion: iglesia
+  rol_cultural: Canónigo
+  probabilidad: 10
+  atributos_base:
+    fis: 3
+    tac: 4
+    men: 6
+  edad_min: 35
+  edad_max: 70
+  mando_default: obispo
+  mando: dicasterio
+- slug: obispo
+  nombre: Obispo
+  faccion: iglesia
+  rol_cultural: Obispo
+  probabilidad: 6
+  atributos_base:
+    fis: 3
+    tac: 5
+    men: 6
+  edad_min: 45
+  edad_max: 75
+  mando_default: cardenal
+  mando: diocesis
+- slug: cardenal
+  nombre: Cardenal
+  faccion: iglesia
+  rol_cultural: Cardenal
+  probabilidad: 3
+  atributos_base:
+    fis: 2
+    tac: 5
+    men: 7
+  edad_min: 50
+  edad_max: 80
+  mando_default: null
+  mando: curia
+- slug: aprendiz_gremio
+  nombre: Aprendiz
+  faccion: gremio_de_comercio
+  rol_cultural: Pibe del Mostrador
+  probabilidad: 34
+  atributos_base:
+    fis: 3
+    tac: 3
+    men: 3
+  edad_min: 15
+  edad_max: 25
+  mando_default: mercader
+- slug: mercader
+  nombre: Mercader
+  faccion: gremio_de_comercio
+  rol_cultural: Mercader
+  probabilidad: 38
+  atributos_base:
+    fis: 3
+    tac: 4
+    men: 4
+  edad_min: 20
+  edad_max: 55
+  mando_default: socio
+- slug: socio
+  nombre: Socio
+  faccion: gremio_de_comercio
+  rol_cultural: Socio
+  probabilidad: 20
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 5
+  edad_min: 30
+  edad_max: 65
+  mando_default: magnate
+  mando: red_comercial
+- slug: magnate
+  nombre: Magnate
+  faccion: gremio_de_comercio
+  rol_cultural: Magnate
+  probabilidad: 8
+  atributos_base:
+    fis: 2
+    tac: 5
+    men: 6
+  edad_min: 40
+  edad_max: 75
+  mando_default: null
+  mando: consejo_gremial
+- slug: contacto
+  nombre: Contacto
+  faccion: arpistas
+  rol_cultural: Contacto
+  probabilidad: 50
+  atributos_base:
+    fis: 3
+    tac: 3
+    men: 4
+  edad_min: 18
+  edad_max: 50
+  mando_default: agente_arpista
+- slug: agente_arpista
+  nombre: Agente
+  faccion: arpistas
+  rol_cultural: Agente de Campo
+  probabilidad: 35
+  atributos_base:
+    fis: 4
+    tac: 4
+    men: 5
+  edad_min: 22
+  edad_max: 55
+  mando_default: jefe_celula_arpista
+- slug: jefe_celula_arpista
+  nombre: Célula
+  faccion: arpistas
+  rol_cultural: Jefe de Célula
+  probabilidad: 15
+  atributos_base:
+    fis: 4
+    tac: 4
+    men: 6
+  edad_min: 28
+  edad_max: 60
+  mando_default: null
+  mando: celula_arpista
+- slug: simpatizante
+  nombre: Simpatizante
+  faccion: resistencia_subterranea
+  rol_cultural: Simpatizante
+  probabilidad: 45
+  atributos_base:
+    fis: 3
+    tac: 3
+    men: 3
+  edad_min: 16
+  edad_max: 50
+  mando_default: militante_resistencia
+- slug: militante_resistencia
+  nombre: Militante
+  faccion: resistencia_subterranea
+  rol_cultural: Militante
+  probabilidad: 40
+  atributos_base:
+    fis: 4
+    tac: 4
+    men: 3
+  edad_min: 18
+  edad_max: 45
+  mando_default: cabecilla
+- slug: cabecilla
+  nombre: Cabecilla
+  faccion: resistencia_subterranea
+  rol_cultural: Cabecilla
+  probabilidad: 15
+  atributos_base:
+    fis: 4
+    tac: 4
+    men: 4
+  edad_min: 24
+  edad_max: 55
+  mando_default: null
+  mando: celula_anarquista
+- slug: buscavidas
+  nombre: Buscavidas
+  faccion: saqueadores_y_traficantes
+  rol_cultural: Buscavidas
+  probabilidad: 65
+  atributos_base:
+    fis: 4
+    tac: 3
+    men: 3
+  edad_min: 18
+  edad_max: 55
+  mando_default: capataz
+- slug: capataz
+  nombre: Capataz
+  faccion: saqueadores_y_traficantes
+  rol_cultural: Capataz
+  probabilidad: 35
+  atributos_base:
+    fis: 4
+    tac: 4
+    men: 3
+  edad_min: 25
+  edad_max: 60
+  mando_default: null
+  mando: cuadrilla
+- slug: paria
+  nombre: Paria
+  faccion: refugiados_y_parias
+  rol_cultural: Paria
+  probabilidad: 100
+  atributos_base:
+    fis: 3
+    tac: 2
+    men: 2
+  edad_min: 14
+  edad_max: 70
+  mando_default: null
+- slug: captador
+  nombre: Captador
+  faccion: traficantes_de_almas
+  rol_cultural: Captador
+  probabilidad: 70
+  atributos_base:
+    fis: 3
+    tac: 3
+    men: 3
+  edad_min: 20
+  edad_max: 55
+  mando_default: tratante
+- slug: tratante
+  nombre: Tratante
+  faccion: traficantes_de_almas
+  rol_cultural: Tratante
+  probabilidad: 30
+  atributos_base:
+    fis: 3
+    tac: 4
+    men: 4
+  edad_min: 28
+  edad_max: 60
+  mando_default: null
+  mando: red_trata
+- slug: aprendiz_mason
+  nombre: Aprendiz
+  faccion: masones
+  rol_cultural: Aprendiz Masón
+  probabilidad: 50
+  atributos_base:
+    fis: 2
+    tac: 3
+    men: 4
+  edad_min: 22
+  edad_max: 60
+  mando_default: companero_mason
+- slug: companero_mason
+  nombre: Compañero
+  faccion: masones
+  rol_cultural: Compañero
+  probabilidad: 32
+  atributos_base:
+    fis: 2
+    tac: 3
+    men: 5
+  edad_min: 28
+  edad_max: 65
+  mando_default: maestro_mason
+- slug: maestro_mason
+  nombre: Maestro
+  faccion: masones
+  rol_cultural: Maestro Masón
+  probabilidad: 18
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 6
+  edad_min: 35
+  edad_max: 75
+  mando_default: null
+  mando: logia
+- slug: script
+  nombre: Iniciado
+  faccion: los_hackers
+  rol_cultural: Script
+  probabilidad: 64
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 5
+  edad_min: 16
+  edad_max: 40
+  mando_default: cifrador
+- slug: cifrador
+  nombre: Cifrador
+  faccion: los_hackers
+  rol_cultural: Cifrador
+  probabilidad: 36
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 6
+  edad_min: 20
+  edad_max: 50
+  mando_default: null
+  mando: nodo_clandestino
+- slug: filho_de_santo
+  nombre: Filho de Santo
+  faccion: los_umbanda
+  rol_cultural: Filho de Santo
+  probabilidad: 55
+  atributos_base:
+    fis: 3
+    tac: 3
+    men: 4
+  edad_min: 16
+  edad_max: 60
+  mando_default: oga
+- slug: oga
+  nombre: Ogã
+  faccion: los_umbanda
+  rol_cultural: Ogã
+  probabilidad: 30
+  atributos_base:
+    fis: 3
+    tac: 3
+    men: 5
+  edad_min: 25
+  edad_max: 65
+  mando_default: pai_de_santo
+- slug: pai_de_santo
+  nombre: Pai de Santo
+  faccion: los_umbanda
+  rol_cultural: Pai de Santo
+  probabilidad: 15
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 6
+  edad_min: 35
+  edad_max: 75
+  mando_default: null
+  mando: terreiro
+- slug: informante
+  nombre: Informante
+  faccion: canales_ocultos
+  rol_cultural: Informante
+  probabilidad: 68
+  atributos_base:
+    fis: 3
+    tac: 4
+    men: 4
+  edad_min: 18
+  edad_max: 60
+  mando_default: corredor_secretos
+- slug: corredor_secretos
+  nombre: Corredor
+  faccion: canales_ocultos
+  rol_cultural: Corredor de Secretos
+  probabilidad: 32
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 6
+  edad_min: 25
+  edad_max: 65
+  mando_default: null
+  mando: red_canales
+- slug: adepto
+  nombre: Adepto
+  faccion: iluminati
+  rol_cultural: Adepto
+  probabilidad: 72
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 6
+  edad_min: 25
+  edad_max: 65
+  mando_default: iluminado
+- slug: iluminado
+  nombre: Iluminado
+  faccion: iluminati
+  rol_cultural: Iluminado
+  probabilidad: 28
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 7
+  edad_min: 40
+  edad_max: 80
+  mando_default: null
+  mando: circulo_interno
+- slug: analista_cripto
+  nombre: Analista
+  faccion: los_criptografos
+  rol_cultural: Analista
+  probabilidad: 60
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 5
+  edad_min: 20
+  edad_max: 55
+  mando_default: maestro_cifra
+- slug: maestro_cifra
+  nombre: Maestro de Cifra
+  faccion: los_criptografos
+  rol_cultural: Maestro de Cifra
+  probabilidad: 40
+  atributos_base:
+    fis: 2
+    tac: 5
+    men: 6
+  edad_min: 28
+  edad_max: 60
+  mando_default: null
+  mando: seccion_cripto
+- slug: archivista_jr
+  nombre: Archivista
+  faccion: guardianes_de_la_memoria
+  rol_cultural: Archivista
+  probabilidad: 62
+  atributos_base:
+    fis: 2
+    tac: 3
+    men: 5
+  edad_min: 25
+  edad_max: 65
+  mando_default: custodio_memoria
+- slug: custodio_memoria
+  nombre: Custodio
+  faccion: guardianes_de_la_memoria
+  rol_cultural: Custodio de la Memoria
+  probabilidad: 38
+  atributos_base:
+    fis: 2
+    tac: 3
+    men: 6
+  edad_min: 35
+  edad_max: 75
+  mando_default: null
+  mando: camara_archivos
+- slug: guerrera_kuna
+  nombre: Guerrera
+  faccion: kuna_mbarete
+  rol_cultural: Guerrera
+  probabilidad: 50
+  atributos_base:
+    fis: 5
+    tac: 4
+    men: 3
+  edad_min: 18
+  edad_max: 45
+  mando_default: chamana_kuna
+- slug: chamana_kuna
+  nombre: Chamana
+  faccion: kuna_mbarete
+  rol_cultural: Chamana
+  probabilidad: 35
+  atributos_base:
+    fis: 4
+    tac: 4
+    men: 5
+  edad_min: 25
+  edad_max: 55
+  mando_default: madre_de_guerra
+- slug: madre_de_guerra
+  nombre: Madre de Guerra
+  faccion: kuna_mbarete
+  rol_cultural: Madre de Guerra
+  probabilidad: 15
+  atributos_base:
+    fis: 5
+    tac: 5
+    men: 5
+  edad_min: 35
+  edad_max: 65
+  mando_default: null
+  mando: hermandad
+- slug: aprendiz_meraya
+  nombre: Aprendiz de Meraya
+  faccion: shipibo_conibo
+  rol_cultural: Aprendiz
+  probabilidad: 60
+  atributos_base:
+    fis: 3
+    tac: 3
+    men: 4
+  edad_min: 16
+  edad_max: 45
+  mando_default: meraya
+- slug: meraya
+  nombre: Meraya
+  faccion: shipibo_conibo
+  rol_cultural: Meraya
+  probabilidad: 40
+  atributos_base:
+    fis: 3
+    tac: 3
+    men: 6
+  edad_min: 30
+  edad_max: 75
+  mando_default: null
+  mando: maloca
+- slug: fragmento
+  nombre: Fragmento
+  faccion: los_remanentes
+  rol_cultural: Fragmento
+  probabilidad: 70
+  atributos_base:
+    fis: 1
+    tac: 4
+    men: 7
+  edad_min: 5
+  edad_max: 60
+  mando_default: nucleo_consciente
+- slug: nucleo_consciente
+  nombre: Núcleo
+  faccion: los_remanentes
+  rol_cultural: Núcleo Consciente
+  probabilidad: 30
+  atributos_base:
+    fis: 1
+    tac: 5
+    men: 7
+  edad_min: 5
+  edad_max: 90
+  mando_default: null
+  mando: enjambre

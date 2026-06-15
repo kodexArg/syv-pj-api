@@ -9,12 +9,12 @@ Vault: #syv/pj/generacion #syv/pj/vinculos · [[generacion-procedural]] [[lealta
 
 from __future__ import annotations
 
-from ..state import GenState
+from ..builder import CharacterBuilder
 
 
-def run(state: GenState) -> None:
+def run(builder: CharacterBuilder) -> None:
     # 6.1 Base loyalty to the faction (deterministic).
-    if state.faccion:
-        state.tags.append(f"lealtad.{state.faccion}")
+    if builder.faccion:
+        builder.tags.append(f"lealtad.{builder.faccion}")
 
     # 6.2 Allies / nemeses are campaign-earned: none in pure generation.

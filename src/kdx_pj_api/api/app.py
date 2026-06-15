@@ -5,9 +5,13 @@ Vault: #syv/pj/api · [[API]]
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from .. import __version__
+from ..adapters.storage.catalog_seed import seed_catalog
+from .deps import get_catalog, get_db_path
 from .routers import canonizar, generar, meta, personaje
 
 _DESCRIPTION = (
@@ -17,11 +21,19 @@ _DESCRIPTION = (
 )
 
 
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    # Seed the catalog (factions/subfactions) into the durable DB at startup.
+    await seed_catalog(get_db_path(), get_catalog())
+    yield
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="kdx-pj-api",
         version=__version__,
         description=_DESCRIPTION,
+        lifespan=_lifespan,
     )
     app.include_router(personaje.router)
     app.include_router(generar.router)

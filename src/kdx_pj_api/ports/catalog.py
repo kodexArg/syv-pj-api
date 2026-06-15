@@ -26,6 +26,9 @@ class CatalogProvider(Protocol):
     def rangos(self) -> list[dict]:
         """Ranks with their deterministic attribute table and cultural role."""
 
+    def roles(self) -> dict:
+        """Operative-role pools keyed by faction or subfaction slug (phase 1)."""
+
     def reglas(self) -> dict:
         """Cross-cutting rules: weights, quotas, age ranges, deterministic maps."""
 

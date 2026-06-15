@@ -9,17 +9,17 @@ Vault: #syv/pj/generacion · [[generacion-procedural]]
 from __future__ import annotations
 
 from ...ports.prose import ProseContext, ProseProvider
-from ..state import GenState
+from ..builder import CharacterBuilder
 
 
-async def run(state: GenState, prose: ProseProvider) -> None:
+async def run(builder: CharacterBuilder, prose: ProseProvider) -> None:
     context = ProseContext(
-        nombre=state.nombre,
-        genero=state.genero,
-        edad=state.edad,
-        faccion=state.faccion,
-        rango=state.rango,
-        tags=list(state.tags),
-        metadatos=dict(state.metadatos),
+        nombre=builder.nombre,
+        genero=builder.genero,
+        edad=builder.edad,
+        faccion=builder.faccion,
+        rango=builder.rango,
+        tags=list(builder.tags),
+        metadatos=dict(builder.metadatos),
     )
-    state.historia = await prose.write(context)
+    builder.historia = await prose.write(context)

@@ -22,8 +22,8 @@ def _gen(semilla, faccion=None, rango=None):
 
 
 def test_same_seed_same_deterministic_output():
-    a, _ = _gen("rep-1", "confederados", "fusilero")
-    b, _ = _gen("rep-1", "confederados", "fusilero")
+    a, _ = _gen("rep-1", "fuerzas_armadas", "sargento")
+    b, _ = _gen("rep-1", "fuerzas_armadas", "sargento")
     assert a.identity.name == b.identity.name
     assert a.identity.gender == b.identity.gender
     assert a.identity.age == b.identity.age
@@ -33,10 +33,10 @@ def test_same_seed_same_deterministic_output():
 
 def test_attributes_are_deterministic_by_rank():
     # Rank table is zero-randomness; any seed yields the same attributes.
-    a, _ = _gen("x", "confederados", "lider_de_escuadra")
-    b, _ = _gen("y", "ejercito_rojo", "lider_de_escuadra")
+    a, _ = _gen("x", "iglesia", "canonigo")
+    b, _ = _gen("y", "iglesia", "canonigo")
     assert a.attributes.fis == b.attributes.fis == 3
-    assert a.attributes.tac == b.attributes.tac == 5
+    assert a.attributes.tac == b.attributes.tac == 4
     assert a.attributes.men == b.attributes.men == 6
 
 

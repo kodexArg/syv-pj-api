@@ -1,8 +1,10 @@
 """The 8-phase pipeline orchestrator.
 
-Runs the phases in strict order (generacion-procedural). Phases 1-7 are pure and
-synchronous; the only `await` is the prose phase. Returns a fully-formed ephemeral
-`Character` (slug null, history empty, not canonized) plus the seed actually used.
+Design pattern: **Director** of the Builder (GoF). It owns the phase *order* and
+nothing else — it drives a `CharacterBuilder` through the phases, then asks it to
+build. Phases 1-7 are pure and synchronous; the only `await` is the prose phase.
+Returns a fully-formed ephemeral `Character` (slug null, history empty, not
+canonized) plus the seed actually used.
 
 Vault: #syv/pj/generacion #syv/pj/procedural · [[generacion-procedural]]
 """
@@ -11,71 +13,65 @@ from __future__ import annotations
 
 import secrets
 
-from ..domain.entities import Attributes, Character, Identity, Metadata
-from ..domain.tags import dedupe_last_wins
+from ..domain.entities import Character
 from ..ports.catalog import CatalogProvider
 from ..ports.prose import ProseProvider
-from ..util import now_iso
+from .builder import CharacterBuilder
 from .phases import (
-    affiliation,
-    aspects,
-    attributes,
-    bonds,
-    equipment,
-    identity,
-    prose,
-    training,
+    phase_3,  # attributes
+    phase_4,  # training
+    phase_5,  # aspects
+    phase_6,  # bonds
+    phase_7,  # equipment
+    phase_8,  # prose
 )
+from .planner import Planner
 from .rng import PortableRng
-from .state import GenState
 
 
 async def generate_character(
     *,
     catalog: CatalogProvider,
     prose_provider: ProseProvider,
+    parametros: dict | None = None,
     faccion: str | None = None,
     rango: str | None = None,
     semilla: str | None = None,
     metadatos: dict | None = None,
 ) -> tuple[Character, str]:
-    """Run the full pipeline. Returns `(ephemeral_character, seed_used)`."""
+    """Run the full pipeline. Returns `(ephemeral_character, seed_used)`.
+
+    `parametros` is the open `{clave: valor}` bag the Planner uses to override
+    defaults. `faccion`/`rango` are convenience kwargs folded into it (the bag
+    wins on conflict). Phases 1-2 (affiliation + identity) are fully Planner-driven;
+    phases 3-8 still run as the legacy modules until migrated.
+    """
+    parametros = dict(parametros or {})
+    if faccion is not None:
+        parametros.setdefault("faccion", faccion)
+    if rango is not None:
+        parametros.setdefault("rango", rango)
+
     seed = semilla if semilla is not None else secrets.token_hex(8)
-    state = GenState(
+    builder = CharacterBuilder(
         rng=PortableRng(seed),
         catalog=catalog,
         metadatos=metadatos or {},
-        faccion=faccion,
-        rango=rango,
     )
 
-    # Phases 1-7 — pure, reproducible by seed.
-    affiliation.run(state)
-    identity.run(state)
-    attributes.run(state)
-    training.run(state)
-    aspects.run(state)
-    bonds.run(state)
-    equipment.run(state)
+    # Phase 1 — affiliation: the Planner runs faccion → subfacción → rango → mando
+    # → rol operativo, each resolver picking from-param / probabilistic / none.
+    Planner().plan(builder, parametros)
+
+    # Phases 2-7 — pure, reproducible by seed.
+    phase_2.run(builder)  # identity
+    phase_3.run(builder)  # attributes
+    phase_4.run(builder)  # training
+    phase_5.run(builder)  # aspects
+    phase_6.run(builder)  # bonds
+    phase_7.run(builder)  # equipment
 
     # Phase 8 — prose: the single async boundary.
-    await prose.run(state, prose_provider)
+    await phase_8.run(builder, prose_provider)  # prose
 
-    now = now_iso()
-    character = Character(
-        identity=Identity(
-            name=state.nombre,
-            gender=state.genero,
-            age=state.edad,
-            slug=None,                 # ephemerals have no slug until canonized
-            nickname=state.sobrenombre,
-            role="ciudadano",
-        ),
-        attributes=Attributes(**state.atributos),
-        metadata=Metadata(creado_en=now, canonizado_en=None, ultima_actualizacion=now),
-        tags=dedupe_last_wins(state.tags),
-        story=state.historia,
-        history=[],
-        extras=None,
-    )
-    return character, seed
+    return builder.to_character(), seed
