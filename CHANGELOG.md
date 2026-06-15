@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- group: resources-via-submodule
+  priority: critical
+  commit: 128e3ac
+  changes:
+    - refactor(catalog): `resources/` eliminado localmente; ahora se consume vía **git submodule** `vendor/syv-pj` (SSOT de datos del universo en syv-pj)
+    - feat(adr): ADR-008 nuevo — `resources/` externalizado a syv-pj, single source of truth para catálogos, rangos, roles, facciones, subfacciones, nombres, personajes
+    - docs(AGENTS.md): nota prominente tras clonar — `git submodule update --init --recursive` obligatorio para que el loader encuentre datos
+    - refactor(adapters/catalog): loader `files.py` repunteado a `vendor/syv-pj/resources`, path overridable con env `KDX_RESOURCES_PATH`
+    - fix(adapters/catalog): loader ignora notas meta `_*.md` (MOCs de Obsidian co-ubicados) para no cargarlas como datos
+    - test: 56 tests verdes; no hay shims de compatibilidad; schema de catalogo intacta
 - group: attributes-refactor-cuerpo-mente-alma
   priority: critical
   commit: c804713
