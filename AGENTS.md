@@ -30,6 +30,13 @@ implementación de la spec [`syv-pj`](../syv-pj/). **Agnóstico al frontend.**
   → [ADR-005](./.claude/rules/adr-005-deploy-cloudflare-python-workers.md)
 - **Dominio agnóstico al framework:** se piensa en **entidades**, no en clases de
   un framework. Ver el `AGENTS.md` raíz del vault SyV.
+- **`resources/` vive en el submódulo `vendor/syv-pj`, NO local.** El catálogo
+  (catálogos, rangos, roles, facciones, subfacciones, nombres, personajes) fue
+  externalizado a [`syv-pj`](https://github.com/kodexArg/syv-pj) y se consume vía
+  **git submodule** en `vendor/syv-pj/resources`. **Tras clonar:** `git submodule
+  update --init --recursive`, o el loader no encuentra los datos. **Nunca** vuelvas
+  a meter un `resources/` local en este repo. Path overridable con
+  `KDX_RESOURCES_PATH`. → [ADR-008](./.claude/rules/adr-008-resources-via-syv-pj-submodule.md)
 - **Datos en YAML/Markdown, nunca JSON.** Para `resources/` (catálogos, tablas,
   reglas, depósitos) y cualquier dato editable a mano: usar `*.yaml` (o `*.md`
   con frontmatter cuando sea prosa). **No introducir `*.json`** si un `*.yaml` o

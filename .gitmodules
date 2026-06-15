@@ -1,0 +1,3 @@
+[submodule "vendor/syv-pj"]
+	path = vendor/syv-pj
+	url = git@github.com:kodexArg/syv-pj.git
