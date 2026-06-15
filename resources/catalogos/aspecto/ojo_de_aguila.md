@@ -10,6 +10,9 @@ efecto:
   mod: 2
 - objetivo: stat.iniciativa
   mod: 1
+tags:
+- catalogo/aspecto
+- aspecto/ojo_de_aguila
 ---
 
 Ve lo que otros se pierden. Percepción táctica fuera de lo común.

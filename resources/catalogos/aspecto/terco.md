@@ -10,6 +10,9 @@ efecto:
   mod: 2
 - objetivo: stat.iniciativa
   mod: -1
+tags:
+- catalogo/aspecto
+- aspecto/terco
 ---
 
 No cede. Esa firmeza le salva la moral, pero lo hace lento para adaptarse.

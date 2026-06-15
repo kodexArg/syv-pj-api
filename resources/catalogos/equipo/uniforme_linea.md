@@ -8,6 +8,9 @@ peso: 2
 peso_sorteo: 4
 sesgo_faccion:
 - confederados
+tags:
+- catalogo/equipo
+- equipo/uniforme_linea
 ---
 
 Casaca reglamentaria de los Confederados.

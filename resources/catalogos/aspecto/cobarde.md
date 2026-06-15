@@ -12,6 +12,11 @@ efecto:
   mod: -2
 - objetivo: stat.iniciativa
   mod: -1
+tags:
+- catalogo/aspecto
+- aspecto/cobarde
 ---
 
 Evita el combate directo siempre que puede. Se paraliza ante la presión.
+
+Excluye: [[vanguardia]].

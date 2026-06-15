@@ -13,6 +13,11 @@ efecto:
 - objetivo: stat.moral
   mod: 1
   nota: Empujar la línea arrastra a los de atrás.
+tags:
+- catalogo/aspecto
+- aspecto/vanguardia
 ---
 
 Siempre va al frente. Empuja la línea sin que nadie lo pida.
+
+Excluye: [[cobarde]].

@@ -12,6 +12,9 @@ efecto:
   mod: -1
 - objetivo: stat.movimiento
   pct: -30
+tags:
+- catalogo/aspecto
+- aspecto/rodilla_vencida
 ---
 
 Una lesión vieja que nunca cerró del todo. Aguanta, pero no corre como antes.

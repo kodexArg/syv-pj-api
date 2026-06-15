@@ -8,6 +8,9 @@ peso: 3
 peso_sorteo: 3
 tipo_accion: automatico
 alcance: corto
+tags:
+- catalogo/equipo
+- equipo/subfusil
 ---
 
 Automático de cadencia alta para asalto y trinchera.

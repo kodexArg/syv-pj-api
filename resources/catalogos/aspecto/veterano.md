@@ -13,6 +13,9 @@ efecto:
   mod: 1
 - objetivo: stat.iniciativa
   mod: 1
+tags:
+- catalogo/aspecto
+- aspecto/veterano
 ---
 
 Lo ha visto todo. No se sorprende, no se paraliza, no abandona el puesto.

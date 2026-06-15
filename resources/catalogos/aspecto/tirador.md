@@ -11,6 +11,11 @@ requires:
 efecto:
 - objetivo: attr.tactico
   mod: 2
+tags:
+- catalogo/aspecto
+- aspecto/tirador
 ---
 
 Años de práctica le dan una calma que los reclutas no pueden fingir.
+
+Requiere: [[tiro_de_precision]].

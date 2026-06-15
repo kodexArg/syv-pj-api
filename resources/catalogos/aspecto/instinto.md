@@ -11,6 +11,9 @@ efecto:
   mod: 1
 - objetivo: attr.fisico
   mod: 1
+tags:
+- catalogo/aspecto
+- aspecto/instinto
 ---
 
 Sexto sentido para el peligro: el cuerpo se aparta por reflejo antes de que la cabeza registre la amenaza.

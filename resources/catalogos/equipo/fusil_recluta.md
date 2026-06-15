@@ -11,6 +11,11 @@ alcance: medio
 sesgo_rango:
 - recluta
 - militante
+tags:
+- catalogo/equipo
+- equipo/fusil_recluta
 ---
 
 Arma vieja y gastada que se le da al que recién llega.
+
+Sesgo: rangos recluta y militante. Relacionado: [[fusil]].

@@ -8,6 +8,11 @@ peso: 4
 peso_sorteo: 5
 tipo_accion: cerrojo
 alcance: medio
+tags:
+- catalogo/equipo
+- equipo/fusil
 ---
 
 Fusil de cerrojo reglamentario. Confiable, de alcance medio.
+
+Relacionado: [[instruccion_basica]].
