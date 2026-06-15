@@ -4,7 +4,7 @@
 
 - group: phase-7-equipment-and-role-training
   priority: high
-  commit: pending
+  commit: 9e3f7ae
   changes:
     - feat(generation/equipo): thematic eligibility gate across all axes (arma · kit · vestidura); items with sesgo_faccion/sesgo_rol now drawable only by matching character membership; generic firearms gated to combat/militarized roles; every kit subcategoria (utilitario · herramienta · ritual · medico · insignia) reachable
     - feat(reglas): entrenamiento_base_por_rango per-rango baselines (80+ units now trained, up from 3/80); habilidad_por_rol mapped to 5 real skills by exact rol slug
