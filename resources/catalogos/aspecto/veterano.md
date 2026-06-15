@@ -7,7 +7,7 @@ descripcion: Lo ha visto todo. No se sorprende, no se paraliza, no abandona el p
 peso_narrativo: 4
 requiere_edad_min: 35
 efecto:
-- objetivo: attr.mental
+- objetivo: attr.alma
   mod: 1
 - objetivo: stat.moral
   mod: 1

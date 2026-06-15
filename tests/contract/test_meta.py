@@ -21,7 +21,7 @@ def test_meta_rangos_carries_attribute_table_and_cultural_role(client):
     assert resp.status_code == 200
     entradas = resp.json()
     sargento = next(e for e in entradas if e["slug"] == "sargento" and e["faccion"] == "fuerzas_armadas")
-    assert sargento["atributos_base"] == {"fis": 5, "tac": 4, "men": 3}
+    assert sargento["atributos_base"] == {"cuerpo": 5, "mente": 4, "alma": 5}
     assert sargento["rol_cultural"] == "Sargento"
     assert sargento["mando_default"] == "teniente"
 

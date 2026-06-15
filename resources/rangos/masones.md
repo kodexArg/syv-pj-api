@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Aprendiz Masón
   probabilidad: 50
   atributos_base:
-    fis: 2
-    tac: 3
-    men: 4
+    cuerpo: 2
+    mente: 3
+    alma: 3
   edad_min: 22
   edad_max: 60
   mando_default: companero_mason
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Compañero
   probabilidad: 32
   atributos_base:
-    fis: 2
-    tac: 3
-    men: 5
+    cuerpo: 2
+    mente: 3
+    alma: 4
   edad_min: 28
   edad_max: 65
   mando_default: maestro_mason
@@ -31,9 +31,9 @@ rangos:
   rol_cultural: Maestro Masón
   probabilidad: 18
   atributos_base:
-    fis: 2
-    tac: 4
-    men: 6
+    cuerpo: 2
+    mente: 4
+    alma: 6
   edad_min: 35
   edad_max: 75
   mando_default: null

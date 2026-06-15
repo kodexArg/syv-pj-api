@@ -29,9 +29,9 @@ class Identity:
 class Attributes:
     """`personaje.atributos` — the only persisted numeric magnitudes (scale 2..7)."""
 
-    fis: int
-    tac: int
-    men: int
+    cuerpo: int
+    mente: int
+    alma: int
 
 
 @dataclass

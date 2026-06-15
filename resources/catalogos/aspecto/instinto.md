@@ -9,7 +9,7 @@ peso_narrativo: 1
 efecto:
 - objetivo: stat.iniciativa
   mod: 1
-- objetivo: attr.fisico
+- objetivo: attr.cuerpo
   mod: 1
 tags:
 - catalogo/aspecto

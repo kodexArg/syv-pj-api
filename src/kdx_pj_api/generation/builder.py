@@ -44,7 +44,7 @@ class CharacterBuilder:
     apodo_deposito: str | None = None   # nickname offered by the name deposit (transient)
 
     # Phase 3 — attributes
-    atributos: dict = field(default_factory=lambda: {"fis": 2, "tac": 2, "men": 2})
+    atributos: dict = field(default_factory=lambda: {"cuerpo": 2, "mente": 2, "alma": 2})
 
     # Phase 4 — training   — empty: output goes entirely to `tags`
     # Phase 5 — aspects    — empty: output goes entirely to `tags`

@@ -12,7 +12,7 @@ from kdx_pj_api.domain.entities import Attributes, Character, Identity, Metadata
 def _character(slug: str) -> Character:
     return Character(
         identity=Identity(name="Nadia", gender="f", age=30, slug=slug),
-        attributes=Attributes(fis=3, tac=4, men=5),
+        attributes=Attributes(cuerpo=3, mente=4, alma=5),
         metadata=Metadata(creado_en="2026-06-15T00:00:00Z", canonizado_en="2026-06-15T00:00:00Z"),
         tags=["faccion.confederados", "rango.recluta"],
         story="una historia.",

@@ -34,9 +34,9 @@ def personaje_to_contract(character: Character) -> dict:
             "edad": character.identity.age,
         },
         "atributos": {
-            "fis": character.attributes.fis,
-            "tac": character.attributes.tac,
-            "men": character.attributes.men,
+            "cuerpo": character.attributes.cuerpo,
+            "mente": character.attributes.mente,
+            "alma": character.attributes.alma,
         },
         "tags": list(character.tags),
         "historia": character.story,
@@ -52,7 +52,7 @@ def personaje_to_contract(character: Character) -> dict:
 
 
 def prune_fields(payload: dict, campos: list[str]) -> dict:
-    """Keep only the given dot-paths (API.md `campos=identidad.slug,atributos.fis`)."""
+    """Keep only the given dot-paths (API.md `campos=identidad.slug,atributos.cuerpo`)."""
     pruned: dict = {}
     for path in campos:
         parts = [p for p in path.split(".") if p]

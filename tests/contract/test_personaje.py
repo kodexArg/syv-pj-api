@@ -27,16 +27,16 @@ def test_get_personaje_respects_faccion_and_rango(client):
     assert "faccion.fuerzas_armadas" in body["tags"]
     assert "rango.sargento" in body["tags"]
     # Deterministic attribute table for sargento (generacion-procedural Fase 3).
-    assert body["atributos"] == {"fis": 5, "tac": 4, "men": 3}
+    assert body["atributos"] == {"cuerpo": 5, "mente": 4, "alma": 5}
 
 
 def test_campos_prunes_response(client):
-    resp = client.get("/personaje", params={"campos": "identidad.slug,atributos.fis"})
+    resp = client.get("/personaje", params={"campos": "identidad.slug,atributos.cuerpo"})
     assert resp.status_code == 200
     body = resp.json()
     assert set(body.keys()) == {"identidad", "atributos"}
     assert set(body["identidad"].keys()) == {"slug"}
-    assert set(body["atributos"].keys()) == {"fis"}
+    assert set(body["atributos"].keys()) == {"cuerpo"}
 
 
 def test_same_seed_reproduces_ephemeral(client):

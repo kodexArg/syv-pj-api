@@ -10,9 +10,9 @@ faccion: fuerzas_armadas
 rango: sargento
 rol: rol-combate-lider
 atributos:
-  fis: 4
-  tac: 4
-  men: 3
+  cuerpo: 4
+  mente: 4
+  alma: 5
 edad: 40
 genero: m
 aspectos:

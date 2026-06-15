@@ -10,6 +10,10 @@ barrio: barrios-del-muro
 faccion: los_umbanda
 rango: pai_de_santo
 rol: rol-paranormal-medium
+atributos:
+  cuerpo: 2
+  mente: 4
+  alma: 7
 edad: 58
 genero: f
 aspectos:

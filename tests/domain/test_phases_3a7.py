@@ -50,13 +50,13 @@ _GENERIC_FIREARMS = frozenset(
 def test_ranked_faction_gets_non_baseline_attributes():
     # sargento's rank table is not the ciudadano baseline {2,2,2}.
     char = _gen("attr", faccion="fuerzas_armadas", rango="sargento")
-    triple = (char.attributes.fis, char.attributes.tac, char.attributes.men)
+    triple = (char.attributes.cuerpo, char.attributes.mente, char.attributes.alma)
     assert triple != _BASELINE
 
 
 def test_attributes_override_from_parameter():
-    char = _gen("attr-ovr", faccion="iglesia", rango="canonigo", atributos={"fis": 9, "tac": 9, "men": 9})
-    assert (char.attributes.fis, char.attributes.tac, char.attributes.men) == (9, 9, 9)
+    char = _gen("attr-ovr", faccion="iglesia", rango="canonigo", atributos={"cuerpo": 9, "mente": 9, "alma": 9})
+    assert (char.attributes.cuerpo, char.attributes.mente, char.attributes.alma) == (9, 9, 9)
 
 
 # ── Phase 4 — training: entrenamiento.* and habilidad.* ──────────────────────────

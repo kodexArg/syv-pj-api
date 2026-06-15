@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Paria
   probabilidad: 100
   atributos_base:
-    fis: 3
-    tac: 2
-    men: 2
+    cuerpo: 3
+    mente: 2
+    alma: 2
   edad_min: 14
   edad_max: 70
   mando_default: null

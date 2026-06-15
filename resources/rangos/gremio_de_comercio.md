@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Pibe del Mostrador
   probabilidad: 34
   atributos_base:
-    fis: 3
-    tac: 3
-    men: 3
+    cuerpo: 3
+    mente: 3
+    alma: 2
   edad_min: 15
   edad_max: 25
   mando_default: mercader
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Mercader
   probabilidad: 38
   atributos_base:
-    fis: 3
-    tac: 4
-    men: 4
+    cuerpo: 3
+    mente: 4
+    alma: 3
   edad_min: 20
   edad_max: 55
   mando_default: socio
@@ -31,9 +31,9 @@ rangos:
   rol_cultural: Socio
   probabilidad: 20
   atributos_base:
-    fis: 2
-    tac: 4
-    men: 5
+    cuerpo: 2
+    mente: 4
+    alma: 5
   edad_min: 30
   edad_max: 65
   mando_default: magnate
@@ -44,9 +44,9 @@ rangos:
   rol_cultural: Magnate
   probabilidad: 8
   atributos_base:
-    fis: 2
-    tac: 5
-    men: 6
+    cuerpo: 2
+    mente: 5
+    alma: 6
   edad_min: 40
   edad_max: 75
   mando_default: null

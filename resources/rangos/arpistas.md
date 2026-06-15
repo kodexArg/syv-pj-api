@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Contacto
   probabilidad: 50
   atributos_base:
-    fis: 3
-    tac: 3
-    men: 4
+    cuerpo: 3
+    mente: 3
+    alma: 2
   edad_min: 18
   edad_max: 50
   mando_default: agente_arpista
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Agente de Campo
   probabilidad: 35
   atributos_base:
-    fis: 4
-    tac: 4
-    men: 5
+    cuerpo: 4
+    mente: 4
+    alma: 4
   edad_min: 22
   edad_max: 55
   mando_default: jefe_celula_arpista
@@ -31,9 +31,9 @@ rangos:
   rol_cultural: Jefe de Célula
   probabilidad: 15
   atributos_base:
-    fis: 4
-    tac: 4
-    men: 6
+    cuerpo: 4
+    mente: 4
+    alma: 6
   edad_min: 28
   edad_max: 60
   mando_default: null

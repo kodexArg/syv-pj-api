@@ -6,19 +6,19 @@ from kdx_pj_api.domain.derived import compute_all
 from kdx_pj_api.domain.entities import Attributes, Character, Identity, Metadata
 
 
-def _character(tags, fis=3, tac=3, men=4, canonizado=None):
+def _character(tags, cuerpo=3, mente=3, alma=4, canonizado=None):
     return Character(
         identity=Identity(name="Test", gender="otro", age=30),
-        attributes=Attributes(fis=fis, tac=tac, men=men),
+        attributes=Attributes(cuerpo=cuerpo, mente=mente, alma=alma),
         metadata=Metadata(creado_en="t0", canonizado_en=canonizado),
         tags=list(tags),
     )
 
 
 def test_fatiga_and_moral_max():
-    derived = compute_all(_character([], fis=3, men=4))
-    assert derived["fatiga_max"] == 7   # fis + men
-    assert derived["moral_max"] == 4    # men
+    derived = compute_all(_character([], cuerpo=3, alma=4))
+    assert derived["fatiga_max"] == 7   # cuerpo + alma
+    assert derived["moral_max"] == 4    # alma
 
 
 def test_es_canon_tracks_canonization_stamp():

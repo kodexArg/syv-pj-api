@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Archivista
   probabilidad: 62
   atributos_base:
-    fis: 2
-    tac: 3
-    men: 5
+    cuerpo: 2
+    mente: 3
+    alma: 3
   edad_min: 25
   edad_max: 65
   mando_default: custodio_memoria
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Custodio de la Memoria
   probabilidad: 38
   atributos_base:
-    fis: 2
-    tac: 3
-    men: 6
+    cuerpo: 2
+    mente: 3
+    alma: 5
   edad_min: 35
   edad_max: 75
   mando_default: null

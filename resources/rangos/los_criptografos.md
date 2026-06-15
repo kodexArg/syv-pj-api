@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Analista
   probabilidad: 60
   atributos_base:
-    fis: 2
-    tac: 4
-    men: 5
+    cuerpo: 2
+    mente: 4
+    alma: 3
   edad_min: 20
   edad_max: 55
   mando_default: maestro_cifra
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Maestro de Cifra
   probabilidad: 40
   atributos_base:
-    fis: 2
-    tac: 5
-    men: 6
+    cuerpo: 2
+    mente: 5
+    alma: 5
   edad_min: 28
   edad_max: 60
   mando_default: null

@@ -10,9 +10,9 @@ faccion: fuerzas_armadas
 rango: soldado_linea
 rol: rol-combate-asalto
 atributos:
-  fis: 4
-  tac: 3
-  men: 2
+  cuerpo: 4
+  mente: 3
+  alma: 2
 edad: 27
 genero: m
 aspectos:

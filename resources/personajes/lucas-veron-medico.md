@@ -10,9 +10,9 @@ faccion: fuerzas_armadas
 rango: soldado_linea
 rol: rol-oficio-medico
 atributos:
-  fis: 2
-  tac: 3
-  men: 4
+  cuerpo: 2
+  mente: 3
+  alma: 2
 edad: 29
 genero: m
 aspectos:

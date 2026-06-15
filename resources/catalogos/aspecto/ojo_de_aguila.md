@@ -6,7 +6,7 @@ origen: narrativo
 descripcion: Ve lo que otros se pierden. Percepción táctica fuera de lo común.
 peso_narrativo: 1
 efecto:
-- objetivo: attr.tactico
+- objetivo: attr.mente
   mod: 2
 - objetivo: stat.iniciativa
   mod: 1

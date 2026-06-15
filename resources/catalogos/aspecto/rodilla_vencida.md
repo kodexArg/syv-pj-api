@@ -8,7 +8,7 @@ descripcion: Una lesión vieja que nunca cerró del todo. Aguanta, pero no corre
 peso_narrativo: 2
 requiere_edad_min: 30
 efecto:
-- objetivo: attr.fisico
+- objetivo: attr.cuerpo
   mod: -1
 - objetivo: stat.movimiento
   pct: -30

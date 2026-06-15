@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Aprendiz
   probabilidad: 60
   atributos_base:
-    fis: 3
-    tac: 3
-    men: 4
+    cuerpo: 3
+    mente: 3
+    alma: 3
   edad_min: 16
   edad_max: 45
   mando_default: meraya
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Meraya
   probabilidad: 40
   atributos_base:
-    fis: 3
-    tac: 3
-    men: 6
+    cuerpo: 3
+    mente: 3
+    alma: 7
   edad_min: 30
   edad_max: 75
   mando_default: null

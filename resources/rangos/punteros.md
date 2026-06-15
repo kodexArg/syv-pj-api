@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Peón
   probabilidad: 55
   atributos_base:
-    fis: 3
-    tac: 3
-    men: 3
+    cuerpo: 3
+    mente: 3
+    alma: 2
   edad_min: 16
   edad_max: 50
   mando_default: soldado_de_clan
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Soldado de Clan
   probabilidad: 30
   atributos_base:
-    fis: 4
-    tac: 4
-    men: 3
+    cuerpo: 4
+    mente: 4
+    alma: 4
   edad_min: 18
   edad_max: 45
   mando_default: puntero
@@ -32,9 +32,9 @@ rangos:
   rol_cultural: Puntero
   probabilidad: 15
   atributos_base:
-    fis: 4
-    tac: 4
-    men: 5
+    cuerpo: 4
+    mente: 4
+    alma: 6
   edad_min: 25
   edad_max: 60
   mando_default: null

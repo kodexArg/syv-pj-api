@@ -9,7 +9,7 @@ requires:
   require_any:
   - habilidad.tiro_de_precision
 efecto:
-- objetivo: attr.tactico
+- objetivo: attr.mente
   mod: 2
 tags:
 - catalogo/aspecto

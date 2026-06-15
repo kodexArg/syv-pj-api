@@ -11,9 +11,9 @@ faccion: iglesia
 rango: sacerdote
 rol: rol-oficio-medico
 atributos:
-  fis: 3
-  tac: 2
-  men: 6
+  cuerpo: 3
+  mente: 2
+  alma: 6
 edad: 52
 genero: m
 aspectos:

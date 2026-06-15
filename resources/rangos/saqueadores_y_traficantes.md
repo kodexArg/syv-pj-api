@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Buscavidas
   probabilidad: 65
   atributos_base:
-    fis: 4
-    tac: 3
-    men: 3
+    cuerpo: 4
+    mente: 3
+    alma: 2
   edad_min: 18
   edad_max: 55
   mando_default: capataz
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Capataz
   probabilidad: 35
   atributos_base:
-    fis: 4
-    tac: 4
-    men: 3
+    cuerpo: 4
+    mente: 4
+    alma: 5
   edad_min: 25
   edad_max: 60
   mando_default: null

@@ -8,7 +8,7 @@ peso_narrativo: 2
 efecto:
 - objetivo: stat.iniciativa
   mod: -1
-- objetivo: attr.mental
+- objetivo: attr.alma
   mod: 1
 sesgo_faccion:
 - shipibo_conibo

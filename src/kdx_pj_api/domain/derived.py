@@ -18,13 +18,13 @@ def es_canon(character: Character) -> bool:
 
 
 def fatiga_max(character: Character) -> int:
-    """MODEL.md §1: `fatiga_max = fis + men`."""
-    return character.attributes.fis + character.attributes.men
+    """MODEL.md §1: `fatiga_max = cuerpo + alma`."""
+    return character.attributes.cuerpo + character.attributes.alma
 
 
 def moral_max(character: Character) -> int:
-    """MODEL.md §1: `moral_max = men`."""
-    return character.attributes.men
+    """MODEL.md §1: `moral_max = alma`."""
+    return character.attributes.alma
 
 
 def fza_aportada(character: Character) -> int:

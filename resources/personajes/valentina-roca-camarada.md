@@ -10,9 +10,9 @@ faccion: resistencia_subterranea
 rango: cabecilla
 rol: rol-investigacion-espia
 atributos:
-  fis: 3
-  tac: 4
-  men: 6
+  cuerpo: 3
+  mente: 4
+  alma: 6
 edad: 34
 genero: f
 aspectos:

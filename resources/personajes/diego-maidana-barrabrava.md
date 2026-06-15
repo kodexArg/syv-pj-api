@@ -10,9 +10,9 @@ faccion: resistencia_subterranea
 rango: simpatizante
 rol: sin_rol
 atributos:
-  fis: 3
-  tac: 2
-  men: 2
+  cuerpo: 3
+  mente: 2
+  alma: 2
 edad: 27
 genero: m
 aspectos:

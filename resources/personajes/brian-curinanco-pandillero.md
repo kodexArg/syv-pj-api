@@ -10,9 +10,9 @@ faccion: resistencia_subterranea
 rango: militante_resistencia
 rol: rol-combate-asalto
 atributos:
-  fis: 3
-  tac: 2
-  men: 3
+  cuerpo: 3
+  mente: 2
+  alma: 4
 edad: 19
 genero: m
 aspectos:

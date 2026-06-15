@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Fiel Devoto
   probabilidad: 24
   atributos_base:
-    fis: 2
-    tac: 2
-    men: 3
+    cuerpo: 2
+    mente: 2
+    alma: 2
   edad_min: 16
   edad_max: 60
   mando_default: novicio
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Novicio
   probabilidad: 22
   atributos_base:
-    fis: 2
-    tac: 3
-    men: 4
+    cuerpo: 2
+    mente: 3
+    alma: 3
   edad_min: 17
   edad_max: 30
   mando_default: hermano
@@ -31,9 +31,9 @@ rangos:
   rol_cultural: Hermano de Orden
   probabilidad: 20
   atributos_base:
-    fis: 3
-    tac: 3
-    men: 4
+    cuerpo: 3
+    mente: 3
+    alma: 3
   edad_min: 20
   edad_max: 55
   mando_default: sacerdote
@@ -43,9 +43,9 @@ rangos:
   rol_cultural: Padre
   probabilidad: 15
   atributos_base:
-    fis: 3
-    tac: 4
-    men: 5
+    cuerpo: 3
+    mente: 4
+    alma: 6
   edad_min: 28
   edad_max: 65
   mando_default: canonigo
@@ -56,9 +56,9 @@ rangos:
   rol_cultural: Canónigo
   probabilidad: 10
   atributos_base:
-    fis: 3
-    tac: 4
-    men: 6
+    cuerpo: 3
+    mente: 4
+    alma: 6
   edad_min: 35
   edad_max: 70
   mando_default: obispo
@@ -69,9 +69,9 @@ rangos:
   rol_cultural: Obispo
   probabilidad: 6
   atributos_base:
-    fis: 3
-    tac: 5
-    men: 6
+    cuerpo: 3
+    mente: 5
+    alma: 7
   edad_min: 45
   edad_max: 75
   mando_default: cardenal
@@ -82,9 +82,9 @@ rangos:
   rol_cultural: Cardenal
   probabilidad: 3
   atributos_base:
-    fis: 2
-    tac: 5
-    men: 7
+    cuerpo: 2
+    mente: 5
+    alma: 7
   edad_min: 50
   edad_max: 80
   mando_default: null

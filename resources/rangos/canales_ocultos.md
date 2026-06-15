@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Informante
   probabilidad: 68
   atributos_base:
-    fis: 3
-    tac: 4
-    men: 4
+    cuerpo: 3
+    mente: 4
+    alma: 2
   edad_min: 18
   edad_max: 60
   mando_default: corredor_secretos
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Corredor de Secretos
   probabilidad: 32
   atributos_base:
-    fis: 2
-    tac: 4
-    men: 6
+    cuerpo: 2
+    mente: 4
+    alma: 6
   edad_min: 25
   edad_max: 65
   mando_default: null

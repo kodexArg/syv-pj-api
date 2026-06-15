@@ -9,6 +9,10 @@ barrio: barrios-del-muro
 faccion: gremio_de_pescadores
 rango: marinero
 rol: rol-oficio-pescador
+atributos:
+  cuerpo: 4
+  mente: 3
+  alma: 2
 edad: 40
 genero: f
 aspectos:

@@ -24,13 +24,13 @@ def test_agregar_tag_event_mutates_sheet_and_appends_history(client):
 
 def test_mejora_atributo_event_increments_attribute(client):
     slug = _canonize(client, "evt-2")
-    before = client.get(f"/personaje/{slug}").json()["atributos"]["men"]
+    before = client.get(f"/personaje/{slug}").json()["atributos"]["alma"]
     resp = client.post(
         f"/personaje/{slug}/evento",
-        json={"tipo": "mejora_atributo", "descripcion": "Asciende en mente.",
-              "metadata": {"atributo": "men", "delta": 1}},
+        json={"tipo": "mejora_atributo", "descripcion": "Asciende en alma.",
+              "metadata": {"atributo": "alma", "delta": 1}},
     )
-    assert resp.json()["atributos"]["men"] == before + 1
+    assert resp.json()["atributos"]["alma"] == before + 1
 
 
 def test_historial_route_returns_appended_milestones(client):

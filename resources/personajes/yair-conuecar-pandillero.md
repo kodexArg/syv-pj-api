@@ -10,13 +10,14 @@ faccion: resistencia_subterranea
 rango: militante_resistencia
 rol: rol-combate-asalto
 atributos:
-  fis: 3
-  tac: 2
-  men: 3
+  cuerpo: 3
+  mente: 2
+  alma: 3
 edad: 21
 genero: m
 aspectos:
   - "[[terco]]"
+  - "[[tactico]]"
 rasgos:
   - "[[tatuaje_de_unidad]]"
 equipo:
@@ -27,6 +28,7 @@ tags:
   - rol.combate.asalto
   - estado.disponible
   - aspecto.terco
+  - aspecto.tactico
   - rasgo.tatuaje_de_unidad
   - equipo.arma.machete
   - lealtad.ejercito_rojo

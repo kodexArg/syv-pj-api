@@ -69,7 +69,7 @@ PHASES: list[tuple[str, list[Resolver]]] = [
         sobrenombre.resolver,                     # 🏷️ sobrenombre
     ]),
     ("atributos", [                               # 💪 phase 3
-        atributos.resolver,                       # 💪 atributos (fis·tac·men)
+        atributos.resolver,                       # 💪 atributos (cuerpo·mente·alma)
     ]),
     ("entrenamiento", [                           # 🎓 phase 4
         entrenamiento.resolver,                   # 🎓 entrenamiento

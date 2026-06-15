@@ -10,9 +10,9 @@ faccion: resistencia_subterranea
 rango: cabecilla
 rol: rol-combate-lider
 atributos:
-  fis: 4
-  tac: 4
-  men: 5
+  cuerpo: 4
+  mente: 4
+  alma: 6
 edad: 58
 genero: m
 aspectos:

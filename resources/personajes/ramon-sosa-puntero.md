@@ -10,9 +10,9 @@ faccion: punteros
 rango: puntero
 rol: rol-combate-lider
 atributos:
-  fis: 3
-  tac: 3
-  men: 4
+  cuerpo: 3
+  mente: 3
+  alma: 6
 edad: 44
 genero: m
 aspectos:

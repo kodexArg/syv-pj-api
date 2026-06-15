@@ -9,6 +9,10 @@ barrio: tuberias
 faccion: traficantes_de_almas
 rango: tratante
 rol: rol-oficio-tratante
+atributos:
+  cuerpo: 3
+  mente: 4
+  alma: 4
 edad: 49
 genero: m
 aspectos:

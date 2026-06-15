@@ -9,6 +9,10 @@ barrio: tuberias
 faccion: shipibo_conibo
 rango: meraya
 rol: rol-paranormal-curandero
+atributos:
+  cuerpo: 3
+  mente: 3
+  alma: 7
 edad: 47
 genero: f
 aspectos:

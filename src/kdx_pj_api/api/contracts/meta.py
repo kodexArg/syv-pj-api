@@ -17,9 +17,9 @@ class FaccionOut(BaseModel):
 
 
 class AtributosBaseModel(BaseModel):
-    fis: int
-    tac: int
-    men: int
+    cuerpo: int
+    mente: int
+    alma: int
 
 
 class RangoOut(BaseModel):

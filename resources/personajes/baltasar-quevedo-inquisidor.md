@@ -11,9 +11,9 @@ subfaccion: inquisicion
 rango: novicio
 rol: rol-combate-cruzado
 atributos:
-  fis: 4
-  tac: 2
-  men: 4
+  cuerpo: 4
+  mente: 2
+  alma: 3
 edad: 28
 genero: m
 aspectos:

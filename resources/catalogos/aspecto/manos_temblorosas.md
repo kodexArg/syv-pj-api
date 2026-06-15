@@ -6,7 +6,7 @@ origen: canon
 descripcion: Temblor fino en las manos por exposición crónica a radiación o toxinas. Visible bajo estrés. El oficio se nota en las cicatrices; la dosis, en el temblor.
 peso_narrativo: 2
 efecto:
-- objetivo: attr.tactico
+- objetivo: attr.mente
   mod: -1
 tags:
 - catalogo/aspecto

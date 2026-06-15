@@ -112,7 +112,7 @@ def _payload_to_character(payload: PersonajeIn) -> Character:
             nickname=payload.identidad.sobrenombre,
             role=payload.identidad.rol,
         ),
-        attributes=Attributes(fis=payload.atributos.fis, tac=payload.atributos.tac, men=payload.atributos.men),
+        attributes=Attributes(cuerpo=payload.atributos.cuerpo, mente=payload.atributos.mente, alma=payload.atributos.alma),
         metadata=Metadata(
             creado_en=meta.creado_en if meta else now,
             canonizado_en=None,

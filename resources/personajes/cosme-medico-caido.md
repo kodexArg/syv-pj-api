@@ -9,6 +9,10 @@ barrio: tuberias
 faccion: resistencia_subterranea
 rango: militante_resistencia
 rol: rol-oficio-medico
+atributos:
+  cuerpo: 4
+  mente: 4
+  alma: 4
 edad: 51
 genero: m
 aspectos:

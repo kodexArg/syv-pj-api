@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Grumete
   probabilidad: 45
   atributos_base:
-    fis: 3
-    tac: 2
-    men: 2
+    cuerpo: 3
+    mente: 2
+    alma: 2
   edad_min: 14
   edad_max: 25
   mando_default: marinero
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Marinero
   probabilidad: 35
   atributos_base:
-    fis: 4
-    tac: 3
-    men: 3
+    cuerpo: 4
+    mente: 3
+    alma: 2
   edad_min: 18
   edad_max: 55
   mando_default: capitan
@@ -31,9 +31,9 @@ rangos:
   rol_cultural: Capitán
   probabilidad: 20
   atributos_base:
-    fis: 3
-    tac: 4
-    men: 5
+    cuerpo: 3
+    mente: 4
+    alma: 6
   edad_min: 30
   edad_max: 65
   mando_default: null

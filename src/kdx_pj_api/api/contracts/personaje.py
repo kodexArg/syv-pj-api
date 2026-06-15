@@ -21,9 +21,9 @@ class IdentidadModel(BaseModel):
 
 
 class AtributosModel(BaseModel):
-    fis: int
-    tac: int
-    men: int
+    cuerpo: int
+    mente: int
+    alma: int
 
 
 class MetadatosModel(BaseModel):

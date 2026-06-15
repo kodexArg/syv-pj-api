@@ -10,9 +10,9 @@ faccion: fuerzas_armadas
 rango: recluta
 rol: rol-combate-fusilero
 atributos:
-  fis: 3
-  tac: 2
-  men: 2
+  cuerpo: 3
+  mente: 2
+  alma: 2
 edad: 18
 genero: m
 aspectos: []

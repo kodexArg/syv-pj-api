@@ -10,9 +10,9 @@ faccion: fuerzas_armadas
 rango: soldado_linea
 rol: rol-combate-tirador
 atributos:
-  fis: 3
-  tac: 4
-  men: 3
+  cuerpo: 3
+  mente: 4
+  alma: 2
 edad: 28
 genero: m
 aspectos:

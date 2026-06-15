@@ -35,9 +35,9 @@ def test_attributes_are_deterministic_by_rank():
     # Rank table is zero-randomness; any seed yields the same attributes.
     a, _ = _gen("x", "iglesia", "canonigo")
     b, _ = _gen("y", "iglesia", "canonigo")
-    assert a.attributes.fis == b.attributes.fis == 3
-    assert a.attributes.tac == b.attributes.tac == 4
-    assert a.attributes.men == b.attributes.men == 6
+    assert a.attributes.cuerpo == b.attributes.cuerpo == 3
+    assert a.attributes.mente == b.attributes.mente == 4
+    assert a.attributes.alma == b.attributes.alma == 6
 
 
 def test_ephemeral_has_no_slug_and_no_canonization():

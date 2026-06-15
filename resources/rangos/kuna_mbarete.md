@@ -7,9 +7,9 @@ rangos:
   rol_cultural: Guerrera
   probabilidad: 50
   atributos_base:
-    fis: 5
-    tac: 4
-    men: 3
+    cuerpo: 5
+    mente: 4
+    alma: 3
   edad_min: 18
   edad_max: 45
   mando_default: chamana_kuna
@@ -19,9 +19,9 @@ rangos:
   rol_cultural: Chamana
   probabilidad: 35
   atributos_base:
-    fis: 4
-    tac: 4
-    men: 5
+    cuerpo: 4
+    mente: 4
+    alma: 6
   edad_min: 25
   edad_max: 55
   mando_default: madre_de_guerra
@@ -31,9 +31,9 @@ rangos:
   rol_cultural: Madre de Guerra
   probabilidad: 15
   atributos_base:
-    fis: 5
-    tac: 5
-    men: 5
+    cuerpo: 5
+    mente: 5
+    alma: 7
   edad_min: 35
   edad_max: 65
   mando_default: null

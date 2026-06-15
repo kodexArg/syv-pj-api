@@ -10,9 +10,9 @@ faccion: fuerzas_armadas
 rango: cabo
 rol: rol-investigacion-interrogador
 atributos:
-  fis: 3
-  tac: 3
-  men: 4
+  cuerpo: 3
+  mente: 3
+  alma: 4
 edad: 36
 genero: m
 aspectos: []

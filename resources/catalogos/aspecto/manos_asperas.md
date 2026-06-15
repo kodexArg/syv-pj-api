@@ -6,7 +6,7 @@ origen: canon
 descripcion: Palmas callosas, dedos agrietados con costras de sal y soga. El trabajo portuario o pesquero escribe en las manos antes que en la cara.
 peso_narrativo: 2
 efecto:
-- objetivo: attr.fisico
+- objetivo: attr.cuerpo
   mod: 1
 sesgo_faccion:
 - gremio_de_pescadores
