@@ -3,6 +3,7 @@ name = "kdx-pj-api"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "aiosqlite>=0.20",
     "fastapi>=0.137.0",
     "uvicorn>=0.30",
 ]

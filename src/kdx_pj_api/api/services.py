@@ -131,7 +131,7 @@ def _payload_to_character(payload: PersonajeIn) -> Character:
     )
 
 
-def canonize(repo: CharacterRepository, payload: PersonajeIn) -> Character:
+async def canonize(repo: CharacterRepository, payload: PersonajeIn) -> Character:
     """Persist an ephemeral as canonical. Idempotent by (semilla, faccion, rango)."""
     character = _payload_to_character(payload)
 
@@ -142,27 +142,27 @@ def canonize(repo: CharacterRepository, payload: PersonajeIn) -> Character:
     semilla = (character.extras or {}).get("semilla")
 
     if semilla:
-        existing = repo.find_by_seed(semilla, faccion, rango)
+        existing = await repo.find_by_seed(semilla, faccion, rango)
         if existing is not None:
             return existing
 
     slug = new_plate()
-    while repo.has_slug(slug):
+    while await repo.has_slug(slug):
         slug = new_plate()
 
     now = now_iso()
     character.identity.slug = slug
     character.metadata.canonizado_en = now
     character.metadata.ultima_actualizacion = now
-    repo.save(character)
+    await repo.save(character)
     if semilla:
-        repo.remember_seed(semilla, faccion, rango, slug)
+        await repo.remember_seed(semilla, faccion, rango, slug)
     return character
 
 
-def apply_event(repo: CharacterRepository, slug: str, hito: HitoIn) -> Character | None:
+async def apply_event(repo: CharacterRepository, slug: str, hito: HitoIn) -> Character | None:
     """Append a hito and apply its effect on the live sheet. None if slug is unknown."""
-    character = repo.get(slug)
+    character = await repo.get(slug)
     if character is None:
         return None
 
@@ -198,7 +198,7 @@ def apply_event(repo: CharacterRepository, slug: str, hito: HitoIn) -> Character
         )
     )
     character.metadata.ultima_actualizacion = now_iso()
-    repo.save(character)
+    await repo.save(character)
     return character
 
 

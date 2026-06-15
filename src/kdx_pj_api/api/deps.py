@@ -9,15 +9,19 @@ Vault: #syv/pj/api · [[API]]
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 
 from ..adapters.catalog.files import FileCatalog
 from ..adapters.prose.stub import StubProseProvider
-from ..adapters.storage.memory import InMemoryCharacterRepository
+from ..adapters.storage.sqlite import SqliteCharacterRepository
 from ..ports.catalog import CatalogProvider
 from ..ports.prose import ProseProvider
 from ..ports.storage import CharacterRepository
 from .services import EncounterPlates
+
+# Durable local dev backend (ADR-007). Path is configuration, not hardcoded.
+_DB_PATH = os.environ.get("KDX_PJ_DB", "./var/kdx_pj.db")
 
 
 @lru_cache
@@ -32,7 +36,7 @@ def get_prose() -> ProseProvider:
 
 @lru_cache
 def get_repository() -> CharacterRepository:
-    return InMemoryCharacterRepository()
+    return SqliteCharacterRepository(_DB_PATH)
 
 
 @lru_cache

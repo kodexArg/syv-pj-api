@@ -47,7 +47,7 @@ async def generar_personaje(
 @router.get("/personaje/{slug}", response_model=PersonajeOut)
 async def ficha_personaje(slug: str, campos: str | None = None, repo=Depends(get_repository)):
     """Current sheet of the canonical character with this slug. 404 if unknown."""
-    character = repo.get(slug)
+    character = await repo.get(slug)
     if character is None:
         raise HTTPException(status_code=404, detail="personaje no encontrado")
     return _maybe_prune(personaje_to_contract(character), campos)
@@ -56,7 +56,7 @@ async def ficha_personaje(slug: str, campos: str | None = None, repo=Depends(get
 @router.get("/personaje/{slug}/historial", response_model=list[HitoModel])
 async def historial_personaje(slug: str, repo=Depends(get_repository)):
     """Only the `historial[]` of the character. 404 if unknown."""
-    character = repo.get(slug)
+    character = await repo.get(slug)
     if character is None:
         raise HTTPException(status_code=404, detail="personaje no encontrado")
     return personaje_to_contract(character)["historial"]
@@ -65,7 +65,7 @@ async def historial_personaje(slug: str, repo=Depends(get_repository)):
 @router.post("/personaje/{slug}/evento", response_model=PersonajeOut)
 async def registrar_evento(slug: str, hito: HitoIn, repo=Depends(get_repository)):
     """Register a hito on a canonical character and return the updated sheet."""
-    character = apply_event(repo, slug, hito)
+    character = await apply_event(repo, slug, hito)
     if character is None:
         raise HTTPException(status_code=404, detail="personaje no encontrado")
     return personaje_to_contract(character)

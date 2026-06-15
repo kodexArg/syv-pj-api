@@ -21,5 +21,5 @@ async def canonizar(payload: PersonajeIn, repo=Depends(get_repository)):
 
     Idempotent by `(semilla, faccion, rango)` when the ephemeral carries its seed.
     """
-    character = canonize(repo, payload)
+    character = await canonize(repo, payload)
     return personaje_to_contract(character)

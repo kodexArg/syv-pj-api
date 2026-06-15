@@ -22,3 +22,6 @@ venv/
 
 # Sistema operativo
 .DS_Store
+
+# Local dev SQLite store (ADR-007)
+/var/
