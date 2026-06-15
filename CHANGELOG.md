@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- group: attributes-refactor-cuerpo-mente-alma
+  priority: critical
+  commit: pending
+  changes:
+    - refactor(src/domain): atributos fis/tac/men → cuerpo/mente/alma en entities; derived (fatiga=cuerpo+alma, moral=alma) en phase atributos
+    - refactor(src/contracts): Pydantic models migrados (AttributeSet con cuerpo, mente, alma); serializers actualizados
+    - refactor(src/services): fase de atributos actualizada con nuevas derivadas y mecanismo de condicion en efectos
+    - refactor(src/meta): catalogo de aspectos retargetizado (4 aspectos nuevos: tactico, religioso, tecnico, primeros_auxilios)
+    - refactor(resources/rangos): 20 archivos atributos_base migrados con rúbrica de alma (líderes/clero alto, rasos bajo)
+    - refactor(resources/catalogos/aspecto): 9 aspectos retargetized (attr.fisico→cuerpo, tactico→mente, mental→alma); condicion en efectos
+    - refactor(resources/personajes): 34 fichas de ejemplo migradas (atributos renombrados, alma alineada con rango); caso especial yair-conuecar-pandillero (cuerpo 3 / mente 2 / alma 3 + aspecto tactico)
+    - test: 56 tests green; sin shims de compatibilidad
 - group: example-troops-ejercito-rojo
   priority: medium
   commit: 5a93991
