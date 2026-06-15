@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Entornos virtuales (uv)
+.venv/
+venv/
+.python-version
+
+# Caches de herramientas
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Editor / IDE (preferencias locales)
+.vscode/
+
+# Sistema operativo
+.DS_Store
