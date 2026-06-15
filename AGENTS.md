@@ -1,21 +1,30 @@
 # AGENTS.md — kdx-pj-api
 
-Contexto para agentes que trabajan en este repo. Para la descripción completa, ver
-[`README.md`](./README.md).
+Contexto para agentes que trabajan en este repo. Para el **qué** y el **porqué**
+completos, ver [`README.md`](./README.md); para el **qué viene**,
+[`FUTURE.md`](./FUTURE.md). Las decisiones son reglas: viven en
+[`.claude/rules/`](./.claude/rules/) como ADRs.
 
 **Qué es:** el motor (lógica de negocio + API) del juego _Subordinación y Valor_,
 implementación de la spec [`syv-pj`](../syv-pj/). **Agnóstico al frontend.**
 
-**Stack previsto:** FastAPI + Pydantic (Python 3.13), Docker, despliegue tentativo
-vía `wrangler` a Cloudflare.
+**Estado:** SDD — contrato y decisiones tomadas, sin código todavía.
 
-**Estado:** esqueleto. Todavía no hay código.
+## Reglas duras
 
-## Reglas
-
-- Python > Bash; usar `uv`, no `pip`.
-- `API.md` es un **symlink** a `../syv-pj/API.md` (SSOT del contrato HTTP). **No
-  editarlo desde acá** — se edita en `syv-pj` (y eso solo con orden explícita).
-- La lógica de dominio se mantiene **agnóstica al framework**: se piensa en
-  **entidades**, no en clases de un framework. Ver el `AGENTS.md` raíz del vault SyV.
+- **Stack:** FastAPI + Pydantic, Python 3.13, `async`-first; `uv`, nunca `pip`.
+  → [ADR-001](./.claude/rules/adr-001-stack-fastapi-uv-async.md)
+- **TDD contract-first:** ningún handler sin un test que falle primero, derivado
+  de `API.md`. → [ADR-002](./.claude/rules/adr-002-tdd-contract-first.md)
+- **`API.md` es SOLO LECTURA** desde acá (symlink a `../syv-pj/API.md`, SSOT del
+  contrato). No editar, mover ni reescribir ni el symlink ni su destino.
+  → [ADR-003](./.claude/rules/adr-003-api-md-read-only.md)
+- **Inglés en el código; contrato en castellano** _verbatim_ desde `API.md` (no
+  traducir rutas ni campos).
+  → [ADR-004](./.claude/rules/adr-004-english-code-spanish-contract.md)
+- **Despliegue:** **fuera de scope hasta terminar el proyecto** — solo intención
+  futura. Destino: Cloudflare Python Worker (sin Docker), Workers AI vía `env.AI`.
+  → [ADR-005](./.claude/rules/adr-005-deploy-cloudflare-python-workers.md)
+- **Dominio agnóstico al framework:** se piensa en **entidades**, no en clases de
+  un framework. Ver el `AGENTS.md` raíz del vault SyV.
 - `syv-pj/` es la especificación: read-only salvo orden explícita.
