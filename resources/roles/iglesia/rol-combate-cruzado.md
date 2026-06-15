@@ -1,7 +1,7 @@
 ---
 slug: rol.combate.cruzado
 nombre: Cruzado
-probabilidad: 10
+probabilidad: 8
 tags: ["rol/combate/cruzado", "rol/combate", "pool/iglesia"]
 ---
 Combate con la certeza de que Dios está de su lado.

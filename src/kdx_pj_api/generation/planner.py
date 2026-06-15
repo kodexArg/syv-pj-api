@@ -1,21 +1,23 @@
-"""Planner — resolves each generation parameter *before* the phases run.
+"""Planner — the procedural generation engine: runs every phase and threads a
+functional **handoff** from one phase to the next.
 
 Design patterns:
 
-- **Strategy** — every parameter can be filled by one of several interchangeable
-  policies: an explicit *parameter* (override), a *stochastic* draw (uniform), a
-  *probabilistic* draw (weighted), or a fixed *default*. Each policy lives behind
-  a common call shape, so swapping one for another never ripples outward.
-- **Open/Closed** — the planner core is closed for modification: adding a new
-  parameter (subfacción, rango, mando, rol…) means *registering* one more resolver
-  in `RESOLVERS`, never editing `plan()`. New strategies plug in the same way.
+- **Pipeline / functional handoff** — `plan()` folds the phases in order; each
+  phase receives the previous phase's output as a plain `dict` (`anterior`, taken
+  from `builder.snapshot()`) and hands its own snapshot forward. The phase order
+  lives **here and nowhere else** (this engine absorbed the old `pipeline`
+  Director, which is now a thin composition root).
+- **Strategy** — each parameter is filled by one interchangeable policy
+  (from-parameter / probabilistic / stochastic / default) behind a common resolver
+  shape `resolver(builder, parametros, anterior)`.
+- **Open/Closed** — adding a parameter means registering one resolver inside a
+  phase of `PHASES`; `plan()` never changes.
 
-YAGNI for now: the generator already accepts `{clave: valor}` parameters that
-override defaults, but only `faccion` is wired — and only with its stochastic
-(uniform-random) strategy. Everything else is still produced by the legacy phases
-until it is migrated here, one parameter at a time.
-
-The priority order mirrors affiliation: facción → subfacción → rango → mando → rol.
+Async: the only `await` is the prose phase — the single I/O boundary (ADR-006);
+every other phase is synchronous. The legacy `phase_3..7` modules still run here
+(mutating the builder directly) until each is disarmed into resolvers; they will
+become `PHASES` entries one by one.
 
 Vault: #syv/pj/procedural · [[generacion-procedural]]
 """
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 from typing import Callable
 
+from ..ports.prose import ProseProvider
 from .builder import CharacterBuilder
 from .phases import (
     edad,
@@ -31,37 +34,60 @@ from .phases import (
     genero,
     mando,
     nombre,
+    phase_3,
+    phase_4,
+    phase_5,
+    phase_6,
+    phase_7,
+    phase_8,
     rango,
     rol_operativo,
     sobrenombre,
     subfaccion,
 )
 
-# A resolver writes one parameter into the builder, honoring `parametros` overrides.
-Resolver = Callable[[CharacterBuilder, dict], None]
+# A resolver fills one parameter into the builder, given the previous phase's
+# handoff (`anterior`) and the caller's overrides (`parametros`).
+Resolver = Callable[[CharacterBuilder, dict, dict], None]
 
-# Ordered registry (priority = order). Add a parameter here, never inside plan().
-# Order matters: later resolvers read what earlier ones fixed (a name needs the
-# gender; an age needs the rank's range). Covers phase 1 (affiliation) + phase 2
-# (identity).
-RESOLVERS: list[tuple[str, Resolver]] = [
-    # 🏴 Phase 1 — affiliation
-    (faccion.CLAVE, faccion.resolver),              # 🚩 facción
-    (subfaccion.CLAVE, subfaccion.resolver),        # 🎗️ subfacción
-    (rango.CLAVE, rango.resolver),                  # 🎖️ rango
-    (mando.CLAVE, mando.resolver),                  # 👑 mando
-    (rol_operativo.CLAVE, rol_operativo.resolver),  # 🎯 rol operativo
-    # 🪪 Phase 2 — identity
-    (genero.CLAVE, genero.resolver),                # ⚧ género
-    (edad.CLAVE, edad.resolver),                    # 🎂 edad
-    (nombre.CLAVE, nombre.resolver),                # ✍️ nombre
-    (sobrenombre.CLAVE, sobrenombre.resolver),      # 🏷️ sobrenombre
+# Sync phases already disarmed into functional resolvers, grouped by phase. Every
+# resolver of a phase receives the SAME `anterior` = the prior phase's handoff.
+PHASES: list[tuple[str, list[Resolver]]] = [
+    ("afiliacion", [                              # 🏴 phase 1
+        faccion.resolver,                         # 🚩 facción
+        subfaccion.resolver,                      # 🎗️ subfacción
+        rango.resolver,                           # 🎖️ rango
+        mando.resolver,                           # 👑 mando
+        rol_operativo.resolver,                   # 🎯 rol operativo
+    ]),
+    ("identidad", [                               # 🪪 phase 2
+        genero.resolver,                          # ⚧ género
+        edad.resolver,                            # 🎂 edad
+        nombre.resolver,                          # ✍️ nombre
+        sobrenombre.resolver,                     # 🏷️ sobrenombre
+    ]),
 ]
+
+# Legacy sync phases not yet disarmed into resolvers (transitional). They mutate
+# the builder directly; they migrate into PHASES one at a time.
+_LEGACY = [phase_3.run, phase_4.run, phase_5.run, phase_6.run, phase_7.run]
 
 
 class Planner:
-    """Drives the registered resolvers over a builder, in priority order."""
+    """Runs all phases over a builder, threading a dict handoff; awaits prose."""
 
-    def plan(self, builder: CharacterBuilder, parametros: dict) -> None:
-        for _clave, resolver in RESOLVERS:
-            resolver(builder, parametros)
+    async def plan(
+        self, builder: CharacterBuilder, parametros: dict, prose: ProseProvider
+    ) -> dict:
+        anterior: dict = {}
+        for _fase, resolvers in PHASES:
+            for resolver in resolvers:
+                resolver(builder, parametros, anterior)
+            anterior = builder.snapshot()         # handoff to the next phase
+
+        for run in _LEGACY:                       # transitional sync phases (3-7)
+            run(builder)
+        anterior = builder.snapshot()
+
+        await phase_8.run(builder, prose)         # 📜 phase 8 — the one async seam
+        return builder.snapshot()

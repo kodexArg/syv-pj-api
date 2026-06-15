@@ -21,7 +21,7 @@ from ..builder import CharacterBuilder
 CLAVE = "rango"
 
 
-def resolver(builder: CharacterBuilder, parametros: dict) -> None:
+def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     por_slug = {r["slug"]: r for r in builder.catalog.rangos()}
     elegido = parametros.get(CLAVE)
 

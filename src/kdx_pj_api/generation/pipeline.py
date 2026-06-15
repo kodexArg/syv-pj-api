@@ -1,12 +1,11 @@
-"""The 8-phase pipeline orchestrator.
+"""Composition root for procedural generation.
 
-Design pattern: **Director** of the Builder (GoF). It owns the phase *order* and
-nothing else — it drives a `CharacterBuilder` through the phases, then asks it to
-build. Phases 1-7 are pure and synchronous; the only `await` is the prose phase.
-Returns a fully-formed ephemeral `Character` (slug null, history empty, not
-canonized) plus the seed actually used.
+Seeds the rng, builds the draft and folds the caller's parameters — then delegates
+**all** phase orchestration to the `Planner`, which owns the phase order and the
+single async prose seam. Returns the ephemeral `Character` plus the seed used.
+Holds NO phase knowledge (the phase order lives only in `planner.py`).
 
-Vault: #syv/pj/generacion #syv/pj/procedural · [[generacion-procedural]]
+Vault: #syv/pj/generacion · [[generacion-procedural]]
 """
 
 from __future__ import annotations
@@ -17,14 +16,6 @@ from ..domain.entities import Character
 from ..ports.catalog import CatalogProvider
 from ..ports.prose import ProseProvider
 from .builder import CharacterBuilder
-from .phases import (
-    phase_3,  # attributes
-    phase_4,  # training
-    phase_5,  # aspects
-    phase_6,  # bonds
-    phase_7,  # equipment
-    phase_8,  # prose
-)
 from .planner import Planner
 from .rng import PortableRng
 
@@ -39,12 +30,11 @@ async def generate_character(
     semilla: str | None = None,
     metadatos: dict | None = None,
 ) -> tuple[Character, str]:
-    """Run the full pipeline. Returns `(ephemeral_character, seed_used)`.
+    """Run the full generation. Returns `(ephemeral_character, seed_used)`.
 
     `parametros` is the open `{clave: valor}` bag the Planner uses to override
-    defaults. `faccion`/`rango` are convenience kwargs folded into it (the bag
-    wins on conflict). Phases 1-2 (affiliation + identity) are fully Planner-driven;
-    phases 3-8 still run as the legacy modules until migrated.
+    defaults; `faccion`/`rango` are convenience kwargs folded into it (the bag
+    wins on conflict).
     """
     parametros = dict(parametros or {})
     if faccion is not None:
@@ -58,19 +48,5 @@ async def generate_character(
         catalog=catalog,
         metadatos=metadatos or {},
     )
-
-    # Phase 1 — affiliation: the Planner runs faccion → subfacción → rango → mando
-    # → rol operativo, each resolver picking from-param / probabilistic / none.
-    Planner().plan(builder, parametros)
-
-    # Phases 3-7 — pure, reproducible by seed (identity is Planner-driven above).
-    phase_3.run(builder)  # attributes
-    phase_4.run(builder)  # training
-    phase_5.run(builder)  # aspects
-    phase_6.run(builder)  # bonds
-    phase_7.run(builder)  # equipment
-
-    # Phase 8 — prose: the single async boundary.
-    await phase_8.run(builder, prose_provider)  # prose
-
+    await Planner().plan(builder, parametros, prose_provider)
     return builder.to_character(), seed

@@ -21,7 +21,7 @@ from ..builder import CharacterBuilder
 CLAVE = "subfaccion"
 
 
-def resolver(builder: CharacterBuilder, parametros: dict) -> None:
+def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     compatibles = [
         s for s in builder.catalog.subfacciones()
         if s.get("faccion_padre") == builder.faccion

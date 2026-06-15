@@ -22,7 +22,7 @@ from ..builder import CharacterBuilder
 CLAVE = "faccion"
 
 
-def resolver(builder: CharacterBuilder, parametros: dict) -> None:
+def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     elegida = parametros.get(CLAVE)
     if elegida is None:
         elegida = _probabilistico(builder)

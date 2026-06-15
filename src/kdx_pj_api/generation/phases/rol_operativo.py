@@ -24,7 +24,7 @@ CLAVE = "rol"
 _SIN_ROL = "sin_rol"
 
 
-def resolver(builder: CharacterBuilder, parametros: dict) -> None:
+def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     pools = builder.catalog.roles()
     sub = builder.subfaccion_data
     sub_slug = sub["slug"] if sub else None

@@ -14,7 +14,7 @@ from ..builder import CharacterBuilder
 CLAVE = "genero"
 
 
-def resolver(builder: CharacterBuilder, parametros: dict) -> None:
+def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     elegido = parametros.get(CLAVE)
     if elegido is None:
         pesos = builder.catalog.reglas()["genero_pesos"]

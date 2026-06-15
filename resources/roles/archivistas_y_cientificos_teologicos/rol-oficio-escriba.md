@@ -1,7 +1,7 @@
 ---
 slug: rol.oficio.escriba
 nombre: Escriba
-probabilidad: 30
+probabilidad: 23
 tags: ["rol/oficio/escriba", "rol/oficio", "pool/archivistas_y_cientificos_teologicos"]
 ---
 Registra, copia y controla lo que queda escrito para la posteridad.

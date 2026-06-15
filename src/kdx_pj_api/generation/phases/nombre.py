@@ -16,7 +16,7 @@ from ..builder import CharacterBuilder
 CLAVE = "nombre"
 
 
-def resolver(builder: CharacterBuilder, parametros: dict) -> None:
+def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     override = parametros.get(CLAVE)
     if override is not None:
         builder.nombre = override

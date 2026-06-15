@@ -1,7 +1,7 @@
 ---
 slug: rol.combate.heroe
 nombre: Heroína
-probabilidad: 10
+probabilidad: 8
 tags: ["rol/combate/heroe", "rol/combate", "pool/kuna_mbarete"]
 ---
 Se lanza primero; inspira o muere en el intento.

@@ -57,6 +57,15 @@ class CharacterBuilder:
     # Phase 8 — prose
     historia: str | None = None
 
+    def snapshot(self) -> dict:
+        """The functional **handoff**: a dict of everything resolved so far, which
+        the Planner hands from one phase to the next (`anterior`). Excludes the
+        inputs (`rng`, `catalog`); `tags` is copied so the handoff is not aliased.
+        """
+        datos = {k: v for k, v in self.__dict__.items() if k not in ("rng", "catalog")}
+        datos["tags"] = list(self.tags)
+        return datos
+
     def to_character(self) -> Character:
         """Build step: fold the finished draft into an ephemeral `Character`.
 
