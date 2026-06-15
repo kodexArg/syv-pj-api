@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- group: example-troops-ejercito-rojo
+  priority: medium
+  commit: 5a93991
+  changes:
+    - feat(resources/personajes): 29 fichas de ejemplo añadidas — Ejército Rojo (resistencia_subterranea + 1 puntero aliado): comandante, 4 pandilleros, 7 barrabravas, 2 camaradas espías; escuadra militar urbana (fuerzas_armadas, sin heavy gunner): 11 efectivos; + 2 iniciados inquisidores y 1 capellán de batalla (iglesia/inquisición)
+    - feat(personajes): formato extendido con atributos (fis/tac/men) y subfaccion; tags sistema-tags con banner lealtad.ejercito_rojo / lealtad.confederacion; equipo coherente al rol (barrabravas desarmados + instrumentos huérfanos, capellán médico sin arma, inquisidores con arma consagrada)
+    - note: "Ejército Rojo" mapeado a resistencia_subterranea (no es facción canónica literal en syv-docs); identidad en prosa/aliases + tag orphan lealtad.ejercito_rojo
 - group: phase-7-equipment-and-role-training
   priority: high
   commit: 9e3f7ae
