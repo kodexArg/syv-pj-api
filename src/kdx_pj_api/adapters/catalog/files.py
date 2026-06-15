@@ -19,7 +19,7 @@ import yaml
 # repo-root/resources — files.py is at src/kdx_pj_api/adapters/catalog/files.py
 _DEFAULT_RESOURCES = Path(__file__).resolve().parents[4] / "resources"
 
-# Top categories that resolve to a single catalog YAML file under resources/catalogos/.
+# Tag categories whose entries live as per-entry markdown under resources/catalogos/<cat>/.
 _CATALOG_FILES = {"aspecto", "habilidad", "entrenamiento", "equipo", "rasgo"}
 
 
@@ -69,7 +69,7 @@ class FileCatalog:
 
     def categoria(self, categoria: str) -> list[dict]:
         if categoria in _CATALOG_FILES:
-            return self._yaml(f"catalogos/{categoria}.yaml")
+            return list(self._frontmatters(f"catalogos/{categoria}"))
         if categoria == "subfaccion":
             return self.subfacciones()
         if categoria == "faccion":
