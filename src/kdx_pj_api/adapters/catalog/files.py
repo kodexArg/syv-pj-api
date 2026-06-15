@@ -1,8 +1,10 @@
 """File-backed `CatalogProvider` — reads configuration from resources/.
 
-YAML for structured config (factions, ranks, roles, rules, tag catalogs), plain
-text for the name deposits (`Nombre|Apodo` per line). No JSON (AGENTS.md). Loaded
-once and cached; the files are data, not code (ADR-006).
+YAML for the single-file config (roles, rules, tag catalogs), per-entity markdown
+with YAML frontmatter for the entities that double as lore references (factions,
+subfactions, rank ladders), plain text for the name deposits (`Nombre|Apodo` per
+line). No JSON (AGENTS.md). Loaded once and cached; the files are data, not code
+(ADR-006).
 
 Vault: #syv/tags · [[sistema-tags]]
 """
@@ -21,6 +23,15 @@ _DEFAULT_RESOURCES = Path(__file__).resolve().parents[4] / "resources"
 _CATALOG_FILES = {"aspecto", "habilidad", "entrenamiento", "equipo", "rasgo"}
 
 
+def _frontmatter(text: str) -> dict:
+    """Parse the YAML block between the first two `---` fences of a markdown file."""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise ValueError("markdown entity must open with a `---` frontmatter fence")
+    end = next(i for i in range(1, len(lines)) if lines[i].strip() == "---")
+    return yaml.safe_load("\n".join(lines[1:end]))
+
+
 class FileCatalog:
     """Loads `resources/` once and serves it through the catalog port."""
 
@@ -31,14 +42,24 @@ class FileCatalog:
     def _yaml(self, relative: str):
         return yaml.safe_load((self.base / relative).read_text(encoding="utf-8"))
 
+    @lru_cache(maxsize=None)
+    def _frontmatters(self, folder: str) -> tuple[dict, ...]:
+        """Frontmatter of every `*.md` under resources/<folder>, sorted by filename."""
+        paths = sorted((self.base / folder).glob("*.md"))
+        return tuple(_frontmatter(p.read_text(encoding="utf-8")) for p in paths)
+
     def facciones(self) -> list[dict]:
-        return self._yaml("facciones.yaml")
+        return list(self._frontmatters("facciones"))
 
     def subfacciones(self) -> list[dict]:
-        return self._yaml("subfacciones.yaml")
+        return list(self._frontmatters("subfacciones"))
 
     def rangos(self) -> list[dict]:
-        return self._yaml("rangos.yaml")
+        # Each rangos/<faccion>.md holds that faction's ladder under `rangos:`.
+        flat: list[dict] = []
+        for fm in self._frontmatters("rangos"):
+            flat.extend(fm["rangos"])
+        return flat
 
     def roles(self) -> dict:
         return self._yaml("roles.yaml")

@@ -1,0 +1,17 @@
+---
+rangos:
+- slug: paria
+  nombre: Paria
+  faccion: refugiados_y_parias
+  rol_cultural: Paria
+  probabilidad: 100
+  atributos_base:
+    fis: 3
+    tac: 2
+    men: 2
+  edad_min: 14
+  edad_max: 70
+  mando_default: null
+---
+
+Escalera jerárquica de **Refugiados y Parias** — [[refugiados-y-parias]].

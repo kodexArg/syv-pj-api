@@ -1,0 +1,47 @@
+genero_pesos:
+  masculino: 45
+  femenino: 45
+  no_binario: 5
+  otro: 5
+edad_default:
+  min: 12
+  max: 70
+sobrenombre_prob: 50
+rasgo_prob: 40
+aspecto_cuota_por_rango:
+  default:
+  - 0
+  - 2
+  tirador_designado:
+  - 1
+  - 3
+  segundo_al_mando:
+  - 1
+  - 3
+  lider_de_escuadra:
+  - 1
+  - 3
+entrenamiento_base_por_rango:
+  militante: agitacion
+  recluta: instruccion_basica
+  fusilero: infanteria
+  apuntador: apoyo_de_fuego
+  artillero: artilleria
+  tirador_designado: tiro_selectivo
+  segundo_al_mando: liderazgo_de_campo
+  lider_de_escuadra: liderazgo_de_campo
+habilidad_por_rol:
+  rol.combate.tirador: tiro_de_precision
+  rol.combate.apoyo: manejo_de_explosivos
+  rol.jerarquia.subjefe: liderazgo
+  rol.jerarquia.lider: liderazgo
+equipo_cuota:
+  arma:
+  - 1
+  - 1
+  utilitario:
+  - 0
+  - 2
+  vestidura:
+  - 0
+  - 1

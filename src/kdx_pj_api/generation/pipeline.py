@@ -63,8 +63,7 @@ async def generate_character(
     # → rol operativo, each resolver picking from-param / probabilistic / none.
     Planner().plan(builder, parametros)
 
-    # Phases 2-7 — pure, reproducible by seed.
-    phase_2.run(builder)  # identity
+    # Phases 3-7 — pure, reproducible by seed (identity is Planner-driven above).
     phase_3.run(builder)  # attributes
     phase_4.run(builder)  # training
     phase_5.run(builder)  # aspects

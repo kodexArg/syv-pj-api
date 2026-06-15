@@ -1,0 +1,30 @@
+---
+rangos:
+- slug: adepto
+  nombre: Adepto
+  faccion: iluminati
+  rol_cultural: Adepto
+  probabilidad: 72
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 6
+  edad_min: 25
+  edad_max: 65
+  mando_default: iluminado
+- slug: iluminado
+  nombre: Iluminado
+  faccion: iluminati
+  rol_cultural: Iluminado
+  probabilidad: 28
+  atributos_base:
+    fis: 2
+    tac: 4
+    men: 7
+  edad_min: 40
+  edad_max: 80
+  mando_default: null
+  mando: circulo_interno
+---
+
+Escalera jerárquica de **Iluminati** — [[iluminati]].

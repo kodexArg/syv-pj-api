@@ -1,0 +1,42 @@
+---
+rangos:
+- slug: contacto
+  nombre: Contacto
+  faccion: arpistas
+  rol_cultural: Contacto
+  probabilidad: 50
+  atributos_base:
+    fis: 3
+    tac: 3
+    men: 4
+  edad_min: 18
+  edad_max: 50
+  mando_default: agente_arpista
+- slug: agente_arpista
+  nombre: Agente
+  faccion: arpistas
+  rol_cultural: Agente de Campo
+  probabilidad: 35
+  atributos_base:
+    fis: 4
+    tac: 4
+    men: 5
+  edad_min: 22
+  edad_max: 55
+  mando_default: jefe_celula_arpista
+- slug: jefe_celula_arpista
+  nombre: Célula
+  faccion: arpistas
+  rol_cultural: Jefe de Célula
+  probabilidad: 15
+  atributos_base:
+    fis: 4
+    tac: 4
+    men: 6
+  edad_min: 28
+  edad_max: 60
+  mando_default: null
+  mando: celula_arpista
+---
+
+Escalera jerárquica de **Arpistas** — [[arpistas]].

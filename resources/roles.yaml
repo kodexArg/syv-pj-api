@@ -475,3 +475,41 @@ los_remanentes:
 - slug: sin_rol
   nombre: Sin rol
   probabilidad: 10
+punteros:
+- slug: rol.combate.maton
+  nombre: Matón
+  probabilidad: 30
+- slug: rol.oficio.contrabandista
+  nombre: Contrabandista
+  probabilidad: 22
+- slug: rol.investigacion.informante
+  nombre: Informante
+  probabilidad: 18
+- slug: rol.oficio.tratante
+  nombre: Tratante
+  probabilidad: 14
+- slug: rol.combate.lider
+  nombre: Líder de Banda
+  probabilidad: 8
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 8
+gremio_de_pescadores:
+- slug: rol.oficio.pescador
+  nombre: Pescador
+  probabilidad: 34
+- slug: rol.oficio.marinero
+  nombre: Marinero
+  probabilidad: 24
+- slug: rol.oficio.buzo
+  nombre: Buzo
+  probabilidad: 18
+- slug: rol.oficio.astillero
+  nombre: Astillero
+  probabilidad: 14
+- slug: rol.combate.maton
+  nombre: Matón
+  probabilidad: 6
+- slug: sin_rol
+  nombre: Sin rol
+  probabilidad: 4
