@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "cicatriz_perturbadora",
+    "nombre": "Cicatriz perturbadora",
+    "categoria": "rasgo",
+    "descripcion": "Una marca vieja en la cara que la gente prefiere no mirar de frente.",
+    "peso_narrativo": 2
+  },
+  {
+    "slug": "tatuaje_de_unidad",
+    "nombre": "Tatuaje de unidad",
+    "categoria": "rasgo",
+    "descripcion": "El emblema de su primera unidad, tatuado en el antebrazo.",
+    "peso_narrativo": 2
+  },
+  {
+    "slug": "constitucion_robusta",
+    "nombre": "Constitución robusta",
+    "categoria": "rasgo",
+    "descripcion": "Cuerpo ancho y pesado. Ocupa lugar y aguanta el frío.",
+    "peso_narrativo": 2
+  },
+  {
+    "slug": "mirada_cansada",
+    "nombre": "Mirada cansada",
+    "categoria": "rasgo",
+    "descripcion": "Ojeras permanentes. El sueño le quedó en otra parte.",
+    "peso_narrativo": 2
+  }
+]

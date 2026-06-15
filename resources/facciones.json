@@ -1,0 +1,12 @@
+[
+  {
+    "slug": "confederados",
+    "nombre": "Confederados",
+    "descripcion": "Coalición federal que sostiene el orden establecido del territorio. Disciplina de línea, cadena de mando rígida y lealtad institucional."
+  },
+  {
+    "slug": "ejercito_rojo",
+    "nombre": "Ejército Rojo",
+    "descripcion": "Fuerza revolucionaria que pelea por derribar el orden viejo. Se organiza en células, vive de la militancia y obedece al mando político."
+  }
+]

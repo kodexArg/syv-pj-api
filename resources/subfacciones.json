@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "guardia_de_linea",
+    "nombre": "Guardia de Línea",
+    "categoria": "subfaccion",
+    "faccion_padre": "confederados",
+    "descripcion": "Infantería pesada de los Confederados. Forma la línea y la sostiene.",
+    "sesgo_entrenamiento": ["infanteria"],
+    "sesgo_equipo": ["fusil_estandar", "uniforme_linea"]
+  },
+  {
+    "slug": "zapadores_confederados",
+    "nombre": "Zapadores Confederados",
+    "categoria": "subfaccion",
+    "faccion_padre": "confederados",
+    "descripcion": "Ingenieros de combate: demolición, fortificación y apertura de brecha.",
+    "sesgo_entrenamiento": ["demolicion"],
+    "sesgo_equipo": ["granada", "cargador_extra"]
+  },
+  {
+    "slug": "sanidad_de_campo",
+    "nombre": "Sanidad de Campo",
+    "categoria": "subfaccion",
+    "faccion_padre": "confederados",
+    "descripcion": "Cuerpo sanitario que estabiliza heridos bajo fuego.",
+    "sesgo_entrenamiento": ["medico_de_campo"],
+    "sesgo_equipo": ["botiquin", "pistola_9mm"]
+  },
+  {
+    "slug": "milicia_obrera",
+    "nombre": "Milicia Obrera",
+    "categoria": "subfaccion",
+    "faccion_padre": "ejercito_rojo",
+    "descripcion": "Voluntarios armados salidos de la fábrica y el barrio. Número y convicción.",
+    "sesgo_entrenamiento": ["agitacion", "infanteria"],
+    "sesgo_equipo": ["fusil_recluta", "uniforme_rojo"]
+  },
+  {
+    "slug": "comando_rojo",
+    "nombre": "Comando Rojo",
+    "categoria": "subfaccion",
+    "faccion_padre": "ejercito_rojo",
+    "descripcion": "Célula de choque entrenada para golpes rápidos y sabotaje.",
+    "sesgo_entrenamiento": ["tiro_selectivo", "demolicion"],
+    "sesgo_equipo": ["rifle_largo", "chaleco_tactico"]
+  },
+  {
+    "slug": "brigada_sanitaria",
+    "nombre": "Brigada Sanitaria",
+    "categoria": "subfaccion",
+    "faccion_padre": "ejercito_rojo",
+    "descripcion": "Sanitarios de la revolución; curan en el frente y forman a otros.",
+    "sesgo_entrenamiento": ["medico_de_campo"],
+    "sesgo_equipo": ["botiquin", "uniforme_rojo"]
+  }
+]
