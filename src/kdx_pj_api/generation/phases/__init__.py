@@ -1,8 +1,8 @@
-"""One module per phase, in the strict order of generacion-procedural.
+"""One module per parameter, in the strict order of generacion-procedural.
 
-Phases 1-2 (affiliation + identity) are disarmed into per-parameter resolvers
-driven by the Planner: faccion · subfaccion · rango · mando · rol_operativo ·
-genero · edad · nombre · sobrenombre. Phases 3-8 remain as modules: phase_3
-(attributes) · phase_4 (training) · phase_5 (aspects) · phase_6 (bonds) ·
-phase_7 (equipment) · phase_8 (prose). The only `await` is in phase_8.
+Phases 1-7 are disarmed into per-parameter resolvers driven by the Planner:
+faccion · subfaccion · rango · mando · rol_operativo (afiliación) · genero · edad
+· nombre · sobrenombre (identidad) · atributos · entrenamiento · habilidad ·
+aspecto · rasgo · estado · lealtad · equipo. Only `phase_8` (prose) remains a
+module — the single async seam, where the lone `await` lives.
 """

@@ -1,8 +1,12 @@
-"""Phase 5 — Aspects: aspecto.* (mechanically active character) and rasgo.*.
+"""aspecto — resuelve los `aspecto.*` que hacen mecánicamente activo al personaje
+(fase 5.1).
 
-Quota by rank, weighted by `peso_narrativo`, respecting `requires`/`excluye` and
-biased by age. Campaign states (salud/moral/mental) are NOT drawn at birth; the
-only fixed state is `estado.disponible`.
+Desarmado de la fase 5. **Strategy** ⚖️ probabilística con cuota: sortea hasta la
+cuota del rango (`aspecto_cuota_por_rango`), ponderando por `peso_narrativo` y
+honrando `requires`/`excluye` y `requiere_edad_min`. La tirada es el motor que
+da carácter a la unidad sin romper sus restricciones; cada elección descarta los
+mutuamente excluyentes. El `rasgo` cosmético y el `estado` operativo viven en sus
+propios resolvers (un parámetro = un resolver).
 
 Vault: #syv/pj/generacion #syv/contratos · [[generacion-procedural]] [[contratos]] [[sistema-tags]]
 """
@@ -10,6 +14,8 @@ Vault: #syv/pj/generacion #syv/contratos · [[generacion-procedural]] [[contrato
 from __future__ import annotations
 
 from ..builder import CharacterBuilder
+
+CLAVE = "aspecto"
 
 
 def _meets_requires(entry: dict, current: set[str]) -> bool:
@@ -33,38 +39,26 @@ def _eligible(entry: dict, builder: CharacterBuilder, current: set[str]) -> bool
     return _meets_requires(entry, current)
 
 
-def run(builder: CharacterBuilder) -> None:
+def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     catalog, rng = builder.catalog, builder.rng
-    reglas = catalog.reglas()
-
-    cuota_por_rango = reglas["aspecto_cuota_por_rango"]
+    cuota_por_rango = catalog.reglas()["aspecto_cuota_por_rango"]
     low, high = cuota_por_rango.get(builder.rango, cuota_por_rango["default"])
     target = rng.randint(low, high)
 
     current = set(builder.tags)
-    pool = [a for a in catalog.categoria("aspecto") if _eligible(a, builder, current)]
+    pool = [a for a in catalog.categoria(CLAVE) if _eligible(a, builder, current)]
 
     for _ in range(target):
         if not pool:
             break
         pick = rng.weighted_choice(pool, lambda a: a.get("peso_narrativo", 1))
-        pick_tag = f"aspecto.{pick['slug']}"
+        pick_tag = f"{CLAVE}.{pick['slug']}"
         builder.tags.append(pick_tag)
         current.add(pick_tag)
         # Drop the pick and anything mutually exclusive with it.
         pool = [
             a for a in pool
             if a["slug"] != pick["slug"]
-            and f"aspecto.{a['slug']}" not in pick.get("excluye", [])
+            and f"{CLAVE}.{a['slug']}" not in pick.get("excluye", [])
             and pick_tag not in a.get("excluye", [])
         ]
-
-    # 5.2 Physical traits — cosmetic, low quota.
-    if rng.chance(reglas["rasgo_prob"]):
-        rasgos = catalog.categoria("rasgo")
-        if rasgos:
-            rasgo = rng.weighted_choice(rasgos, lambda r: r.get("peso_narrativo", 1))
-            builder.tags.append(f"rasgo.{rasgo['slug']}")
-
-    # 5.3 Operative state — deterministic.
-    builder.tags.append("estado.disponible")

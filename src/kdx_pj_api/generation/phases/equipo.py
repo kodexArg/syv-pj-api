@@ -1,8 +1,12 @@
-"""Phase 7 — Equipment: arma, utilitario, vestidura.
+"""equipo — resuelve el material del personaje: arma · utilitario · vestidura
+(fase 7, equipo).
 
-The last material layer before prose. Drawn per axis with a quota, weighted by
-`peso_sorteo` and biased toward role/faction/rank so the kit stays coherent
-(the designated marksman gets the long rifle, the recruit a worn carbine).
+Desarmado de la fase 7. **Strategy** ⚖️ probabilística por eje, con cuota
+(`equipo_cuota`) y peso `peso_sorteo` **sesgado** hacia rol/facción/rango: ×4 por
+`sesgo_rol`, ×4 por `sesgo_faccion`, ×3 por `sesgo_rango`. Ese sesgo es **el
+mecanismo** que mantiene la unidad coherente con su rol (el tirador designado
+recibe el fusil largo; el recluta, una carabina gastada). Tres ejes por
+`subcategoria`: arma (exactamente una) · utilitario (0..N) · vestidura (0..1).
 
 Vault: #syv/pj/generacion · [[generacion-procedural]] [[sistema-tags]]
 """
@@ -10,6 +14,8 @@ Vault: #syv/pj/generacion · [[generacion-procedural]] [[sistema-tags]]
 from __future__ import annotations
 
 from ..builder import CharacterBuilder
+
+CLAVE = "equipo"
 
 
 def _meets_requires(entry: dict, current: set[str]) -> bool:
@@ -43,26 +49,26 @@ def _axis(equipo: list[dict], sub: str, builder: CharacterBuilder, current: set[
     ]
 
 
-def run(builder: CharacterBuilder) -> None:
+def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     catalog, rng = builder.catalog, builder.rng
     cuota = catalog.reglas()["equipo_cuota"]
-    equipo = catalog.categoria("equipo")
+    equipo = catalog.categoria(CLAVE)
     current = set(builder.tags)
 
     # Main weapon — exactly one.
     armas = _axis(equipo, "arma", builder, current)
     if armas:
         arma = rng.weighted_choice(armas, lambda e: _weight(e, builder))
-        builder.tags.append(f"equipo.arma.{arma['slug']}")
+        builder.tags.append(f"{CLAVE}.arma.{arma['slug']}")
 
     # Utility — 0..N within quota.
     utils = _axis(equipo, "utilitario", builder, current)
     k_util = rng.randint(*cuota["utilitario"])
     for item in rng.weighted_sample(utils, lambda e: _weight(e, builder), k_util):
-        builder.tags.append(f"equipo.utilitario.{item['slug']}")
+        builder.tags.append(f"{CLAVE}.utilitario.{item['slug']}")
 
     # Garment — 0..1.
     vest = _axis(equipo, "vestidura", builder, current)
     if vest and rng.randint(*cuota["vestidura"]) >= 1:
         prenda = rng.weighted_choice(vest, lambda e: _weight(e, builder))
-        builder.tags.append(f"equipo.vestidura.{prenda['slug']}")
+        builder.tags.append(f"{CLAVE}.vestidura.{prenda['slug']}")

@@ -15,9 +15,8 @@ Design patterns:
   phase of `PHASES`; `plan()` never changes.
 
 Async: the only `await` is the prose phase — the single I/O boundary (ADR-006);
-every other phase is synchronous. The legacy `phase_3..7` modules still run here
-(mutating the builder directly) until each is disarmed into resolvers; they will
-become `PHASES` entries one by one.
+every other phase is synchronous. Every parameter of phases 1-7 is now a
+registered resolver; only `phase_8` (prose) remains a module — the async seam.
 
 Vault: #syv/pj/procedural · [[generacion-procedural]]
 """
@@ -29,18 +28,21 @@ from typing import Callable
 from ..ports.prose import ProseProvider
 from .builder import CharacterBuilder
 from .phases import (
+    aspecto,
+    atributos,
     edad,
+    entrenamiento,
+    equipo,
+    estado,
     faccion,
     genero,
+    habilidad,
+    lealtad,
     mando,
     nombre,
-    phase_3,
-    phase_4,
-    phase_5,
-    phase_6,
-    phase_7,
     phase_8,
     rango,
+    rasgo,
     rol_operativo,
     sobrenombre,
     subfaccion,
@@ -66,11 +68,25 @@ PHASES: list[tuple[str, list[Resolver]]] = [
         nombre.resolver,                          # ✍️ nombre
         sobrenombre.resolver,                     # 🏷️ sobrenombre
     ]),
+    ("atributos", [                               # 💪 phase 3
+        atributos.resolver,                       # 💪 atributos (fis·tac·men)
+    ]),
+    ("entrenamiento", [                           # 🎓 phase 4
+        entrenamiento.resolver,                   # 🎓 entrenamiento
+        habilidad.resolver,                       # 🛠️ habilidad
+    ]),
+    ("aspectos", [                                # ✨ phase 5
+        aspecto.resolver,                         # ✨ aspecto
+        rasgo.resolver,                           # 🩹 rasgo
+        estado.resolver,                          # 🟢 estado
+    ]),
+    ("vinculos", [                                # 🔗 phase 6
+        lealtad.resolver,                         # 🔗 lealtad
+    ]),
+    ("equipo", [                                  # 🎒 phase 7
+        equipo.resolver,                          # 🎒 equipo (arma·utilitario·vestidura)
+    ]),
 ]
-
-# Legacy sync phases not yet disarmed into resolvers (transitional). They mutate
-# the builder directly; they migrate into PHASES one at a time.
-_LEGACY = [phase_3.run, phase_4.run, phase_5.run, phase_6.run, phase_7.run]
 
 
 class Planner:
@@ -84,10 +100,6 @@ class Planner:
             for resolver in resolvers:
                 resolver(builder, parametros, anterior)
             anterior = builder.snapshot()         # handoff to the next phase
-
-        for run in _LEGACY:                       # transitional sync phases (3-7)
-            run(builder)
-        anterior = builder.snapshot()
 
         await phase_8.run(builder, prose)         # 📜 phase 8 — the one async seam
         return builder.snapshot()
