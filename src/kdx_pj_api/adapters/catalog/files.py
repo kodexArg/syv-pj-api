@@ -51,8 +51,12 @@ class FileCatalog:
 
     @lru_cache(maxsize=None)
     def _frontmatters(self, folder: str) -> tuple[dict, ...]:
-        """Frontmatter of every `*.md` under resources/<folder>, sorted by filename."""
-        paths = sorted((self.base / folder).glob("*.md"))
+        """Frontmatter of every data `*.md` under resources/<folder>, sorted by filename.
+
+        Files whose name starts with `_` are meta notes (Obsidian MOCs/indexes),
+        not catalog data, and are skipped.
+        """
+        paths = sorted(p for p in (self.base / folder).glob("*.md") if not p.name.startswith("_"))
         return tuple(_frontmatter(p.read_text(encoding="utf-8")) for p in paths)
 
     def facciones(self) -> list[dict]:
