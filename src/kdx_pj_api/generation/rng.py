@@ -35,6 +35,18 @@ class PortableRng:
             low, high = high, low
         return self._random.randint(low, high)
 
+    def gaussian_int(self, mu: float, sigma: float, low: int, high: int) -> int:
+        """Integer near `mu` (a bell, std `sigma`), clamped to [low, high].
+
+        The clamp turns the symmetric draw into a *truncated* normal: mass piles
+        up around `mu` (the common case) and thins toward the bounds, where the
+        clamp folds the rare tails onto `low`/`high` (the outliers).
+        """
+        if low > high:
+            low, high = high, low
+        value = round(self._random.gauss(mu, sigma))
+        return max(low, min(high, value))
+
     def choice(self, seq: Sequence[T]) -> T:
         return self._random.choice(seq)
 

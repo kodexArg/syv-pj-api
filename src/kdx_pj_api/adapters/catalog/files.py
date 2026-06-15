@@ -61,11 +61,19 @@ class FileCatalog:
             flat.extend(fm["rangos"])
         return flat
 
+    @lru_cache(maxsize=None)
     def roles(self) -> dict:
-        return self._yaml("roles.yaml")
+        # resources/roles/<pool>/<rol>.md — one markdown per role, grouped by pool.
+        pools: dict[str, list[dict]] = {}
+        for sub in sorted((self.base / "roles").iterdir()):
+            if sub.is_dir():
+                pools[sub.name] = list(self._frontmatters(f"roles/{sub.name}"))
+        return pools
 
+    @lru_cache(maxsize=None)
     def reglas(self) -> dict:
-        return self._yaml("reglas.yaml")
+        # resources/reglas/<key>.md — one markdown leaf per rule (clave/valor).
+        return {fm["clave"]: fm["valor"] for fm in self._frontmatters("reglas")}
 
     def categoria(self, categoria: str) -> list[dict]:
         if categoria in _CATALOG_FILES:
@@ -78,16 +86,10 @@ class FileCatalog:
         return []
 
     @lru_cache(maxsize=None)
-    def nombres(self, genero: str) -> list[tuple[str, str | None]]:
-        archivo = "nombres_f.txt" if genero == "femenino" else "nombres_m.txt"
-        pares: list[tuple[str, str | None]] = []
-        for linea in (self.base / "nombres" / archivo).read_text(encoding="utf-8").splitlines():
-            linea = linea.strip()
-            if not linea:
-                continue
-            nombre, _, apodo = linea.partition("|")
-            pares.append((nombre.strip(), apodo.strip() or None))
-        return pares
+    def nombres(self, genero: str) -> list[dict]:
+        # Name deposit per gender: each entry is {nombre, apodos_patrones:[{sufijo,peso,ejemplo}]}.
+        archivo = "nombres_mujeres.yaml" if genero == "femenino" else "nombres_varones.yaml"
+        return self._yaml(archivo)["nombres"]
 
     @lru_cache(maxsize=None)
     def apellidos(self) -> list[str]:
