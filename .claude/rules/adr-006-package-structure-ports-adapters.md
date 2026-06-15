@@ -33,7 +33,7 @@ behind seams**, or the phases and the HTTP edge could not be built now. Also, pe
 ## Concrete shape
 
 ```
-src/kdx_pj_api/
+src/personajes/
   domain/        # entities (Character, Attributes, Milestone…) + derived fields. No framework.
   generation/
     pipeline.py  # orchestrates the phases in order; awaits the prose port

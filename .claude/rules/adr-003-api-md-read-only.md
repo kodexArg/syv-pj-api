@@ -3,7 +3,7 @@
 **Status:** accepted · **Date:** 2026-06-14
 
 **Decision:** [`API.md`](../../API.md) is a **symlink** to `../syv-pj/API.md`, the
-SSOT of the contract. From `kdx-pj-api` it is **strictly read-only**. The same
+SSOT of the contract. From `syv-personajes` it is **strictly read-only**. The same
 restriction covers any target inside `../syv-pj/` (`MODEL.md`, `docs/*`).
 
 **Rationale:** the source of truth lives in `syv-pj`. Editing through the symlink
@@ -24,5 +24,5 @@ holds if the implementation never touches the spec.
 
 ✓ `Read API.md` to write a contract test
 ✓ "The contract needs X, which I can't change here — do you want to update `syv-pj/API.md`?"
-✗ `Edit API.md` to "adjust" a route or field from kdx-pj-api
+✗ `Edit API.md` to "adjust" a route or field from syv-personajes
 ✗ silently coding around a contract gap instead of asking the user

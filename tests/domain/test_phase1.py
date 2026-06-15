@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import asyncio
 
-from kdx_pj_api.adapters.catalog.files import FileCatalog
-from kdx_pj_api.adapters.prose.stub import StubProseProvider
-from kdx_pj_api.generation.pipeline import generate_character
+from personajes.adapters.catalog.files import FileCatalog
+from personajes.adapters.prose.stub import StubProseProvider
+from personajes.generation.pipeline import generate_character
 
 CATALOG = FileCatalog()
 

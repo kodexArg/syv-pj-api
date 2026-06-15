@@ -6,9 +6,9 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from kdx_pj_api.adapters.storage.memory import InMemoryCharacterRepository
-from kdx_pj_api.api import deps
-from kdx_pj_api.api.app import create_app
+from personajes.adapters.storage.memory import InMemoryCharacterRepository
+from personajes.api import deps
+from personajes.api.app import create_app
 
 
 @pytest.fixture(autouse=True)

@@ -30,7 +30,7 @@ async def _lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="kdx-pj-api",
+        title="syv-personajes",
         version=__version__,
         description=_DESCRIPTION,
         lifespan=_lifespan,

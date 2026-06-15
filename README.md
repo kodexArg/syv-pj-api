@@ -1,4 +1,4 @@
-# kdx-pj-api
+# syv-personajes
 
 > [!warning] Proyecto en SDD — el contrato primero, el código después
 > Este repositorio está en fase de **diseño dirigido por especificación (SDD)**.

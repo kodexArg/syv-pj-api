@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from kdx_pj_api.domain.derived import compute_all
-from kdx_pj_api.domain.entities import Attributes, Character, Identity, Metadata
+from personajes.domain.derived import compute_all
+from personajes.domain.entities import Attributes, Character, Identity, Metadata
 
 
 def _character(tags, cuerpo=3, mente=3, alma=4, canonizado=None):

@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import asyncio
 
-from kdx_pj_api.adapters.storage.sqlite import SqliteCharacterRepository
-from kdx_pj_api.domain.entities import Attributes, Character, Identity, Metadata
+from personajes.adapters.storage.sqlite import SqliteCharacterRepository
+from personajes.domain.entities import Attributes, Character, Identity, Metadata
 
 
 def _character(slug: str) -> Character:

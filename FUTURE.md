@@ -1,4 +1,4 @@
-# FUTURE.md — kdx-pj-api
+# FUTURE.md — syv-personajes
 
 > [!note] Qué es este archivo
 > `FUTURE.md` es la **hoja de ruta**: las tareas que vienen, en orden. No repite

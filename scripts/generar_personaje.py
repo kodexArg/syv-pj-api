@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thin HTTP client to exercise `GET /generar` against a running kdx-pj-api.
+"""Thin HTTP client to exercise `GET /generar` against a running syv-personajes.
 
 A throwaway probe, not part of the package: it talks to the API exactly like any
 external frontend would (one request, contract-shaped JSON back), so it doubles
@@ -7,7 +7,7 @@ as a smoke test for the deployed surface.
 
 Run the server first:
 
-    uv run uvicorn kdx_pj_api.api.app:app --port 8000
+    uv run uvicorn personajes.api.app:app --port 8000
 
 Then:
 

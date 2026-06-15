@@ -19,7 +19,7 @@ import yaml
 
 # repo-root/vendor/syv-pj/resources — the resources catalog lives in the syv-pj
 # repo, vendored here as a git submodule under vendor/ (ADR-008). files.py is at
-# src/kdx_pj_api/adapters/catalog/files.py, so parents[4] is the repo root.
+# src/personajes/adapters/catalog/files.py, so parents[4] is the repo root.
 # Overridable via KDX_RESOURCES_PATH for alternate deploy/bundle layouts.
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 _DEFAULT_RESOURCES = Path(

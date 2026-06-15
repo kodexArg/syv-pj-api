@@ -1,4 +1,4 @@
-# AGENTS.md — kdx-pj-api
+# AGENTS.md — syv-personajes
 
 Contexto para agentes que trabajan en este repo. Para el **qué** y el **porqué**
 completos, ver [`README.md`](./README.md); para el **qué viene**,
