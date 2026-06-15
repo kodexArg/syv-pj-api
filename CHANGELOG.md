@@ -4,7 +4,7 @@
 
 - group: attributes-refactor-cuerpo-mente-alma
   priority: critical
-  commit: f0cf90d
+  commit: c804713
   changes:
     - refactor(src/domain): atributos fis/tac/men → cuerpo/mente/alma en entities; derived (fatiga=cuerpo+alma, moral=alma) en phase atributos
     - refactor(src/contracts): Pydantic models migrados (AttributeSet con cuerpo, mente, alma); serializers actualizados
