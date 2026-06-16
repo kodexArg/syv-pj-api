@@ -52,13 +52,13 @@ def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> Non
         if not pool:
             break
         pick = rng.weighted_choice(pool, lambda a: a.get("peso_narrativo", 1))
-        pick_tag = f"{CLAVE}.{pick['slug']}"
+        pick_tag = f"{CLAVE}/{pick['slug']}"
         builder.tags.append(pick_tag)
         current.add(pick_tag)
         # Drop the pick and anything mutually exclusive with it.
         pool = [
             a for a in pool
             if a["slug"] != pick["slug"]
-            and f"{CLAVE}.{a['slug']}" not in pick.get("excluye", [])
+            and f"{CLAVE}/{a['slug']}" not in pick.get("excluye", [])
             and pick_tag not in a.get("excluye", [])
         ]

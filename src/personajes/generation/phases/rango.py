@@ -37,7 +37,7 @@ def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> Non
 
     builder.rango = elegido
     builder.rango_data = por_slug.get(elegido)
-    builder.tags.append(f"{CLAVE}.{elegido}")
+    builder.tags.append(f"{CLAVE}/{elegido}")
 
     if builder.rango_data:
         builder.edad_min = builder.rango_data.get("edad_min")

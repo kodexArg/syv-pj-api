@@ -14,7 +14,7 @@ def _character(slug: str) -> Character:
         identity=Identity(name="Nadia", gender="f", age=30, slug=slug),
         attributes=Attributes(cuerpo=3, mente=4, alma=5),
         metadata=Metadata(creado_en="2026-06-15T00:00:00Z", canonizado_en="2026-06-15T00:00:00Z"),
-        tags=["faccion.confederados", "rango.recluta"],
+        tags=["faccion/confederados", "rango/recluta"],
         story="una historia.",
     )
 
@@ -40,6 +40,6 @@ def test_state_survives_reinstantiation(tmp_path):
     by_slug, by_seed, taken = asyncio.run(read())
 
     assert by_slug is not None and by_slug.identity.slug == "ABCD1234"
-    assert by_slug.tags == ["faccion.confederados", "rango.recluta"]
+    assert by_slug.tags == ["faccion/confederados", "rango/recluta"]
     assert by_seed is not None and by_seed.identity.slug == "ABCD1234"
     assert taken is True

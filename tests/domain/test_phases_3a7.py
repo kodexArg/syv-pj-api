@@ -32,16 +32,16 @@ def _gen(semilla, **parametros):
 
 
 def _tags_with(tags, prefix):
-    return [t for t in tags if t == prefix or t.startswith(prefix + ".")]
+    return [t for t in tags if t == prefix or t.startswith(prefix + "/")]
 
 
 def _operative_role(tags):
-    return next((t for t in tags if t.startswith("rol.")), None)
+    return next((t for t in tags if t.startswith("rol/")), None)
 
 
 # Generic firearms have no faction/role bias; the role gate guards them.
 _GENERIC_FIREARMS = frozenset(
-    {f"equipo.arma.{s}" for s in ("fusil", "pistola_9mm", "rifle", "subfusil")}
+    {f"equipo/arma/{s}" for s in ("fusil", "pistola_9mm", "rifle", "subfusil")}
 )
 
 
@@ -94,14 +94,14 @@ def test_aspecto_surfaces_within_quota():
 def test_estado_disponible_is_always_present():
     for i in range(20):
         char = _gen(f"est-{i}", faccion="fuerzas_armadas")
-        assert "estado.disponible" in char.tags
+        assert "estado/disponible" in char.tags
 
 
 # ── Phase 6 — bonds: lealtad.* ───────────────────────────────────────────────────
 
 def test_lealtad_tracks_the_faction():
     char = _gen("loy", faccion="fuerzas_armadas")
-    assert "lealtad.fuerzas_armadas" in char.tags
+    assert "lealtad/fuerzas_armadas" in char.tags
 
 
 # ── Phase 7 — equipment: equipo.arma.* + role-gated kit ──────────────────────────
@@ -112,9 +112,9 @@ def test_combat_role_always_carries_a_weapon():
     for i in range(80):
         char = _gen(f"arma-{i}", faccion="fuerzas_armadas")
         rol = _operative_role(char.tags)
-        if rol and rol.startswith("rol.combate."):
+        if rol and rol.startswith("rol/combate/"):
             surveyed = True
-            assert _tags_with(char.tags, "equipo.arma"), "a combat-role unit carries a weapon"
+            assert _tags_with(char.tags, "equipo/arma"), "a combat-role unit carries a weapon"
     assert surveyed, "the survey drew at least one combat role to check"
 
 
@@ -133,7 +133,7 @@ def test_thematic_kit_subcategories_are_reachable():
         for fac in ("shipibo_conibo", "arpistas", "iglesia", "guardianes_de_la_memoria"):
             char = _gen(f"kit-{fac}-{i}", faccion=fac)
             for sub in reached:
-                if _tags_with(char.tags, f"equipo.{sub}"):
+                if _tags_with(char.tags, f"equipo/{sub}"):
                     reached[sub] = True
         if all(reached.values()):
             break
@@ -145,10 +145,10 @@ def test_thematic_kit_subcategories_are_reachable():
 def _faction_membership(tags):
     members = set()
     for t in tags:
-        if t.startswith("faccion."):
-            members.add(t.split(".", 1)[1])
-        elif t.startswith("subfaccion."):
-            members.add(t.split(".", 1)[1])
+        if t.startswith("faccion/"):
+            members.add(t.split("/", 1)[1])
+        elif t.startswith("subfaccion/"):
+            members.add(t.split("/", 1)[1])
     return members
 
 
@@ -156,7 +156,7 @@ def _faction_membership(tags):
 def _equipo_by_tag():
     index = {}
     for e in CATALOG.categoria("equipo"):
-        tag = f"equipo.{e['subcategoria']}.{e['slug']}"
+        tag = f"equipo/{e['subcategoria']}/{e['slug']}"
         index[tag] = (set(e.get("sesgo_faccion", [])), set(e.get("sesgo_rol", [])))
     return index
 
@@ -191,7 +191,7 @@ def test_medic_role_unit_can_draw_a_medico_item():
     # equipo.medico.* must be reachable: a sanidad/curatores medic-role unit draws
     # a medico item across a seeded batch (the gate makes it eligible and the ×4
     # subfaction-bias weight surfaces it).
-    _MEDIC_ROLES = ("rol.oficio.medico", "rol.oficio.boticario", "rol.oficio.cirujano", "rol.paranormal.sanador")
+    _MEDIC_ROLES = ("rol/oficio/medico", "rol/oficio/boticario", "rol/oficio/cirujano", "rol/paranormal/sanador")
     drew_medico = False
     surveyed_medic = False
     for sub in ("sanidad", "curatores"):
@@ -200,13 +200,13 @@ def test_medic_role_unit_can_draw_a_medico_item():
             rol = _operative_role(char.tags)
             if rol in _MEDIC_ROLES:
                 surveyed_medic = True
-                if _tags_with(char.tags, "equipo.medico"):
+                if _tags_with(char.tags, "equipo/medico"):
                     drew_medico = True
                     break
         if drew_medico:
             break
     assert surveyed_medic, "the survey drew at least one medic-role unit to check"
-    assert drew_medico, "a medic-role unit must be able to draw an equipo.medico.* item"
+    assert drew_medico, "a medic-role unit must be able to draw an equipo/medico/* item"
 
 
 # ── Reproducibility — same seed → identical tags (behaviour-preserving) ──────────

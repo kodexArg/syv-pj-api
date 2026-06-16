@@ -13,11 +13,11 @@ def test_agregar_tag_event_mutates_sheet_and_appends_history(client):
     resp = client.post(
         f"/personaje/{slug}/evento",
         json={"tipo": "agregar_tag", "descripcion": "Gana una condecoración.",
-              "metadata": {"valor": "aspecto.veterano"}},
+              "metadata": {"valor": "aspecto/veterano"}},
     )
     assert resp.status_code == 200
     body = resp.json()
-    assert "aspecto.veterano" in body["tags"]
+    assert "aspecto/veterano" in body["tags"]
     assert len(body["historial"]) == 1
     assert body["historial"][0]["tipo"] == "agregar_tag"
 

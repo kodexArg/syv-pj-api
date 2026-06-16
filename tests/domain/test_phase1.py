@@ -29,7 +29,7 @@ def _gen(semilla, **parametros):
 
 
 def _tags_with(tags, prefix):
-    return [t for t in tags if t == prefix or t.startswith(prefix + ".")]
+    return [t for t in tags if t == prefix or t.startswith(prefix + "/")]
 
 
 # ── Catalog probability invariants: everything totals 100% ──────────────────────
@@ -65,7 +65,7 @@ def test_role_pools_total_100():
 
 def test_faccion_override_is_respected():
     char = _gen("s1", faccion="iglesia")
-    assert "faccion.iglesia" in char.tags
+    assert "faccion/iglesia" in char.tags
 
 
 def test_subfaccion_belongs_to_its_faccion():
@@ -74,7 +74,7 @@ def test_subfaccion_belongs_to_its_faccion():
         char = _gen(f"sub-{i}", faccion="iglesia")
         sub = _tags_with(char.tags, "subfaccion")
         assert sub, "iglesia siempre tiene subfacción"
-        slug = sub[0].split(".", 1)[1]
+        slug = sub[0].split("/", 1)[1]
         assert padres[slug] == "iglesia"
 
 
@@ -82,7 +82,7 @@ def test_flat_faction_has_no_subfaccion_no_role_no_mando():
     # refugiados_y_parias: a single flat rank, no internal branches, no role.
     for i in range(20):
         char = _gen(f"paria-{i}", faccion="refugiados_y_parias")
-        assert "rango.paria" in char.tags
+        assert "rango/paria" in char.tags
         assert _tags_with(char.tags, "subfaccion") == []
         assert _tags_with(char.tags, "rol") == []
         assert _tags_with(char.tags, "mando") == []
@@ -90,7 +90,7 @@ def test_flat_faction_has_no_subfaccion_no_role_no_mando():
 
 def test_commanding_rank_emits_mando_tag():
     char = _gen("cmd", faccion="fuerzas_armadas", rango="coronel")
-    assert "mando.regimiento" in char.tags
+    assert "mando/regimiento" in char.tags
 
 
 def test_non_commanding_rank_has_no_mando():

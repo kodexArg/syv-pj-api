@@ -28,8 +28,8 @@ def moral_max(character: Character) -> int:
 
 
 def fza_aportada(character: Character) -> int:
-    """From `rol.combate.*` tags: heroe -> 3, lider -> 2, default -> 1 (MODEL.md §1)."""
-    combat_roles = {slug_of(t) for t in with_prefix(character.tags, "rol.combate")}
+    """From `rol/combate/*` tags: heroe -> 3, lider -> 2, default -> 1 (MODEL.md §1)."""
+    combat_roles = {slug_of(t) for t in with_prefix(character.tags, "rol/combate")}
     if "heroe" in combat_roles:
         return 3
     if "lider" in combat_roles:
@@ -38,7 +38,7 @@ def fza_aportada(character: Character) -> int:
 
 
 def filiacion(character: Character) -> dict | None:
-    """From `faccion.*` + `rango.*` tags. Null if either is missing (hoja §3.1)."""
+    """From `faccion/*` + `rango/*` tags. Null if either is missing (hoja §3.1)."""
     factions = with_category(character.tags, "faccion")
     ranks = with_category(character.tags, "rango")
     if not factions or not ranks:

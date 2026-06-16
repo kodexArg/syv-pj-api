@@ -26,9 +26,9 @@ def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> Non
     # 4.1 Base training implied by the rank (deterministic).
     base_por_rango = reglas["entrenamiento_base_por_rango"]
     if builder.rango in base_por_rango:
-        builder.tags.append(f"{CLAVE}.{base_por_rango[builder.rango]}")
+        builder.tags.append(f"{CLAVE}/{base_por_rango[builder.rango]}")
 
     # 4.1b A subfaction biases one extra training.
     if builder.subfaccion_data and builder.subfaccion_data.get("sesgo_entrenamiento"):
         extra = builder.rng.choice(builder.subfaccion_data["sesgo_entrenamiento"])
-        builder.tags.append(f"{CLAVE}.{extra}")
+        builder.tags.append(f"{CLAVE}/{extra}")

@@ -27,13 +27,13 @@ def test_es_canon_tracks_canonization_stamp():
 
 
 def test_fza_aportada_from_combat_role():
-    assert compute_all(_character(["rol.combate.heroe"]))["fza_aportada"] == 3
-    assert compute_all(_character(["rol.combate.lider"]))["fza_aportada"] == 2
-    assert compute_all(_character(["rol.combate.tirador"]))["fza_aportada"] == 1
+    assert compute_all(_character(["rol/combate/heroe"]))["fza_aportada"] == 3
+    assert compute_all(_character(["rol/combate/lider"]))["fza_aportada"] == 2
+    assert compute_all(_character(["rol/combate/tirador"]))["fza_aportada"] == 1
     assert compute_all(_character([]))["fza_aportada"] == 1
 
 
 def test_filiacion_needs_both_faccion_and_rango():
-    assert compute_all(_character(["faccion.confederados"]))["filiacion"] is None
-    full = compute_all(_character(["faccion.confederados", "rango.fusilero"]))["filiacion"]
+    assert compute_all(_character(["faccion/confederados"]))["filiacion"] is None
+    full = compute_all(_character(["faccion/confederados", "rango/fusilero"]))["filiacion"]
     assert full == {"faccion": "confederados", "rango": "fusilero"}

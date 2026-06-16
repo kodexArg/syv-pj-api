@@ -8,7 +8,7 @@ def test_generar_returns_same_payload_shape_as_personaje(client):
     assert resp.status_code == 200
     body = resp.json()
     assert body["identidad"]["slug"] is None
-    assert "estado.disponible" in body["tags"]
+    assert "estado/disponible" in body["tags"]
     assert "es_canon" in body
 
 
@@ -20,5 +20,5 @@ def test_generar_writes_prose_between_120_and_200_words(client):
 
 
 def test_generar_accepts_required_tag_and_carries_it(client):
-    body = client.get("/generar", params={"tag": "aspecto.terco"}).json()
-    assert "aspecto.terco" in body["tags"]
+    body = client.get("/generar", params={"tag": "aspecto/terco"}).json()
+    assert "aspecto/terco" in body["tags"]

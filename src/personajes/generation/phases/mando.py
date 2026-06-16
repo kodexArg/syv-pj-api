@@ -19,4 +19,4 @@ CLAVE = "mando"
 def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     rango_data = builder.rango_data
     if rango_data and (scope := rango_data.get("mando")):
-        builder.tags.append(f"{CLAVE}.{scope}")
+        builder.tags.append(f"{CLAVE}/{scope}")

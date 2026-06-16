@@ -18,5 +18,5 @@ CLAVE = "lealtad"
 def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     # 6.1 Base loyalty to the faction (deterministic).
     if builder.faccion:
-        builder.tags.append(f"{CLAVE}.{builder.faccion}")
+        builder.tags.append(f"{CLAVE}/{builder.faccion}")
     # 6.2 Allies / nemeses are campaign-earned: none in pure generation.

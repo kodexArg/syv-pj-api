@@ -19,4 +19,4 @@ CLAVE = "habilidad"
 def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     habilidad_por_rol = builder.catalog.reglas()["habilidad_por_rol"]
     if builder.rol_operativo in habilidad_por_rol:
-        builder.tags.append(f"{CLAVE}.{habilidad_por_rol[builder.rol_operativo]}")
+        builder.tags.append(f"{CLAVE}/{habilidad_por_rol[builder.rol_operativo]}")

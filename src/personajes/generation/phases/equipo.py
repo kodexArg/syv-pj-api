@@ -47,7 +47,7 @@ _MILITARIZED_SUBFACCIONES = frozenset(
 )
 
 # Operative-role prefixes that may carry a generic firearm.
-_ARMED_ROLE_PREFIXES = ("rol.combate.", "rol.jerarquia.")
+_ARMED_ROLE_PREFIXES = ("rol/combate/", "rol/jerarquia/")
 
 
 def _faccion_membership(builder: CharacterBuilder) -> set[str]:
@@ -111,7 +111,7 @@ def _passes_thematic_gate(entry: dict, builder: CharacterBuilder, membership: se
 def _is_militarized(builder: CharacterBuilder, current: set[str]) -> bool:
     if builder.faccion in _MILITARIZED_FACCIONES:
         return True
-    return any(f"subfaccion.{s}" in current for s in _MILITARIZED_SUBFACCIONES)
+    return any(f"subfaccion/{s}" in current for s in _MILITARIZED_SUBFACCIONES)
 
 
 def _may_carry_generic_arma(builder: CharacterBuilder, current: set[str]) -> bool:
@@ -168,17 +168,17 @@ def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> Non
     armas = _eligible_armas(equipo, builder, membership, current)
     if armas:
         arma = rng.weighted_choice(armas, lambda e: _weight(e, builder, membership))
-        builder.tags.append(f"{CLAVE}.arma.{arma['slug']}")
+        builder.tags.append(f"{CLAVE}/arma/{arma['slug']}")
 
     # Thematic kit — 0..N within quota, pooled across all reachable subcategories,
     # each item already past the thematic gate so nothing leaks onto the wrong unit.
     kit = _eligible(equipo, _KIT_SUBCATEGORIAS, builder, membership, current)
     k_kit = rng.randint(*cuota["utilitario"])
     for item in rng.weighted_sample(kit, lambda e: _weight(e, builder, membership), k_kit):
-        builder.tags.append(f"{CLAVE}.{item['subcategoria']}.{item['slug']}")
+        builder.tags.append(f"{CLAVE}/{item['subcategoria']}/{item['slug']}")
 
     # Garment — 0..1, behind the same thematic gate.
     vest = _eligible(equipo, ("vestidura",), builder, membership, current)
     if vest and rng.randint(*cuota["vestidura"]) >= 1:
         prenda = rng.weighted_choice(vest, lambda e: _weight(e, builder, membership))
-        builder.tags.append(f"{CLAVE}.vestidura.{prenda['slug']}")
+        builder.tags.append(f"{CLAVE}/vestidura/{prenda['slug']}")

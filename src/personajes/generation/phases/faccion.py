@@ -27,7 +27,7 @@ def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> Non
     if elegida is None:
         elegida = _probabilistico(builder)
     builder.faccion = elegida
-    builder.tags.append(f"{CLAVE}.{elegida}")
+    builder.tags.append(f"{CLAVE}/{elegida}")
 
 
 def _probabilistico(builder: CharacterBuilder) -> str:

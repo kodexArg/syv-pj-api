@@ -22,4 +22,4 @@ def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> Non
     if not rasgos:
         return
     rasgo = rng.weighted_choice(rasgos, lambda r: r.get("peso_narrativo", 1))
-    builder.tags.append(f"{CLAVE}.{rasgo['slug']}")
+    builder.tags.append(f"{CLAVE}/{rasgo['slug']}")

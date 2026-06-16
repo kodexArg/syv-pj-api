@@ -37,4 +37,4 @@ def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> Non
     if sub is None:
         return
     builder.subfaccion_data = sub
-    builder.tags.append(f"{CLAVE}.{sub['slug']}")
+    builder.tags.append(f"{CLAVE}/{sub['slug']}")

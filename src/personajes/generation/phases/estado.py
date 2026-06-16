@@ -15,4 +15,4 @@ CLAVE = "estado"
 
 
 def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
-    builder.tags.append(f"{CLAVE}.disponible")
+    builder.tags.append(f"{CLAVE}/disponible")

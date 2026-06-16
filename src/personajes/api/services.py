@@ -182,10 +182,10 @@ async def apply_event(repo: CharacterRepository, slug: str, hito: HitoIn) -> Cha
     elif tipo == "formacion_lealtad" and (md.get("ref") or md.get("valor")):
         ref = md.get("ref") or md.get("valor")
         categoria = md.get("categoria", "aliado")
-        character.tags = dedupe_last_wins(character.tags + [f"{categoria}.{ref}"])
+        character.tags = dedupe_last_wins(character.tags + [f"{categoria}/{ref}"])
     elif tipo == "identificacion_nemesis" and (md.get("ref") or md.get("valor")):
         ref = md.get("ref") or md.get("valor")
-        character.tags = dedupe_last_wins(character.tags + [f"nemesis.{ref}"])
+        character.tags = dedupe_last_wins(character.tags + [f"nemesis/{ref}"])
 
     character.history.append(
         Milestone(

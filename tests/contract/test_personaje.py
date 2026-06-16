@@ -15,7 +15,7 @@ def test_get_personaje_returns_ephemeral_shape(client):
     assert body["historial"] == []
     assert body["metadatos"]["canonizado_en"] is None
     # Minimum tag and derived fields present (MODEL.md §1).
-    assert "estado.disponible" in body["tags"]
+    assert "estado/disponible" in body["tags"]
     for campo in ("es_canon", "fatiga_max", "moral_max", "fza_aportada", "filiacion"):
         assert campo in body
     assert body["es_canon"] is False
@@ -24,8 +24,8 @@ def test_get_personaje_returns_ephemeral_shape(client):
 def test_get_personaje_respects_faccion_and_rango(client):
     resp = client.get("/personaje", params={"faccion": "fuerzas_armadas", "rango": "sargento"})
     body = resp.json()
-    assert "faccion.fuerzas_armadas" in body["tags"]
-    assert "rango.sargento" in body["tags"]
+    assert "faccion/fuerzas_armadas" in body["tags"]
+    assert "rango/sargento" in body["tags"]
     # Deterministic attribute table for sargento (generacion-procedural Fase 3).
     assert body["atributos"] == {"cuerpo": 5, "mente": 4, "alma": 5}
 
@@ -50,11 +50,11 @@ def test_same_seed_reproduces_ephemeral(client):
 
 def test_inviable_tag_combo_returns_409(client):
     # Two mutually-exclusive factions cannot coexist on one ephemeral.
-    resp = client.get("/personaje", params=[("tag", "faccion.confederados"), ("tag", "faccion.ejercito_rojo")])
+    resp = client.get("/personaje", params=[("tag", "faccion/confederados"), ("tag", "faccion/ejercito_rojo")])
     assert resp.status_code == 409
 
 
 def test_campaign_state_tag_is_inviable_at_birth(client):
     # A fresh ephemeral cannot be required to carry a campaign-only health state.
-    resp = client.get("/personaje", params={"tag": "salud.herido"})
+    resp = client.get("/personaje", params={"tag": "salud/herido"})
     assert resp.status_code == 409
