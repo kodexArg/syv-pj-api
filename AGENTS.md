@@ -11,9 +11,10 @@ implementación de la spec [`syv-pj`](../syv-pj/). **Agnóstico al frontend.**
 **Estado:** motor implementado y verde. Arquitectura ports-and-adapters completa
 (`src/personajes/`): dominio + pipeline de generación (~20 fases con `rng`
 sembrado/reproducible), adapters de catálogo (submódulo), prosa (stub) y storage
-(memory + sqlite), y la API FastAPI con los endpoints del contrato. **56 tests
-verdes** (`uv run python -m pytest`). Falta: prosa vía LLM real (hoy `stub.py`).
-Deploy: **descartado** (ver regla abajo).
+(memory + sqlite + **D1** para producción), y la API FastAPI con los endpoints del
+contrato. **261 tests verdes** (`uv run python -m pytest`). Falta: prosa vía LLM
+real (hoy `stub.py`). Deploy: **ACTIVO en producción** — Cloudflare Python Worker
++ D1 (`worker/`, ver regla abajo).
 
 ## Reglas duras
 
@@ -30,12 +31,16 @@ Deploy: **descartado** (ver regla abajo).
 - **Inglés en el código; contrato en castellano** _verbatim_ desde `API.md` (no
   traducir rutas ni campos).
   → [ADR-004](./.claude/rules/adr-004-english-code-spanish-contract.md)
-- **Despliegue: NO. Descartado — ni siquiera considerarlo.** No hay deploy en este
-  proyecto: nada de Cloudflare Workers, `wrangler`, Docker, ASGI a producción, ni
-  ninguna otra plataforma. No agregues config, comandos, dependencias ni pasos de
-  despliegue, y no propongas hacerlo. Si surge la necesidad, **PARÁ y preguntá al
-  usuario** antes de tocar nada. ADR-005 queda como contexto histórico, no como
-  trabajo a ejecutar. → [ADR-005](./.claude/rules/adr-005-deploy-cloudflare-python-workers.md)
+- **Despliegue: ACTIVO — Cloudflare Python Worker + D1.** El motor está **en
+  producción**: `syv-pj-api` → `https://syv-pj-api.gcavedal.workers.dev`, FastAPI
+  tras el puente ASGI de Pyodide, persistencia en **D1** (`env.DB`). El unit de
+  deploy vive en `worker/` (entrypoint `src/worker.py`, `wrangler.jsonc`,
+  `pyproject.toml`). Deploy: `uvx --from workers-py pywrangler deploy` desde
+  `worker/` (bun/uvx, **nunca** npm/npx). Constraints del runtime: **toda
+  dependencia FastAPI es `async def`** (workerd prohíbe threads), y los datos del
+  catálogo (`.yaml`/`.md`) se bundlean vía `rules` en `wrangler.jsonc`.
+  → [ADR-009](./.claude/rules/adr-009-d1-storage-adapter.md) (activa
+  [ADR-005](./.claude/rules/adr-005-deploy-cloudflare-python-workers.md))
 - **Dominio agnóstico al framework:** se piensa en **entidades**, no en clases de
   un framework. Ver el `AGENTS.md` raíz del vault SyV.
 - **`resources/` vive en el submódulo `vendor/syv-pj`, NO local.** El catálogo

@@ -12,9 +12,10 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 
+from fastapi import Request
+
 from ..adapters.catalog.files import FileCatalog
 from ..adapters.prose.stub import StubProseProvider
-from ..adapters.storage.sqlite import SqliteCharacterRepository
 from ..ports.catalog import CatalogProvider
 from ..ports.prose import ProseProvider
 from ..ports.storage import CharacterRepository
@@ -28,21 +29,72 @@ def get_db_path() -> str:
     return _DB_PATH
 
 
+def _env_d1(request: Request):
+    """The D1 binding (`env.DB`) when running on the Worker, else None (ADR-009).
+
+    The Cloudflare ASGI bridge injects the Worker `env` into the request scope;
+    locally there is no scope `env`, so this returns None and we fall back to the
+    SQLite dev backend (ADR-007).
+    """
+    env = request.scope.get("env")
+    if env is None:
+        return None
+    return getattr(env, "DB", None)
+
+
+# The FastAPI dependencies below are `async def` on purpose: a *sync* dependency
+# is dispatched to a threadpool by Starlette (`run_in_threadpool`), and the
+# Pyodide/workerd runtime forbids spawning threads (`RuntimeError: can't start
+# new thread`). Async dependencies run on the event loop directly. The cached
+# singletons stay sync helpers (ADR-009).
+
+
 @lru_cache
-def get_catalog() -> CatalogProvider:
+def _catalog() -> CatalogProvider:
     return FileCatalog()
 
 
 @lru_cache
-def get_prose() -> ProseProvider:
+def _prose() -> ProseProvider:
     return StubProseProvider()
 
 
 @lru_cache
-def get_repository() -> CharacterRepository:
+def _local_repository() -> CharacterRepository:
+    # SQLite is the durable LOCAL dev backend (ADR-007); imported lazily so the
+    # Worker bundle never needs aiosqlite (no Pyodide wheel, not used on D1).
+    from ..adapters.storage.sqlite import SqliteCharacterRepository
+
     return SqliteCharacterRepository(_DB_PATH)
 
 
 @lru_cache
-def get_encounter_plates() -> EncounterPlates:
+def _encounter_plates() -> EncounterPlates:
     return EncounterPlates()
+
+
+async def get_catalog() -> CatalogProvider:
+    return _catalog()
+
+
+async def get_prose() -> ProseProvider:
+    return _prose()
+
+
+async def get_repository(request: Request) -> CharacterRepository:
+    """Pick the storage adapter for this request: D1 on the Worker, SQLite local.
+
+    Wiring lives only here (ADR-006). On the Worker the D1 binding is per-request
+    (carried in the ASGI scope), so the repo is built per-request; D1's own
+    connection pooling makes that cheap. Locally it is the cached SQLite singleton.
+    """
+    d1 = _env_d1(request)
+    if d1 is not None:
+        from ..adapters.storage.d1 import D1CharacterRepository
+
+        return D1CharacterRepository(d1)
+    return _local_repository()
+
+
+async def get_encounter_plates() -> EncounterPlates:
+    return _encounter_plates()

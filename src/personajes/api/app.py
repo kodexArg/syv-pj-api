@@ -5,12 +5,12 @@ Vault: #syv/pj/api · [[API]]
 
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from .. import __version__
-from ..adapters.storage.catalog_seed import seed_catalog
 from .deps import get_catalog, get_db_path
 from .routers import canonizar, generar, meta, personaje
 
@@ -20,11 +20,20 @@ _DESCRIPTION = (
     "La prosa (fase 8) está mockeada con lorem ipsum tras el puerto `ProseProvider`."
 )
 
+# On the Cloudflare Worker there is no startup-time SQLite to mirror the catalog
+# into (D1 is per-request; aiosqlite has no Pyodide wheel). The /meta routes read
+# the catalog straight from the bundled resources (FileCatalog), so the SQLite
+# seed is a local-dev convenience only — skipped on the Worker (ADR-009).
+_ON_WORKER = os.environ.get("KDX_RUNTIME") == "worker"
+
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI):
-    # Seed the catalog (factions/subfactions) into the durable DB at startup.
-    await seed_catalog(get_db_path(), get_catalog())
+    # Seed the catalog (factions/subfactions) into the durable local DB at startup.
+    if not _ON_WORKER:
+        from ..adapters.storage.catalog_seed import seed_catalog
+
+        await seed_catalog(get_db_path(), get_catalog())
     yield
 
 
