@@ -54,8 +54,8 @@ def test_rango_ladders_total_100_per_faccion():
     assert all(total == 100 for total in porfaccion.values())
 
 
-def test_role_pools_total_100():
-    pools = CATALOG.roles()
+def test_especialidad_pools_total_100():
+    pools = CATALOG.especialidades()
     assert pools
     for pool in pools.values():
         assert sum(r["probabilidad"] for r in pool) == 100
@@ -78,13 +78,13 @@ def test_subfaccion_belongs_to_its_faccion():
         assert padres[slug] == "iglesia"
 
 
-def test_flat_faction_has_no_subfaccion_no_role_no_mando():
-    # refugiados_y_parias: a single flat rank, no internal branches, no role.
+def test_flat_faction_has_no_subfaccion_no_especialidad_no_mando():
+    # refugiados_y_parias: a single flat rank, no internal branches, no specialty.
     for i in range(20):
         char = _gen(f"paria-{i}", faccion="refugiados_y_parias")
         assert "rango/paria" in char.tags
         assert _tags_with(char.tags, "subfaccion") == []
-        assert _tags_with(char.tags, "rol") == []
+        assert _tags_with(char.tags, "especialidad") == []
         assert _tags_with(char.tags, "mando") == []
 
 
@@ -105,19 +105,19 @@ def test_age_respects_rank_range():
         assert 26 <= char.identity.age <= 45
 
 
-def test_subfaction_pool_drives_role():
-    # The Inquisition pool has no `sin_rol`: a member always carries an inquisition role.
-    inquisicion_slugs = {r["slug"] for r in CATALOG.roles()["inquisicion"]}
+def test_subfaction_pool_drives_especialidad():
+    # The Inquisition pool has no `sin_especialidad`: a member always carries an inquisition specialty.
+    inquisicion_slugs = {r["slug"] for r in CATALOG.especialidades()["inquisicion"]}
     for i in range(30):
         char = _gen(f"inq-{i}", faccion="iglesia", subfaccion="inquisicion")
-        roles = _tags_with(char.tags, "rol")
-        assert len(roles) == 1
-        assert roles[0] in inquisicion_slugs
+        esps = _tags_with(char.tags, "especialidad")
+        assert len(esps) == 1
+        assert esps[0] in inquisicion_slugs
 
 
 def test_phase1_is_reproducible_by_seed():
     a = _gen("rep", faccion="gremio_de_comercio")
     b = _gen("rep", faccion="gremio_de_comercio")
-    axis = ("faccion", "subfaccion", "rango", "mando", "rol")
+    axis = ("faccion", "subfaccion", "rango", "mando", "especialidad")
     for prefix in axis:
         assert _tags_with(a.tags, prefix) == _tags_with(b.tags, prefix)

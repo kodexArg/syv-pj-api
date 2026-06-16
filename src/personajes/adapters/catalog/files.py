@@ -73,12 +73,12 @@ class FileCatalog:
         return flat
 
     @lru_cache(maxsize=None)
-    def roles(self) -> dict:
-        # resources/roles/<pool>/<rol>.md — one markdown per role, grouped by pool.
+    def especialidades(self) -> dict:
+        # resources/especialidades/<pool>/<x>.md — one markdown per specialty, grouped by pool.
         pools: dict[str, list[dict]] = {}
-        for sub in sorted((self.base / "roles").iterdir()):
+        for sub in sorted((self.base / "especialidades").iterdir()):
             if sub.is_dir():
-                pools[sub.name] = list(self._frontmatters(f"roles/{sub.name}"))
+                pools[sub.name] = list(self._frontmatters(f"especialidades/{sub.name}"))
         return pools
 
     @lru_cache(maxsize=None)

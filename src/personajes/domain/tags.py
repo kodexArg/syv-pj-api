@@ -26,7 +26,7 @@ def with_category(tags: list[str], category: str) -> list[str]:
 
 
 def with_prefix(tags: list[str], prefix: str) -> list[str]:
-    """Every tag starting with the slashed `prefix` (e.g. `rol/combate`)."""
+    """Every tag starting with the slashed `prefix` (e.g. `especialidad/combate`)."""
     p = prefix + "/"
     return [t for t in tags if t == prefix or t.startswith(p)]
 

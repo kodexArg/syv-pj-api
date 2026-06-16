@@ -29,7 +29,7 @@ def personaje_to_contract(character: Character) -> dict:
             "slug": character.identity.slug,
             "nombre": character.identity.name,
             "sobrenombre": character.identity.nickname,
-            "rol": character.identity.role,
+            "especialidad": character.identity.specialty,
             "genero": character.identity.gender,
             "edad": character.identity.age,
         },

@@ -8,7 +8,12 @@ completos, ver [`README.md`](./README.md); para el **qué viene**,
 **Qué es:** el motor (lógica de negocio + API) del juego _Subordinación y Valor_,
 implementación de la spec [`syv-pj`](../syv-pj/). **Agnóstico al frontend.**
 
-**Estado:** SDD — contrato y decisiones tomadas, sin código todavía.
+**Estado:** motor implementado y verde. Arquitectura ports-and-adapters completa
+(`src/personajes/`): dominio + pipeline de generación (~20 fases con `rng`
+sembrado/reproducible), adapters de catálogo (submódulo), prosa (stub) y storage
+(memory + sqlite), y la API FastAPI con los endpoints del contrato. **56 tests
+verdes** (`uv run python -m pytest`). Falta: prosa vía LLM real (hoy `stub.py`).
+Deploy: **descartado** (ver regla abajo).
 
 ## Reglas duras
 
@@ -25,9 +30,12 @@ implementación de la spec [`syv-pj`](../syv-pj/). **Agnóstico al frontend.**
 - **Inglés en el código; contrato en castellano** _verbatim_ desde `API.md` (no
   traducir rutas ni campos).
   → [ADR-004](./.claude/rules/adr-004-english-code-spanish-contract.md)
-- **Despliegue:** **fuera de scope hasta terminar el proyecto** — solo intención
-  futura. Destino: Cloudflare Python Worker (sin Docker), Workers AI vía `env.AI`.
-  → [ADR-005](./.claude/rules/adr-005-deploy-cloudflare-python-workers.md)
+- **Despliegue: NO. Descartado — ni siquiera considerarlo.** No hay deploy en este
+  proyecto: nada de Cloudflare Workers, `wrangler`, Docker, ASGI a producción, ni
+  ninguna otra plataforma. No agregues config, comandos, dependencias ni pasos de
+  despliegue, y no propongas hacerlo. Si surge la necesidad, **PARÁ y preguntá al
+  usuario** antes de tocar nada. ADR-005 queda como contexto histórico, no como
+  trabajo a ejecutar. → [ADR-005](./.claude/rules/adr-005-deploy-cloudflare-python-workers.md)
 - **Dominio agnóstico al framework:** se piensa en **entidades**, no en clases de
   un framework. Ver el `AGENTS.md` raíz del vault SyV.
 - **`resources/` vive en el submódulo `vendor/syv-pj`, NO local.** El catálogo

@@ -2,18 +2,18 @@
 (fase 7, equipo).
 
 Desarmado de la fase 7. **Strategy** ⚖️ probabilística por eje, con cuota
-(`equipo_cuota`) y peso `peso_sorteo` **sesgado** hacia rol/facción/rango: ×4 por
-`sesgo_rol`, ×4 por `sesgo_faccion`, ×3 por `sesgo_rango`. Ese sesgo es **el
+(`equipo_cuota`) y peso `peso_sorteo` **sesgado** hacia especialidad/facción/rango: ×4 por
+`sesgo_especialidad`, ×4 por `sesgo_faccion`, ×3 por `sesgo_rango`. Ese sesgo es **el
 mecanismo** que mantiene la unidad coherente con su rol (el tirador designado
 recibe el fusil largo; el recluta, una carabina gastada).
 
 Sobre el peso actúa **una compuerta temática única** (Strategy de elegibilidad)
 que rige **TODOS los ejes** — arma, kit y vestidura por igual:
 
-- **Compuerta temática**: un item con `sesgo_faccion`/`sesgo_rol` no vacío es
+- **Compuerta temática**: un item con `sesgo_faccion`/`sesgo_especialidad` no vacío es
   *temático* — solo elegible si la **membresía de facción** del personaje
   (`{facción} ∪ {subfacción}`) intersecta su `sesgo_faccion`, **o** su rol
-  operativo está en `sesgo_rol`. Sin sesgo, el item es *genérico* y lo lleva
+  operativo está en `sesgo_especialidad`. Sin sesgo, el item es *genérico* y lo lleva
   cualquiera. Así una cadena bendita (inquisición / exorcistas), un uniforme gris
   de la DNS o una cruz arpista jamás caen en una facción ajena, en ningún eje.
 - **Compuerta de rol (solo arma)**: un arma genérica (de fuego) solo la portan
@@ -47,7 +47,7 @@ _MILITARIZED_SUBFACCIONES = frozenset(
 )
 
 # Operative-role prefixes that may carry a generic firearm.
-_ARMED_ROLE_PREFIXES = ("rol/combate/", "rol/jerarquia/")
+_ARMED_ROLE_PREFIXES = ("especialidad/combate/", "especialidad/jerarquia/")
 
 
 def _faccion_membership(builder: CharacterBuilder) -> set[str]:
@@ -78,7 +78,7 @@ def _meets_requires(entry: dict, current: set[str]) -> bool:
 
 def _weight(entry: dict, builder: CharacterBuilder, membership: set[str]) -> float:
     base = float(entry.get("peso_sorteo", 1))
-    if builder.rol_operativo and builder.rol_operativo in entry.get("sesgo_rol", []):
+    if builder.especialidad and builder.especialidad in entry.get("sesgo_especialidad", []):
         base *= 4
     if membership.intersection(entry.get("sesgo_faccion", [])):
         base *= 4
@@ -89,7 +89,7 @@ def _weight(entry: dict, builder: CharacterBuilder, membership: set[str]) -> flo
 
 def _is_thematic(entry: dict) -> bool:
     """An item is thematic when it declares any faction or role bias."""
-    return bool(entry.get("sesgo_faccion")) or bool(entry.get("sesgo_rol"))
+    return bool(entry.get("sesgo_faccion")) or bool(entry.get("sesgo_especialidad"))
 
 
 def _matches_bias(entry: dict, builder: CharacterBuilder, membership: set[str]) -> bool:
@@ -97,7 +97,7 @@ def _matches_bias(entry: dict, builder: CharacterBuilder, membership: set[str]) 
     lists."""
     if membership.intersection(entry.get("sesgo_faccion", [])):
         return True
-    if builder.rol_operativo and builder.rol_operativo in entry.get("sesgo_rol", []):
+    if builder.especialidad and builder.especialidad in entry.get("sesgo_especialidad", []):
         return True
     return False
 
@@ -115,8 +115,8 @@ def _is_militarized(builder: CharacterBuilder, current: set[str]) -> bool:
 
 
 def _may_carry_generic_arma(builder: CharacterBuilder, current: set[str]) -> bool:
-    rol = builder.rol_operativo or ""
-    if rol.startswith(_ARMED_ROLE_PREFIXES):
+    esp = builder.especialidad or ""
+    if esp.startswith(_ARMED_ROLE_PREFIXES):
         return True
     return _is_militarized(builder, current)
 

@@ -17,7 +17,7 @@ router = APIRouter(prefix="/meta", tags=["meta"])
 
 # Suggested, open list (MODEL.md §1.1 / historial.md).
 _TIPOS_HITO = [
-    "combate", "ascenso", "cambio_rol", "cambio_rango", "cambio_mando",
+    "combate", "ascenso", "cambio_especialidad", "cambio_rango", "cambio_mando",
     "triple_cero", "mejora_atributo", "agregar_tag", "quitar_tag",
     "formacion_lealtad", "identificacion_nemesis", "ruptura_lealtad",
     "herida", "recuperacion", "condecoracion", "traslado",

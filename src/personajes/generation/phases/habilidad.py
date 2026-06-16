@@ -1,8 +1,8 @@
-"""habilidad — resuelve la `habilidad.*` que implica el rol (fase 4.2).
+"""habilidad — resuelve la `habilidad.*` que implica la especialidad (fase 4.2).
 
-Desarmado de la fase 4. **Strategy determinística** (no hay sorteo): el rol
-operativo ya resuelto dicta la habilidad vía `habilidad_por_rol` de las reglas.
-Un personaje sin rol (rango plano, paria) no lleva habilidad.
+Desarmado de la fase 4. **Strategy determinística** (no hay sorteo): la especialidad
+ya resuelta dicta la habilidad vía `habilidad_por_especialidad` de las reglas.
+Un personaje sin especialidad (rango plano, paria) no lleva habilidad.
 
 Emite un tag `habilidad.<slug>`.
 
@@ -17,6 +17,6 @@ CLAVE = "habilidad"
 
 
 def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
-    habilidad_por_rol = builder.catalog.reglas()["habilidad_por_rol"]
-    if builder.rol_operativo in habilidad_por_rol:
-        builder.tags.append(f"{CLAVE}/{habilidad_por_rol[builder.rol_operativo]}")
+    habilidad_por_especialidad = builder.catalog.reglas()["habilidad_por_especialidad"]
+    if builder.especialidad in habilidad_por_especialidad:
+        builder.tags.append(f"{CLAVE}/{habilidad_por_especialidad[builder.especialidad]}")

@@ -15,7 +15,7 @@ class IdentidadModel(BaseModel):
     slug: str | None = None
     nombre: str
     sobrenombre: str | None = None
-    rol: str = "ciudadano"
+    especialidad: str | None = None
     genero: str
     edad: int
 

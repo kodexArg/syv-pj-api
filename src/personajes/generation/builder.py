@@ -32,7 +32,8 @@ class CharacterBuilder:
     subfaccion_data: dict | None = None
     rango: str | None = None
     rango_data: dict | None = None
-    rol_operativo: str | None = None
+    especialidad: str | None = None            # tactical specialty slug (matches sesgo lists)
+    especialidad_nombre: str | None = None     # its display name → identidad.especialidad
     edad_min: int | None = None
     edad_max: int | None = None
 
@@ -79,7 +80,7 @@ class CharacterBuilder:
                 age=self.edad,
                 slug=None,                 # ephemerals have no slug until canonized
                 nickname=self.sobrenombre,
-                role="ciudadano",
+                specialty=self.especialidad_nombre,   # None if no specialty; vocation lives in the rango
             ),
             attributes=Attributes(**self.atributos),
             metadata=Metadata(creado_en=now, canonizado_en=None, ultima_actualizacion=now),

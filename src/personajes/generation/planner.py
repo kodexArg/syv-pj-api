@@ -33,6 +33,7 @@ from .phases import (
     edad,
     entrenamiento,
     equipo,
+    especialidad,
     estado,
     faccion,
     genero,
@@ -43,7 +44,6 @@ from .phases import (
     phase_8,
     rango,
     rasgo,
-    rol_operativo,
     sobrenombre,
     subfaccion,
 )
@@ -60,7 +60,7 @@ PHASES: list[tuple[str, list[Resolver]]] = [
         subfaccion.resolver,                      # 🎗️ subfacción
         rango.resolver,                           # 🎖️ rango
         mando.resolver,                           # 👑 mando
-        rol_operativo.resolver,                   # 🎯 rol operativo
+        especialidad.resolver,                    # 🎯 especialidad táctica
     ]),
     ("identidad", [                               # 🪪 phase 2
         genero.resolver,                          # ⚧ género

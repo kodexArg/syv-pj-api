@@ -36,7 +36,7 @@ def _tags_with(tags, prefix):
 
 
 def _operative_role(tags):
-    return next((t for t in tags if t.startswith("rol/")), None)
+    return next((t for t in tags if t.startswith("especialidad/")), None)
 
 
 # Generic firearms have no faction/role bias; the role gate guards them.
@@ -111,8 +111,8 @@ def test_combat_role_always_carries_a_weapon():
     surveyed = False
     for i in range(80):
         char = _gen(f"arma-{i}", faccion="fuerzas_armadas")
-        rol = _operative_role(char.tags)
-        if rol and rol.startswith("rol/combate/"):
+        esp = _operative_role(char.tags)
+        if esp and esp.startswith("especialidad/combate/"):
             surveyed = True
             assert _tags_with(char.tags, "equipo/arma"), "a combat-role unit carries a weapon"
     assert surveyed, "the survey drew at least one combat role to check"
@@ -157,7 +157,7 @@ def _equipo_by_tag():
     index = {}
     for e in CATALOG.categoria("equipo"):
         tag = f"equipo/{e['subcategoria']}/{e['slug']}"
-        index[tag] = (set(e.get("sesgo_faccion", [])), set(e.get("sesgo_rol", [])))
+        index[tag] = (set(e.get("sesgo_faccion", [])), set(e.get("sesgo_especialidad", [])))
     return index
 
 
@@ -172,17 +172,17 @@ def test_no_drawn_equipo_has_a_disjoint_faction_bias():
         for i in range(8):
             char = _gen(f"gate-{fac}-{i}", faccion=fac)
             members = _faction_membership(char.tags)
-            rol = _operative_role(char.tags)
+            esp = _operative_role(char.tags)
             for t in _tags_with(char.tags, "equipo"):
-                sesgo_fac, sesgo_rol = index.get(t, (set(), set()))
-                if not sesgo_fac and not sesgo_rol:
+                sesgo_fac, sesgo_especialidad = index.get(t, (set(), set()))
+                if not sesgo_fac and not sesgo_especialidad:
                     continue  # generic item — drawable by anyone
                 checked += 1
                 faction_ok = bool(members & sesgo_fac)
-                role_ok = rol is not None and rol in sesgo_rol
+                role_ok = esp is not None and esp in sesgo_especialidad
                 assert faction_ok or role_ok, (
-                    f"{fac} drew {t} with bias faccion={sesgo_fac} rol={sesgo_rol} "
-                    f"disjoint from members={members} rol={rol}"
+                    f"{fac} drew {t} with bias faccion={sesgo_fac} esp={sesgo_especialidad} "
+                    f"disjoint from members={members} esp={esp}"
                 )
     assert checked, "the survey must exercise at least one thematic item"
 
@@ -191,14 +191,14 @@ def test_medic_role_unit_can_draw_a_medico_item():
     # equipo.medico.* must be reachable: a sanidad/curatores medic-role unit draws
     # a medico item across a seeded batch (the gate makes it eligible and the ×4
     # subfaction-bias weight surfaces it).
-    _MEDIC_ROLES = ("rol/oficio/medico", "rol/oficio/boticario", "rol/oficio/cirujano", "rol/paranormal/sanador")
+    _MEDIC_ROLES = ("especialidad/oficio/medico", "especialidad/oficio/boticario", "especialidad/oficio/cirujano", "especialidad/paranormal/sanador")
     drew_medico = False
     surveyed_medic = False
     for sub in ("sanidad", "curatores"):
         for i in range(120):
             char = _gen(f"med-{sub}-{i}", faccion="iglesia", subfaccion=sub)
-            rol = _operative_role(char.tags)
-            if rol in _MEDIC_ROLES:
+            esp = _operative_role(char.tags)
+            if esp in _MEDIC_ROLES:
                 surveyed_medic = True
                 if _tags_with(char.tags, "equipo/medico"):
                     drew_medico = True

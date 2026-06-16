@@ -15,14 +15,16 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Identity:
-    """`personaje.identidad` — who the character is, outside their operative role."""
+    """`personaje.identidad` — who the character is. The faction vocation is the
+    rango; `specialty` is the optional tactical specialty (contract:
+    `identidad.especialidad`)."""
 
     name: str
     gender: str
     age: int
     slug: str | None = None          # opaque plate ^[A-Z0-9]{8}$; null until canonized
     nickname: str | None = None
-    role: str = "ciudadano"          # narrative role; NOT the operative rol.* tag
+    specialty: str | None = None     # narrative tactical specialty; null if none (NOT the especialidad/* tag)
 
 
 @dataclass

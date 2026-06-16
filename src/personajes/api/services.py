@@ -110,7 +110,7 @@ def _payload_to_character(payload: PersonajeIn) -> Character:
             age=payload.identidad.edad,
             slug=payload.identidad.slug,
             nickname=payload.identidad.sobrenombre,
-            role=payload.identidad.rol,
+            specialty=payload.identidad.especialidad,
         ),
         attributes=Attributes(cuerpo=payload.atributos.cuerpo, mente=payload.atributos.mente, alma=payload.atributos.alma),
         metadata=Metadata(
@@ -177,8 +177,8 @@ async def apply_event(repo: CharacterRepository, slug: str, hito: HitoIn) -> Cha
         attr = md["atributo"]
         if hasattr(character.attributes, attr):
             setattr(character.attributes, attr, getattr(character.attributes, attr) + int(md.get("delta", 0)))
-    elif tipo in ("ascenso", "cambio_rol") and (md.get("valor") or md.get("rol")):
-        character.identity.role = md.get("valor") or md.get("rol")
+    elif tipo in ("ascenso", "cambio_especialidad") and (md.get("valor") or md.get("especialidad")):
+        character.identity.specialty = md.get("valor") or md.get("especialidad")
     elif tipo == "formacion_lealtad" and (md.get("ref") or md.get("valor")):
         ref = md.get("ref") or md.get("valor")
         categoria = md.get("categoria", "aliado")

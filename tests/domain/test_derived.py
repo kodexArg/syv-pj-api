@@ -27,9 +27,9 @@ def test_es_canon_tracks_canonization_stamp():
 
 
 def test_fza_aportada_from_combat_role():
-    assert compute_all(_character(["rol/combate/heroe"]))["fza_aportada"] == 3
-    assert compute_all(_character(["rol/combate/lider"]))["fza_aportada"] == 2
-    assert compute_all(_character(["rol/combate/tirador"]))["fza_aportada"] == 1
+    assert compute_all(_character(["especialidad/combate/heroe"]))["fza_aportada"] == 3
+    assert compute_all(_character(["especialidad/combate/lider"]))["fza_aportada"] == 2
+    assert compute_all(_character(["especialidad/combate/tirador"]))["fza_aportada"] == 1
     assert compute_all(_character([]))["fza_aportada"] == 1
 
 
