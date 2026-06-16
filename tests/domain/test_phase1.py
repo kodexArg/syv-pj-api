@@ -2,8 +2,8 @@
 
 Covers the catalog probability invariants (every table totals 100%) and the
 resolver behaviour: faction draw/override, faction-scoped subfaction & rank
-ladders, command tags, operative-role pools (including flat factions with no
-role), age constraints, and seed reproducibility.
+ladders, command tags, specialty pools (including flat factions with no
+specialty), age constraints, and seed reproducibility.
 """
 
 from __future__ import annotations

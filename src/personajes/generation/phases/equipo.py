@@ -4,7 +4,7 @@
 Desarmado de la fase 7. **Strategy** ⚖️ probabilística por eje, con cuota
 (`equipo_cuota`) y peso `peso_sorteo` **sesgado** hacia especialidad/facción/rango: ×4 por
 `sesgo_especialidad`, ×4 por `sesgo_faccion`, ×3 por `sesgo_rango`. Ese sesgo es **el
-mecanismo** que mantiene la unidad coherente con su rol (el tirador designado
+mecanismo** que mantiene la unidad coherente con su especialidad (el tirador designado
 recibe el fusil largo; el recluta, una carabina gastada).
 
 Sobre el peso actúa **una compuerta temática única** (Strategy de elegibilidad)
@@ -12,12 +12,12 @@ que rige **TODOS los ejes** — arma, kit y vestidura por igual:
 
 - **Compuerta temática**: un item con `sesgo_faccion`/`sesgo_especialidad` no vacío es
   *temático* — solo elegible si la **membresía de facción** del personaje
-  (`{facción} ∪ {subfacción}`) intersecta su `sesgo_faccion`, **o** su rol
+  (`{facción} ∪ {subfacción}`) intersecta su `sesgo_faccion`, **o** su especialidad
   operativo está en `sesgo_especialidad`. Sin sesgo, el item es *genérico* y lo lleva
   cualquiera. Así una cadena bendita (inquisición / exorcistas), un uniforme gris
   de la DNS o una cruz arpista jamás caen en una facción ajena, en ningún eje.
-- **Compuerta de rol (solo arma)**: un arma genérica (de fuego) solo la portan
-  roles de combate, de jerarquía o grupos militarizados. Un rol no combatiente en
+- **Compuerta de especialidad (solo arma)**: un arma genérica (de fuego) solo la portan
+  especialidades de combate, de jerarquía o grupos militarizados. Una especialidad no combatiente en
   una facción no militarizada solo arma si hay un arma *temática* elegible; si no,
   **no lleva arma** (la curandera no recibe un fusil de asalto).
 
@@ -40,13 +40,13 @@ CLAVE = "equipo"
 _KIT_SUBCATEGORIAS = ("utilitario", "herramienta", "ritual", "medico", "insignia")
 
 # Militarized seam: factions/subfactions allowed to draw a generic firearm even
-# when the operative role is not combat. Detected via faccion + subfaccion tags.
+# when the operative specialty is not combat. Detected via faccion + subfaccion tags.
 _MILITARIZED_FACCIONES = frozenset({"fuerzas_armadas"})
 _MILITARIZED_SUBFACCIONES = frozenset(
     {"direccion_nacional_de_seguridad", "seguridad_urbana", "rtu", "inquisicion"}
 )
 
-# Operative-role prefixes that may carry a generic firearm.
+# Operative-specialty prefixes that may carry a generic firearm.
 _ARMED_ROLE_PREFIXES = ("especialidad/combate/", "especialidad/jerarquia/")
 
 
@@ -88,12 +88,12 @@ def _weight(entry: dict, builder: CharacterBuilder, membership: set[str]) -> flo
 
 
 def _is_thematic(entry: dict) -> bool:
-    """An item is thematic when it declares any faction or role bias."""
+    """An item is thematic when it declares any faction or specialty bias."""
     return bool(entry.get("sesgo_faccion")) or bool(entry.get("sesgo_especialidad"))
 
 
 def _matches_bias(entry: dict, builder: CharacterBuilder, membership: set[str]) -> bool:
-    """The character's faction membership or operative role is in the item's bias
+    """The character's faction membership or operative specialty is in the item's bias
     lists."""
     if membership.intersection(entry.get("sesgo_faccion", [])):
         return True
@@ -104,7 +104,7 @@ def _matches_bias(entry: dict, builder: CharacterBuilder, membership: set[str]) 
 
 def _passes_thematic_gate(entry: dict, builder: CharacterBuilder, membership: set[str]) -> bool:
     """The universal eligibility gate applied to every axis: a thematic item needs
-    a faction/role match; a generic (no-sesgo) item passes for everyone."""
+    a faction/specialty match; a generic (no-sesgo) item passes for everyone."""
     return _matches_bias(entry, builder, membership) if _is_thematic(entry) else True
 
 
@@ -141,7 +141,7 @@ def _eligible(
 def _eligible_armas(
     equipo: list[dict], builder: CharacterBuilder, membership: set[str], current: set[str]
 ) -> list[dict]:
-    """The weapon axis layers the firearm role-gate on top of the thematic gate:
+    """The weapon axis layers the firearm specialty-gate on top of the thematic gate:
     thematic weapons need a bias match; generic firearms additionally need a
     combat/hierarchy/militarized carrier."""
     allow_generic = _may_carry_generic_arma(builder, current)
@@ -164,7 +164,7 @@ def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> Non
     current = set(builder.tags)
     membership = _faccion_membership(builder)
 
-    # Main weapon — at most one, behind the thematic + firearm role gates.
+    # Main weapon — at most one, behind the thematic + firearm specialty gates.
     armas = _eligible_armas(equipo, builder, membership, current)
     if armas:
         arma = rng.weighted_choice(armas, lambda e: _weight(e, builder, membership))

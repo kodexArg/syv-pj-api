@@ -23,14 +23,13 @@ class AtributosBaseModel(BaseModel):
 
 
 class RangoOut(BaseModel):
-    """GET /meta/rangos (API.md §4.2). `rol_cultural` resolved for one faction."""
+    """GET /meta/rangos (API.md §4.2): a faction's rank with its attribute table."""
 
     slug: str
     nombre: str
     faccion: str
     atributos_base: AtributosBaseModel
     mando_default: str | None = None
-    rol_cultural: str
 
 
 class EncuentroOut(BaseModel):

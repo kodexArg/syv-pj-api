@@ -35,11 +35,11 @@ def _tags_with(tags, prefix):
     return [t for t in tags if t == prefix or t.startswith(prefix + "/")]
 
 
-def _operative_role(tags):
+def _especialidad_tag(tags):
     return next((t for t in tags if t.startswith("especialidad/")), None)
 
 
-# Generic firearms have no faction/role bias; the role gate guards them.
+# Generic firearms have no faction/specialty bias; the specialty gate guards them.
 _GENERIC_FIREARMS = frozenset(
     {f"equipo/arma/{s}" for s in ("fusil", "pistola_9mm", "rifle", "subfusil")}
 )
@@ -68,15 +68,15 @@ def test_recruit_always_gets_base_training():
         assert _tags_with(char.tags, "entrenamiento")
 
 
-def test_role_skill_surfaces_as_habilidad():
-    # habilidad_por_rol maps a few operative roles to a skill; survey until one rolls.
+def test_specialty_skill_surfaces_as_habilidad():
+    # habilidad_por_especialidad maps a few specialties to a skill; survey until one rolls.
     seen = False
     for i in range(60):
         char = _gen(f"fa-{i}", faccion="fuerzas_armadas")
         if _tags_with(char.tags, "habilidad"):
             seen = True
             break
-    assert seen, "some operative role implies a habilidad tag"
+    assert seen, "some specialty implies a habilidad tag"
 
 
 # ── Phase 5 — aspects: aspecto.* / rasgo.* / estado.disponible ───────────────────
@@ -104,22 +104,22 @@ def test_lealtad_tracks_the_faction():
     assert "lealtad/fuerzas_armadas" in char.tags
 
 
-# ── Phase 7 — equipment: equipo.arma.* + role-gated kit ──────────────────────────
+# ── Phase 7 — equipment: equipo.arma.* + specialty-gated kit ─────────────────────
 
-def test_combat_role_always_carries_a_weapon():
-    # The weapon now keys on the role gate: every COMBAT-role unit is armed.
+def test_combat_specialty_always_carries_a_weapon():
+    # The weapon now keys on the specialty gate: every COMBAT-specialty unit is armed.
     surveyed = False
     for i in range(80):
         char = _gen(f"arma-{i}", faccion="fuerzas_armadas")
-        esp = _operative_role(char.tags)
+        esp = _especialidad_tag(char.tags)
         if esp and esp.startswith("especialidad/combate/"):
             surveyed = True
-            assert _tags_with(char.tags, "equipo/arma"), "a combat-role unit carries a weapon"
-    assert surveyed, "the survey drew at least one combat role to check"
+            assert _tags_with(char.tags, "equipo/arma"), "a combat-specialty unit carries a weapon"
+    assert surveyed, "the survey drew at least one combat specialty to check"
 
 
 def test_spiritual_faction_never_gets_a_generic_firearm():
-    # Pure spiritual factions (no combat roles, no firearm bias) draw NO generic
+    # Pure spiritual factions (no combat specialties, no firearm bias) draw NO generic
     # firearm — the curandera/shaman is not handed an assault rifle.
     for i in range(60):
         char = _gen(f"spir-{i}", faccion="shipibo_conibo")
@@ -164,7 +164,7 @@ def _equipo_by_tag():
 def test_no_drawn_equipo_has_a_disjoint_faction_bias():
     # The generalized thematic gate: across every faction, no unit may carry an
     # equipo item whose faction bias is disjoint from {faccion, subfaccion} unless
-    # its operative role matches instead. A no-sesgo (generic) item is exempt.
+    # its operative specialty matches instead. A no-sesgo (generic) item is exempt.
     index = _equipo_by_tag()
     facs = sorted(f["slug"] for f in CATALOG.facciones())
     checked = 0
@@ -172,23 +172,23 @@ def test_no_drawn_equipo_has_a_disjoint_faction_bias():
         for i in range(8):
             char = _gen(f"gate-{fac}-{i}", faccion=fac)
             members = _faction_membership(char.tags)
-            esp = _operative_role(char.tags)
+            esp = _especialidad_tag(char.tags)
             for t in _tags_with(char.tags, "equipo"):
                 sesgo_fac, sesgo_especialidad = index.get(t, (set(), set()))
                 if not sesgo_fac and not sesgo_especialidad:
                     continue  # generic item — drawable by anyone
                 checked += 1
                 faction_ok = bool(members & sesgo_fac)
-                role_ok = esp is not None and esp in sesgo_especialidad
-                assert faction_ok or role_ok, (
+                specialty_ok = esp is not None and esp in sesgo_especialidad
+                assert faction_ok or specialty_ok, (
                     f"{fac} drew {t} with bias faccion={sesgo_fac} esp={sesgo_especialidad} "
                     f"disjoint from members={members} esp={esp}"
                 )
     assert checked, "the survey must exercise at least one thematic item"
 
 
-def test_medic_role_unit_can_draw_a_medico_item():
-    # equipo.medico.* must be reachable: a sanidad/curatores medic-role unit draws
+def test_medic_specialty_unit_can_draw_a_medico_item():
+    # equipo.medico.* must be reachable: a sanidad/curatores medic-specialty unit draws
     # a medico item across a seeded batch (the gate makes it eligible and the ×4
     # subfaction-bias weight surfaces it).
     _MEDIC_ROLES = ("especialidad/oficio/medico", "especialidad/oficio/boticario", "especialidad/oficio/cirujano", "especialidad/paranormal/sanador")
@@ -197,7 +197,7 @@ def test_medic_role_unit_can_draw_a_medico_item():
     for sub in ("sanidad", "curatores"):
         for i in range(120):
             char = _gen(f"med-{sub}-{i}", faccion="iglesia", subfaccion=sub)
-            esp = _operative_role(char.tags)
+            esp = _especialidad_tag(char.tags)
             if esp in _MEDIC_ROLES:
                 surveyed_medic = True
                 if _tags_with(char.tags, "equipo/medico"):
@@ -205,8 +205,8 @@ def test_medic_role_unit_can_draw_a_medico_item():
                     break
         if drew_medico:
             break
-    assert surveyed_medic, "the survey drew at least one medic-role unit to check"
-    assert drew_medico, "a medic-role unit must be able to draw an equipo/medico/* item"
+    assert surveyed_medic, "the survey drew at least one medic-specialty unit to check"
+    assert drew_medico, "a medic-specialty unit must be able to draw an equipo/medico/* item"
 
 
 # ── Reproducibility — same seed → identical tags (behaviour-preserving) ──────────

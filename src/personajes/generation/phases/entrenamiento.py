@@ -7,7 +7,7 @@ Desarmado de la fase 4. **Strategy** en dos capas que se suman:
 - 🎲 **extra por subfacción**: si la subfacción declara `sesgo_entrenamiento`,
   sortea uno más (la única tirada de este resolver).
 
-Emite uno o dos tags `entrenamiento.<slug>`. La habilidad del rol vive aparte,
+Emite uno o dos tags `entrenamiento.<slug>`. La habilidad de la especialidad vive aparte,
 en su propio resolver, para sostener "un parámetro = un resolver".
 
 Vault: #syv/pj/generacion #syv/habilidades · [[generacion-procedural]] [[contratos]]

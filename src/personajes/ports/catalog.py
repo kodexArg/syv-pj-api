@@ -24,7 +24,7 @@ class CatalogProvider(Protocol):
         """Subfactions; each declares its `faccion_padre`."""
 
     def rangos(self) -> list[dict]:
-        """Ranks with their deterministic attribute table and cultural role."""
+        """Ranks with their deterministic attribute table, per faction."""
 
     def especialidades(self) -> dict:
         """Tactical-specialty pools keyed by faction or subfaction slug (phase 1)."""

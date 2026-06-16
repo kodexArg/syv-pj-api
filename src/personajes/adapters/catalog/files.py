@@ -1,6 +1,6 @@
 """File-backed `CatalogProvider` — reads configuration from resources/.
 
-YAML for the single-file config (roles, rules, tag catalogs), per-entity markdown
+YAML for the single-file config (especialidades, rules, tag catalogs), per-entity markdown
 with YAML frontmatter for the entities that double as lore references (factions,
 subfactions, rank ladders), plain text for the name deposits (`Nombre|Apodo` per
 line). No JSON (AGENTS.md). Loaded once and cached; the files are data, not code

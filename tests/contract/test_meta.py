@@ -16,14 +16,15 @@ def test_meta_facciones(client):
         assert set(f.keys()) == {"slug", "nombre", "descripcion"}
 
 
-def test_meta_rangos_carries_attribute_table_and_cultural_role(client):
+def test_meta_rangos_carries_attribute_table(client):
     resp = client.get("/meta/rangos")
     assert resp.status_code == 200
     entradas = resp.json()
     sargento = next(e for e in entradas if e["slug"] == "sargento" and e["faccion"] == "fuerzas_armadas")
     assert sargento["atributos_base"] == {"cuerpo": 5, "mente": 4, "alma": 5}
-    assert sargento["rol_cultural"] == "Sargento"
+    assert sargento["nombre"] == "Sargento"
     assert sargento["mando_default"] == "teniente"
+    assert "rol_cultural" not in sargento  # removed field — the rank name carries the title now
 
 
 def test_meta_tipos_hito_is_open_list(client):
