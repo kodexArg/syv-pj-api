@@ -1,16 +1,19 @@
 # ADR-005: Deploy to a Cloudflare Python Worker (no Docker)
 
-**Status:** accepted — **deferred: out of scope until the project is finished** ·
-**Date:** 2026-06-14
+**Status:** accepted — **ACTIVE: deployed live** (the "deferred" clause is
+superseded by [ADR-009](./adr-009-d1-storage-adapter.md), by explicit user
+`/goal`, 2026-06-16) · **Date:** 2026-06-14
 
 **Decision:** the engine is deployed as a **Cloudflare Python Worker**
 (Pyodide/workerd): the FastAPI app runs as an **ASGI** application and ships via
 **`wrangler`**. **No Docker.**
 
-> [!important] Fixes the target, does not enable the work
-> This decision freezes the deployment **target**. Its **execution is out of scope
-> until the API is complete and green** — documented as future intent, not active
-> work. Nothing about Cloudflare/`wrangler` is implemented before the rest is done.
+> [!important] The target stands; the work is now done
+> This decision froze the deployment **target**, originally as future intent. As
+> of [ADR-009](./adr-009-d1-storage-adapter.md) it is **live**: `syv-pj-api` →
+> `https://syv-pj-api.gcavedal.workers.dev`, FastAPI behind the Pyodide ASGI
+> bridge, backed by **D1**. The target (Python Worker, no Docker, `env.AI` for
+> future prose) is unchanged; only its status moved from deferred to active.
 
 **Rationale:** the logic is pure, framework-agnostic Python with no heavy native
 dependencies → it fits the Pyodide runtime. The native **`env.AI`** (Workers AI)

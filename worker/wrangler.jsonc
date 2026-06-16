@@ -1,0 +1,26 @@
+{
+	"name": "syv-pj-api",
+	"main": "src/worker.py",
+	"compatibility_date": "2025-11-02",
+	"compatibility_flags": [
+		"python_workers",
+		"python_dedicated_snapshot"
+	],
+	"observability": {
+		"enabled": true
+	},
+	// Bundle the catalog data into the Pyodide filesystem. wrangler only ships
+	// .py/.txt for Python Workers by default; the catalog also lives in .yaml and
+	// per-entry .md (frontmatter), so include them as Data/Text modules or
+	// FileCatalog finds nothing at runtime (ADR-008/009).
+	"rules": [
+		{ "type": "Text", "globs": ["**/*.yaml", "**/*.md"], "fallthrough": true }
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "syv-pj",
+			"database_id": "1db36528-17ce-47a0-82a8-dd6b9d4c73dc"
+		}
+	]
+}

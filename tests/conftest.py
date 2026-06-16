@@ -14,7 +14,7 @@ from personajes.api.app import create_app
 @pytest.fixture(autouse=True)
 def _reset_state():
     # Drop cached singletons so each test starts clean.
-    deps.get_encounter_plates.cache_clear()
+    deps._encounter_plates.cache_clear()
     yield
 
 
