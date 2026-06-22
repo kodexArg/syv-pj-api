@@ -5,7 +5,6 @@ mapa `{cuerpo, mente, alma}`), o ⚖️ determinística — la tabla `atributos_
 rango ya resuelto manda; sin rango conocido cae al *baseline* del ciudadano.
 Sin azar: alimenta `atributos`, no emite tag.
 
-Vault: #syv/pj/atributos · [[atributos]] [[generacion-procedural]]
 """
 
 from __future__ import annotations

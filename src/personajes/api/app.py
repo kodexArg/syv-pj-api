@@ -1,6 +1,5 @@
 """FastAPI application factory — composes the ASGI app and mounts the routers.
 
-Vault: #syv/pj/api · [[API]]
 """
 
 from __future__ import annotations
@@ -11,7 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from .. import __version__
-from .deps import get_catalog, get_db_path
+from .deps import get_catalog, get_db_path, _local_repository
 from .routers import canonizar, generar, meta, personaje
 
 _DESCRIPTION = (
@@ -33,8 +32,10 @@ async def _lifespan(app: FastAPI):
     if not _ON_WORKER:
         from ..adapters.storage.catalog_seed import seed_catalog
 
-        await seed_catalog(get_db_path(), get_catalog())
+        await seed_catalog(get_db_path(), await get_catalog())
     yield
+    if not _ON_WORKER:
+        await _local_repository().close()
 
 
 def create_app() -> FastAPI:

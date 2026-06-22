@@ -4,7 +4,6 @@ Desarmado de la fase 5. **Strategy** 🎲 estocástica de cuota baja: con
 probabilidad `rasgo_prob`, sortea un rasgo ponderado por `peso_narrativo`. Es
 cosmético — no condiciona mecánica. Si no acierta el `chance`, no hay rasgo.
 
-Vault: #syv/pj/generacion #syv/contratos · [[generacion-procedural]] [[contratos]] [[sistema-tags]]
 """
 
 from __future__ import annotations

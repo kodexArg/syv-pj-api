@@ -11,7 +11,6 @@ distintas: el Ejército y la Iglesia son hondos; un paria es plano). **Strategy*
 Fija `builder.rango` y `builder.rango_data` (la fase 3 lee `atributos_base`), y
 entrega `edad_min`/`edad_max` a la fase 2. Agrega el tag `rango.<slug>`.
 
-Vault: #syv/pj/atributos · [[atributos]] [[generacion-procedural]]
 """
 
 from __future__ import annotations

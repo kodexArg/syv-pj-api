@@ -9,7 +9,6 @@ The domain never imports this; it is an edge adapter behind `ports/storage.py`
 (ADR-006). Wired in `api/deps.py` only when running on the Worker, where the D1
 binding is available per-request via the ASGI scope.
 
-Vault: #syv/pj/model · [[MODEL]]
 """
 
 from __future__ import annotations

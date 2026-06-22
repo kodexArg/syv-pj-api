@@ -6,7 +6,6 @@ Un personaje sin especialidad (rango plano, paria) no lleva habilidad.
 
 Emite un tag `habilidad.<slug>`.
 
-Vault: #syv/pj/generacion #syv/habilidades · [[generacion-procedural]] [[contratos]]
 """
 
 from __future__ import annotations

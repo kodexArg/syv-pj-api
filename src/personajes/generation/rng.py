@@ -5,7 +5,6 @@ in fixed order yields the identical ephemeral. A stable SHA-256 of the seed stri
 feeds `random.Random`, so results are reproducible across processes (unlike the
 salted built-in `hash()`).
 
-Vault: #syv/pj/procedural · [[generacion-procedural]]
 """
 
 from __future__ import annotations

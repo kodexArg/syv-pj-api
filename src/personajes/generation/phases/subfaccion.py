@@ -11,7 +11,6 @@ Desarmado de `phase_1`. **Strategy** condicional a la facción ya resuelta:
 Fija `builder.subfaccion_data` (lo consumen fases posteriores) y agrega el tag
 `subfaccion.<slug>`.
 
-Vault: #syv/pj/generacion · [[generacion-procedural]] [[diegesis]]
 """
 
 from __future__ import annotations

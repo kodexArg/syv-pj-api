@@ -8,7 +8,6 @@ da carácter a la unidad sin romper sus restricciones; cada elección descarta l
 mutuamente excluyentes. El `rasgo` cosmético y el `estado` operativo viven en sus
 propios resolvers (un parámetro = un resolver).
 
-Vault: #syv/pj/generacion #syv/contratos · [[generacion-procedural]] [[contratos]] [[sistema-tags]]
 """
 
 from __future__ import annotations

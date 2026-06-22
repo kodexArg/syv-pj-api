@@ -12,7 +12,6 @@ Sea cual sea la política, el efecto es el mismo: fija `builder.faccion` y agreg
 el tag `faccion.<slug>`. El sorteo lee del puerto de catálogo, así que *dónde* y
 *cómo* se guardan las facciones es decisión del adapter, no de este resolver.
 
-Vault: #syv/pj/generacion · [[generacion-procedural]] [[diegesis]]
 """
 
 from __future__ import annotations

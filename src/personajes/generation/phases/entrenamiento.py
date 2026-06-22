@@ -10,7 +10,6 @@ Desarmado de la fase 4. **Strategy** en dos capas que se suman:
 Emite uno o dos tags `entrenamiento.<slug>`. La habilidad de la especialidad vive aparte,
 en su propio resolver, para sostener "un parámetro = un resolver".
 
-Vault: #syv/pj/generacion #syv/habilidades · [[generacion-procedural]] [[contratos]]
 """
 
 from __future__ import annotations

@@ -27,7 +27,6 @@ una vestidura 0..1 — así los rituales llegan a lo espiritual, lo médico al
 sanitario, la herramienta al oficio y la insignia a lo militar, **sin fugarse**
 a quien no le toca.
 
-Vault: #syv/pj/generacion · [[generacion-procedural]] [[sistema-tags]]
 """
 
 from __future__ import annotations

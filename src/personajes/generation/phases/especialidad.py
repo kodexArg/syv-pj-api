@@ -17,7 +17,6 @@ Cada pool suma 100%. Si sale `sin_especialidad`, no se agrega tag; si no, el slu
 es el tag completo (`especialidad/combate/tirador`, `especialidad/paranormal/exorcista`,
 …). El `nombre` del pick alimenta `identidad.especialidad` (campo narrativo).
 
-Vault: #syv/pj/generacion #syv/habilidades · [[generacion-procedural]] [[sistema-tags]]
 """
 
 from __future__ import annotations

@@ -5,7 +5,6 @@ generación pura siembra solo el piso de subordinación — la lealtad a la facc
 propia. Aliados y némesis se ganan en campaña, no al nacer: ninguno se sortea
 acá. Emite un tag `lealtad.<faccion>` (nada si el personaje no tiene facción).
 
-Vault: #syv/pj/generacion #syv/pj/vinculos · [[generacion-procedural]] [[lealtad]] [[nemesis-y-aliados]]
 """
 
 from __future__ import annotations

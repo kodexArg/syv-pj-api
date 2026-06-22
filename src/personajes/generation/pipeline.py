@@ -5,7 +5,6 @@ Seeds the rng, builds the draft and folds the caller's parameters — then deleg
 single async prose seam. Returns the ephemeral `Character` plus the seed used.
 Holds NO phase knowledge (the phase order lives only in `planner.py`).
 
-Vault: #syv/pj/generacion · [[generacion-procedural]]
 """
 
 from __future__ import annotations

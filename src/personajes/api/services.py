@@ -3,7 +3,6 @@
 Generation (with tag filtering and the 409 inviable case), canonization (with
 seed idempotency), event application, and unique encounter plates.
 
-Vault: #syv/pj/api #syv/pj/historial · [[API]] [[historial]] [[casos-de-uso]]
 """
 
 from __future__ import annotations
@@ -20,11 +19,14 @@ from .contracts.personaje import PersonajeIn
 
 # Categories that cannot be requested on a fresh ephemeral (campaign-earned states).
 _CAMPAIGN_ONLY = {"salud", "moral", "mental"}
-_SINGLE_CARDINALITY = {"faccion", "rango"}
 
 
 class InviableTags(Exception):
     """The requested tag combination cannot be satisfied — surfaces as HTTP 409."""
+
+
+class EjemploInmutable(Exception):
+    """Mutation attempted on an immutable example character — surfaces as HTTP 409."""
 
 
 def _resolve_required_tags(
@@ -165,6 +167,8 @@ async def apply_event(repo: CharacterRepository, slug: str, hito: HitoIn) -> Cha
     character = await repo.get(slug)
     if character is None:
         return None
+    if "estado/ejemplo" in character.tags:
+        raise EjemploInmutable("personaje de ejemplo inmutable")
 
     md = hito.metadata
     tipo = hito.tipo
@@ -173,7 +177,14 @@ async def apply_event(repo: CharacterRepository, slug: str, hito: HitoIn) -> Cha
         character.tags = dedupe_last_wins(character.tags + [md["valor"]])
     elif tipo == "quitar_tag" and md.get("valor"):
         character.tags = [t for t in character.tags if t != md["valor"]]
-    elif tipo in ("mejora_atributo", "triple_cero") and md.get("atributo"):
+    elif tipo == "mejora_atributo" and md.get("atributo"):
+        attr = md["atributo"]
+        if hasattr(character.attributes, attr):
+            setattr(character.attributes, attr, getattr(character.attributes, attr) + int(md.get("delta", 0)))
+    elif tipo == "triple_cero" and md.get("atributo"):
+        # API.md §1 says "modifica atributos según la regla del triple-cero".
+        # MODEL.md and atributos.md do not define the algorithm — deferred.
+        # Behaves like mejora_atributo (apply delta) until the rule is specified.
         attr = md["atributo"]
         if hasattr(character.attributes, attr):
             setattr(character.attributes, attr, getattr(character.attributes, attr) + int(md.get("delta", 0)))

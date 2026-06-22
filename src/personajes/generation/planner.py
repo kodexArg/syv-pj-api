@@ -18,7 +18,6 @@ Async: the only `await` is the prose phase — the single I/O boundary (ADR-006)
 every other phase is synchronous. Every parameter of phases 1-7 is now a
 registered resolver; only `phase_8` (prose) remains a module — the async seam.
 
-Vault: #syv/pj/procedural · [[generacion-procedural]]
 """
 
 from __future__ import annotations
@@ -55,36 +54,36 @@ Resolver = Callable[[CharacterBuilder, dict, dict], None]
 # Sync phases already disarmed into functional resolvers, grouped by phase. Every
 # resolver of a phase receives the SAME `anterior` = the prior phase's handoff.
 PHASES: list[tuple[str, list[Resolver]]] = [
-    ("afiliacion", [                              # 🏴 phase 1
-        faccion.resolver,                         # 🚩 facción
-        subfaccion.resolver,                      # 🎗️ subfacción
-        rango.resolver,                           # 🎖️ rango
-        mando.resolver,                           # 👑 mando
-        especialidad.resolver,                    # 🎯 especialidad táctica
+    ("afiliacion", [                              # phase 1
+        faccion.resolver,
+        subfaccion.resolver,
+        rango.resolver,
+        mando.resolver,
+        especialidad.resolver,
     ]),
-    ("identidad", [                               # 🪪 phase 2
-        genero.resolver,                          # ⚧ género
-        edad.resolver,                            # 🎂 edad
-        nombre.resolver,                          # ✍️ nombre
-        sobrenombre.resolver,                     # 🏷️ sobrenombre
+    ("identidad", [                               # phase 2
+        genero.resolver,
+        edad.resolver,
+        nombre.resolver,
+        sobrenombre.resolver,
     ]),
-    ("atributos", [                               # 💪 phase 3
-        atributos.resolver,                       # 💪 atributos (cuerpo·mente·alma)
+    ("atributos", [                               # phase 3
+        atributos.resolver,
     ]),
-    ("entrenamiento", [                           # 🎓 phase 4
-        entrenamiento.resolver,                   # 🎓 entrenamiento
-        habilidad.resolver,                       # 🛠️ habilidad
+    ("entrenamiento", [                           # phase 4
+        entrenamiento.resolver,
+        habilidad.resolver,
     ]),
-    ("aspectos", [                                # ✨ phase 5
-        aspecto.resolver,                         # ✨ aspecto
-        rasgo.resolver,                           # 🩹 rasgo
-        estado.resolver,                          # 🟢 estado
+    ("aspectos", [                                # phase 5
+        aspecto.resolver,
+        rasgo.resolver,
+        estado.resolver,
     ]),
-    ("vinculos", [                                # 🔗 phase 6
-        lealtad.resolver,                         # 🔗 lealtad
+    ("vinculos", [                                # phase 6
+        lealtad.resolver,
     ]),
-    ("equipo", [                                  # 🎒 phase 7
-        equipo.resolver,                          # 🎒 equipo (arma·utilitario·vestidura)
+    ("equipo", [                                  # phase 7
+        equipo.resolver,
     ]),
 ]
 

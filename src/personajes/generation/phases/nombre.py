@@ -6,7 +6,6 @@ género ya resuelto). El apodo se sortea ⚖️ ponderado entre los
 `apodos_patrones` de la entrada (pesos suman 1.0) y su `ejemplo` queda en
 `builder.apodo_deposito` para que lo consuma el resolver de sobrenombre.
 
-Vault: #syv/pj/generacion · [[generacion-procedural]] [[hoja-personaje]]
 """
 
 from __future__ import annotations

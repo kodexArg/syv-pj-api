@@ -5,7 +5,6 @@ in-memory adapter serves tests; the SQLite adapter (aiosqlite) is the durable
 local dev backend (ADR-007). The port is **async**: every durable backend is
 async I/O, so the seam is aligned with reality and ADR-001.
 
-Vault: #syv/pj/model · [[MODEL]]
 """
 
 from __future__ import annotations

@@ -10,7 +10,6 @@ Idempotent: `INSERT OR REPLACE` keyed by slug, run every startup. The domain nev
 imports aiosqlite; this is an edge adapter (ADR-006). D1 *is* SQLite, so the same
 schema transfers ≈ 1:1 to the deferred Cloudflare adapter (ADR-005).
 
-Vault: #syv/pj/model · [[MODEL]]
 """
 
 from __future__ import annotations

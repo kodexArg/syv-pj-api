@@ -7,7 +7,6 @@ que el rango/rank impuso en la fase 1, o al rango por defecto de las reglas. As�
 el soldado promedio (~26) es el caso común y los extremos (por debajo de 16, por
 encima de 70) caen como outliers raros. Alimenta `identidad.edad`.
 
-Vault: #syv/pj/generacion · [[generacion-procedural]] [[hoja-personaje]]
 """
 
 from __future__ import annotations

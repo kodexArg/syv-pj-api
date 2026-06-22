@@ -1,8 +1,3 @@
-"""Route `/canonizar` (API.md §1/§3) — persist an ephemeral as canonical.
-
-Vault: #syv/pj/api · [[API]]
-"""
-
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends

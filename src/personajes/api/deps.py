@@ -4,7 +4,6 @@ Picks the concrete adapters for this deployment and exposes them as singletons.
 Swapping the prose stub for Workers AI, or the in-memory repo for D1, happens
 here and nowhere else.
 
-Vault: #syv/pj/api · [[API]]
 """
 
 from __future__ import annotations

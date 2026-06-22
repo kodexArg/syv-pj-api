@@ -4,7 +4,6 @@ Desarmado de la fase 5. **Strategy determinística** (no hay sorteo): los estado
 de campaña (salud/moral/mental) NO se sortean al nacer; el único estado fijo del
 personaje recién generado es `estado.disponible`. Siempre presente.
 
-Vault: #syv/pj/generacion #syv/contratos · [[generacion-procedural]] [[contratos]] [[sistema-tags]]
 """
 
 from __future__ import annotations

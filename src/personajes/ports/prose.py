@@ -4,7 +4,6 @@ Phase 8 awaits a `ProseProvider` to write `personaje.historia`. Today the stub
 adapter returns lorem ipsum; tomorrow a Workers AI adapter plugs in here without
 touching the domain. Everything else in the pipeline is pure and synchronous.
 
-Vault: #syv/pj/generacion · [[generacion-procedural]]
 """
 
 from __future__ import annotations

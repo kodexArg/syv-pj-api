@@ -1,11 +1,3 @@
-"""Derived fields — computed when serving, never persisted (MODEL.md §1, hoja §3.1).
-
-Single source for `es_canon`, `fatiga_max`, `moral_max`, `fza_aportada`,
-`filiacion`. Recomputed on every read so they cannot drift from the sheet.
-
-Vault: #syv/pj/model #syv/pj/atributos · [[MODEL]] [[atributos]] [[hoja-personaje]]
-"""
-
 from __future__ import annotations
 
 from .entities import Character
@@ -13,7 +5,6 @@ from .tags import slug_of, with_category, with_prefix
 
 
 def es_canon(character: Character) -> bool:
-    """A character is canonical once `canonizado_en` is set."""
     return character.metadata.canonizado_en is not None
 
 

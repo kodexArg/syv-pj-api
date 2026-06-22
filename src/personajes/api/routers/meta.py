@@ -3,12 +3,11 @@
 Specific routes are declared BEFORE the generic `/meta/{categoria}` so they win
 the match (FastAPI resolves in declaration order).
 
-Vault: #syv/pj/api · [[API]] [[sistema-tags]]
 """
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 
 from ..contracts.meta import EncuentroOut, FaccionOut, RangoOut
 from ..deps import get_catalog, get_encounter_plates
@@ -67,6 +66,4 @@ async def meta_subcategoria(categoria: str, subcategoria: str, catalog=Depends(g
 @router.get("/{categoria}", response_model=list[dict])
 async def meta_categoria(categoria: str, catalog=Depends(get_catalog)):
     """Curated catalog entries for a tag category (API.md §4.4)."""
-    if categoria in {"facciones", "rangos", "tipos_hito"}:
-        raise HTTPException(status_code=404, detail="categoría reservada")
     return catalog.categoria(categoria)

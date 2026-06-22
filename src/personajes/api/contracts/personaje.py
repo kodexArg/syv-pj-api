@@ -3,7 +3,6 @@
 The response carries the persisted blocks plus the derived fields computed on
 every read (`es_canon`, `fatiga_max`, `moral_max`, `fza_aportada`, `filiacion`).
 
-Vault: #syv/pj/api #syv/pj/model · [[MODEL]] [[hoja-personaje]] [[API]]
 """
 
 from __future__ import annotations

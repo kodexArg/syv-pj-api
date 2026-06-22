@@ -6,7 +6,6 @@ los rangos de tropa o los planos no llevan ninguno.
 
 Agrega el tag `mando.<scope>` (p. ej. `mando.escuadra`, `mando.diocesis`).
 
-Vault: #syv/pj/generacion · [[generacion-procedural]] [[diegesis]]
 """
 
 from __future__ import annotations

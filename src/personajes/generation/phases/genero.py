@@ -4,7 +4,6 @@ Desarmado de `phase_2`. **Strategy**: 📥 desde parámetro, o ⚖️ probabilí
 (sorteo ponderado por `genero_pesos` de las reglas). No emite tag: alimenta
 `identidad.genero`.
 
-Vault: #syv/pj/generacion · [[generacion-procedural]] [[hoja-personaje]]
 """
 
 from __future__ import annotations

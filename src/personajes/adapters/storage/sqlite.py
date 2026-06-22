@@ -6,7 +6,6 @@ is the SSOT of shape, and querying is only ever by slug or by seed. Cloudflare D
 adapter (still deferred by ADR-005). The domain never imports aiosqlite; this is
 an edge adapter behind `ports/storage.py`.
 
-Vault: #syv/pj/model · [[MODEL]]
 """
 
 from __future__ import annotations

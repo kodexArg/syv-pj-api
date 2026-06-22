@@ -1,6 +1,5 @@
 """Routes under `/personaje` (API.md §1).
 
-Vault: #syv/pj/api · [[API]]
 """
 
 from __future__ import annotations
@@ -12,7 +11,7 @@ from ..contracts.hito import HitoIn
 from ..contracts.personaje import HitoModel, PersonajeOut
 from ..deps import get_catalog, get_prose, get_repository
 from ..serializers import personaje_to_contract, prune_fields
-from ..services import InviableTags, apply_event, generate_ephemeral
+from ..services import EjemploInmutable, InviableTags, apply_event, generate_ephemeral
 
 router = APIRouter(tags=["personajes"])
 
@@ -65,7 +64,10 @@ async def historial_personaje(slug: str, repo=Depends(get_repository)):
 @router.post("/personaje/{slug}/evento", response_model=PersonajeOut)
 async def registrar_evento(slug: str, hito: HitoIn, repo=Depends(get_repository)):
     """Register a hito on a canonical character and return the updated sheet."""
-    character = await apply_event(repo, slug, hito)
+    try:
+        character = await apply_event(repo, slug, hito)
+    except EjemploInmutable as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
     if character is None:
         raise HTTPException(status_code=404, detail="personaje no encontrado")
     return personaje_to_contract(character)

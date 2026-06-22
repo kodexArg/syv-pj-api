@@ -4,7 +4,6 @@ Process-local; nothing survives a restart. Async to match the port (ADR-007);
 `get`/`find_by_seed` return deep copies so callers cannot mutate stored state by
 aliasing — matching how a durable backend (SQLite/D1) deserializes a fresh sheet.
 
-Vault: #syv/pj/model · [[MODEL]]
 """
 
 from __future__ import annotations

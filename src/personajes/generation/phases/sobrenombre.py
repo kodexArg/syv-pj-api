@@ -4,7 +4,6 @@ Desarmado de `phase_2`. **Strategy**: 📥 desde parámetro, o 🎲 estocástico
 apodo que ofreció el depósito de nombres, emitido con la probabilidad
 `sobrenombre_prob`). Si el depósito no ofreció apodo, no hay sobrenombre.
 
-Vault: #syv/pj/generacion · [[generacion-procedural]] [[hoja-personaje]]
 """
 
 from __future__ import annotations

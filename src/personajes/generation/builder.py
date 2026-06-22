@@ -7,7 +7,6 @@ all phases ran, `to_character()` is the *build step*: it folds the draft into th
 immutable domain `Character`, dropping the auxiliary scaffolding (`*_data`,
 `edad_min/max`, `catalog`, `rng`) that never belongs on the sheet.
 
-Vault: #syv/pj/procedural · [[generacion-procedural]]
 """
 
 from __future__ import annotations
