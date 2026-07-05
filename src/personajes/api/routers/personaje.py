@@ -7,6 +7,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 
+from ...generation.comfy_workflow import build_workflow
 from ..contracts.hito import HitoIn
 from ..contracts.personaje import HitoModel, PersonajeOut
 from ..deps import get_catalog, get_prose, get_repository
@@ -59,6 +60,19 @@ async def historial_personaje(slug: str, repo=Depends(get_repository)):
     if character is None:
         raise HTTPException(status_code=404, detail="personaje no encontrado")
     return personaje_to_contract(character)["historial"]
+
+
+@router.get("/personaje/{slug}/workflow")
+async def workflow_personaje(slug: str, repo=Depends(get_repository)):
+    """ComfyUI API-JSON workflow (deterministic portrait). 404 if unknown.
+
+    Proposed contract text for `syv-pj/API.md` (ADR-003, not written from here):
+    see mesa/api-plan.md `## Contrato HTTP propuesto`.
+    """
+    character = await repo.get(slug)
+    if character is None:
+        raise HTTPException(status_code=404, detail="personaje no encontrado")
+    return JSONResponse(build_workflow(character))
 
 
 @router.post("/personaje/{slug}/evento", response_model=PersonajeOut)

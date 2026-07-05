@@ -14,8 +14,10 @@ from functools import lru_cache
 from fastapi import Request
 
 from ..adapters.catalog.files import FileCatalog
+from ..adapters.image_prompt.stub import StubImagePromptProvider
 from ..adapters.prose.stub import StubProseProvider
 from ..ports.catalog import CatalogProvider
+from ..ports.image_prompt import ImagePromptProvider
 from ..ports.prose import ProseProvider
 from ..ports.storage import CharacterRepository
 from .services import EncounterPlates
@@ -59,6 +61,11 @@ def _prose() -> ProseProvider:
 
 
 @lru_cache
+def _image_prompt() -> ImagePromptProvider:
+    return StubImagePromptProvider()
+
+
+@lru_cache
 def _local_repository() -> CharacterRepository:
     # SQLite is the durable LOCAL dev backend (ADR-007); imported lazily so the
     # Worker bundle never needs aiosqlite (no Pyodide wheel, not used on D1).
@@ -78,6 +85,10 @@ async def get_catalog() -> CatalogProvider:
 
 async def get_prose() -> ProseProvider:
     return _prose()
+
+
+async def get_image_prompt() -> ImagePromptProvider:
+    return _image_prompt()
 
 
 async def get_repository(request: Request) -> CharacterRepository:
