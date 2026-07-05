@@ -26,7 +26,7 @@ class StubImagePromptProvider:
         )
 
     def _presentacion(self, context: ImagePromptContext) -> str:
-        rango = f"{context.rango} " if context.rango else ""
+        rango = f"{context.rol or context.rango} " if (context.rol or context.rango) else ""
         faccion = f" de {context.faccion}" if context.faccion else ""
         return (
             f"{rango}{context.nombre}, {context.genero} de {context.edad} años"
@@ -40,10 +40,16 @@ class StubImagePromptProvider:
         return f"Estilo reforzado con las referencias LoRA: {triggers}."
 
     def _vestimenta(self, context: ImagePromptContext) -> str:
+        partes = []
         if context.tags:
             rasgos = ", ".join(tag.split(".")[-1] for tag in context.tags)
-            return (
+            partes.append(
                 f"Vestimenta y porte acordes a sus rasgos ({rasgos}), "
                 "equipo consistente con su rango y facción."
             )
-        return "Vestimenta sobria acorde a su rango y facción."
+        else:
+            partes.append("Vestimenta sobria acorde a su rango y facción.")
+        for parrafo in (context.rostro, context.figura, context.presencia):
+            if parrafo:
+                partes.append(parrafo)
+        return " ".join(partes)

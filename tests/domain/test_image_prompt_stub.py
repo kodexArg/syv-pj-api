@@ -22,6 +22,13 @@ def _context(**overrides) -> ImagePromptContext:
         edad=34,
         faccion="Sagrada Inquisicion Argentina",
         rango="Inquisidor",
+        rol="Inquisidor Mayor",
+        cuerpo=5,
+        mente=6,
+        alma=4,
+        rostro="mirada penetrante, cicatriz sobre la ceja izquierda",
+        figura="alto y delgado, porte rigido",
+        presencia="ocupa el cuarto con silencio, incomoda sin hablar",
         tags=["aspecto.tirador", "aspecto.veterano"],
         lora_triggers=["trg_tirador_01", "trg_veterano_02"],
         metadatos={},
@@ -70,3 +77,31 @@ def test_different_context_can_differ():
     sections_a = asyncio.run(provider.write(_context(nombre="Ana")))
     sections_b = asyncio.run(provider.write(_context(nombre="Beltran")))
     assert sections_a.presentacion != sections_b.presentacion
+
+
+def test_presentacion_reflects_rol_and_atributos():
+    provider = StubImagePromptProvider()
+    context = _context(rol="Inquisidor Mayor", cuerpo=7, mente=2, alma=3)
+    sections = asyncio.run(provider.write(context))
+    assert "Inquisidor Mayor" in sections.presentacion
+
+
+def test_vestimenta_reflects_apariencia_paragraphs():
+    provider = StubImagePromptProvider()
+    context = _context(
+        rostro="ojos grises, barba corta",
+        figura="corpulento, hombros anchos",
+        presencia="autoridad tranquila",
+    )
+    sections = asyncio.run(provider.write(context))
+    assert "ojos grises, barba corta" in sections.vestimenta
+    assert "corpulento, hombros anchos" in sections.vestimenta
+    assert "autoridad tranquila" in sections.vestimenta
+
+
+def test_apariencia_fields_default_to_none():
+    context = _context(rostro=None, figura=None, presencia=None, rol=None)
+    assert context.rostro is None
+    assert context.figura is None
+    assert context.presencia is None
+    assert context.rol is None
