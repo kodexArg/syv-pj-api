@@ -5,8 +5,8 @@ Config-as-data (ADR-006): a plain Python table, not the submodule `resources/`
 not part of the SyV lore catalog). Tags without an entry are ignored silently —
 this is not a validation gate, just an opportunistic style enrichment.
 
-Source: mesa/comfy-lora.md (offline filesystem inventory of the ComfyUI models
-directory, kodex's machine).
+Source: manual offline inventory of the ComfyUI models directory (kodex's
+machine) at the time this table was written; not tracked in this repo.
 """
 
 from __future__ import annotations

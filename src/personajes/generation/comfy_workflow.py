@@ -4,11 +4,14 @@
 character's own seed source. No network call, no ComfyUI server contact — this
 only builds the JSON payload that a caller could later `POST` to `/prompt`.
 
-TODOs kept as named constants (see mesa/comfy-lora.md, "Discrepancias"):
-- `UNET_FILENAME`: the exact GGUF filename in `LORA.md` is not on disk today;
-  three candidates exist. One-line fix once confirmed against the real server.
-- `IMAGE_WIDTH`/`IMAGE_HEIGHT`: no documented recommendation; using a
-  reasonable portrait bust-up default, pending confirmation via `/object_info`.
+TODOs kept as named constants:
+- `UNET_FILENAME`: exact GGUF filename unconfirmed against a live ComfyUI
+  server; several candidate filenames exist for the same underlying model.
+  One-line fix once confirmed via that server's `/object_info`.
+- `IMAGE_WIDTH`/`IMAGE_HEIGHT`: no documented recommendation from the model
+  provider; using a reasonable portrait bust-up default (832x1216, close to
+  the model's native training resolution), pending confirmation via
+  `/object_info`.
 """
 
 from __future__ import annotations
