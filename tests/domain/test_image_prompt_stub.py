@@ -7,12 +7,7 @@ import asyncio
 import pytest
 
 from personajes.adapters.image_prompt.stub import StubImagePromptProvider
-from personajes.ports.image_prompt import ImagePromptContext
-
-# Word-count proxy for the ~450-600 token budget (Qwen3-4B tokenizer averages
-# roughly 1.3 tokens/word for Spanish/English prose); 450 words stays safely
-# under even the conservative 450-token cap end of that range.
-_WORD_CAP = 450
+from personajes.ports.image_prompt import WORD_BUDGET, ImagePromptContext
 
 
 def _context(**overrides) -> ImagePromptContext:
@@ -54,7 +49,7 @@ def test_respects_token_budget():
         + len(sections.loras.split())
         + len(sections.vestimenta.split())
     )
-    assert total_words <= _WORD_CAP
+    assert total_words <= WORD_BUDGET
 
 
 def test_loras_section_mentions_triggers():

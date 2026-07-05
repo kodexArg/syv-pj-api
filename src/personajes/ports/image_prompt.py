@@ -33,6 +33,15 @@ class ImagePromptContext:
     metadatos: dict = field(default_factory=dict)
 
 
+
+# Word-count proxy for the ~450-600 token budget (Qwen3-4B tokenizer averages
+# roughly 1.3 tokens/word for Spanish/English prose); 450 words stays safely
+# under even the conservative 450-token cap end of that range. This is a port
+# invariant, not just a property of the stub: every `ImagePromptProvider`
+# (stub today, an LLM adapter tomorrow) must produce sections that fit.
+WORD_BUDGET = 450
+
+
 @dataclass
 class ImagePromptSections:
     """The three sub-blocks of the character paragraph (2.a/2.b/2.c)."""
@@ -40,6 +49,18 @@ class ImagePromptSections:
     presentacion: str
     loras: str
     vestimenta: str
+
+    def __post_init__(self) -> None:
+        total_words = (
+            len(self.presentacion.split())
+            + len(self.loras.split())
+            + len(self.vestimenta.split())
+        )
+        if total_words > WORD_BUDGET:
+            raise ValueError(
+                f"combined image-prompt sections exceed the {WORD_BUDGET}-word "
+                f"budget: {total_words} words"
+            )
 
 
 @runtime_checkable
