@@ -17,6 +17,10 @@ from typing import Protocol, runtime_checkable
 class ImagePromptContext:
     """Everything needed to write the character-specific portrait paragraph.
 
+    Mirrors the level-2 inputs of `hoja-personaje.md` §2.6: 2.a (presentación)
+    reads identidad + atributos + tags; 2.c (vestimenta y espíritu) reads
+    equipo (tags) + `apariencia.{rostro,figura,presencia}`.
+
     `lora_triggers` arrives already resolved (tag -> trigger word), so this port
     never depends on `generation/lora_mapping.py` — that mapping is Frente A's
     concern. `metadatos` carries optional extra anchors, same convention as
@@ -28,6 +32,13 @@ class ImagePromptContext:
     edad: int
     faccion: str | None
     rango: str | None
+    rol: str | None = None
+    cuerpo: int | None = None
+    mente: int | None = None
+    alma: int | None = None
+    rostro: str | None = None
+    figura: str | None = None
+    presencia: str | None = None
     tags: list[str] = field(default_factory=list)
     lora_triggers: list[str] = field(default_factory=list)
     metadatos: dict = field(default_factory=dict)
