@@ -4,14 +4,12 @@
 character's own seed source. No network call, no ComfyUI server contact — this
 only builds the JSON payload that a caller could later `POST` to `/prompt`.
 
-TODOs kept as named constants:
-- `UNET_FILENAME`: exact GGUF filename unconfirmed against a live ComfyUI
-  server; several candidate filenames exist for the same underlying model.
-  One-line fix once confirmed via that server's `/object_info`.
-- `IMAGE_WIDTH`/`IMAGE_HEIGHT`: no documented recommendation from the model
-  provider; using a reasonable portrait bust-up default (832x1216, close to
-  the model's native training resolution), pending confirmation via
-  `/object_info`.
+Stack confirmed against a live ComfyUI server (2026-07-11, smoke run):
+Z-Image Turbo GGUF sampled fine, but decoding requires the `ae.safetensors`
+VAE with an SD3-style latent — `qwen_image_vae` passes `/object_info`
+validation yet crashes at VAEDecode (it expects a 5-dim latent while
+`EmptyLatentImage` emits 4-dim). These values mirror the proven canonical
+template in `syv-image-generation/workflows/`.
 """
 
 from __future__ import annotations
@@ -20,19 +18,19 @@ from ..domain.entities import Character
 from .lora_mapping import LoraSpec, loras_for_tags
 from .rng import PortableRng
 
-# TODO(confirm): exact unet GGUF filename once the ComfyUI server is reachable.
 UNET_FILENAME = "zimageTurboByStable_2602Q8.gguf"
 TEXT_ENCODER_FILENAME = "qwen_3_4b.safetensors"
-VAE_FILENAME = "qwen_image_vae.safetensors"
+TEXT_ENCODER_TYPE = "lumina2"
+VAE_FILENAME = "ae.safetensors"
 
-# TODO(confirm): default portrait size against /object_info of the live server.
-IMAGE_WIDTH = 832
-IMAGE_HEIGHT = 1216
+IMAGE_WIDTH = 704
+IMAGE_HEIGHT = 960
 
 SAMPLER_STEPS = 8
 SAMPLER_CFG = 1
-SAMPLER_NAME = "heunpp2"
-SAMPLER_SCHEDULER = "normal"
+SAMPLER_NAME = "res_multistep"
+SAMPLER_SCHEDULER = "simple"
+AURAFLOW_SHIFT = 3.0
 
 _ESTILO_COMUN = (
     "cinematic portrait photograph, chiaroscuro lighting, tenebrism, "
@@ -88,7 +86,7 @@ def build_workflow(character: Character) -> dict:
         },
         "2": {
             "class_type": "CLIPLoader",
-            "inputs": {"clip_name": TEXT_ENCODER_FILENAME, "type": "qwen_image"},
+            "inputs": {"clip_name": TEXT_ENCODER_FILENAME, "type": TEXT_ENCODER_TYPE},
         },
         "3": {
             "class_type": "VAELoader",
@@ -115,6 +113,14 @@ def build_workflow(character: Character) -> dict:
         clip_link = [node_id, 1]
         next_id += 1
 
+    sampling_id = str(next_id)
+    nodes[sampling_id] = {
+        "class_type": "ModelSamplingAuraFlow",
+        "inputs": {"shift": AURAFLOW_SHIFT, "model": model_link},
+    }
+    model_link = [sampling_id, 0]
+    next_id += 1
+
     positive_id = str(next_id)
     nodes[positive_id] = {
         "class_type": "CLIPTextEncode",
@@ -131,7 +137,7 @@ def build_workflow(character: Character) -> dict:
 
     latent_id = str(next_id)
     nodes[latent_id] = {
-        "class_type": "EmptyLatentImage",
+        "class_type": "EmptySD3LatentImage",
         "inputs": {"width": IMAGE_WIDTH, "height": IMAGE_HEIGHT, "batch_size": 1},
     }
     next_id += 1

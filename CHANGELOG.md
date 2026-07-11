@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- group: comfy-workflow-canonical-zit-stack
+  priority: high
+  commit: pending
+  changes:
+    - fix(generation/comfy_workflow): stack corregido al canónico Z-Image Turbo probado en vivo (2026-07-11) — CLIPLoader `lumina2`, VAE `ae.safetensors`, `EmptySD3LatentImage` 704x960, KSampler `res_multistep/simple`, nodo `ModelSamplingAuraFlow` (shift 3.0) tras la cadena de LoRAs; el combo previo `qwen_image`/`qwen_image_vae` validaba contra /object_info pero crasheaba en VAEDecode (latente 5-dim esperado vs 4-dim)
+    - test(domain): test_canonical_zimage_turbo_stack pinnea el stack y el cableado del shift node (TDD: rojo primero); 307 tests verdes
+    - docs: baseline E2E versionado en syv-image-generation/workflows/syv-pj-api-baseline-zit.json; plan maestro nuevo en docs/plan-implementacion-sistema-creacion-personajes.md
 - group: resources-via-submodule
   priority: critical
   commit: 128e3ac

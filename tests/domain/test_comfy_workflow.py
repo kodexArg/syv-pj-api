@@ -42,6 +42,39 @@ def test_lora_stack_from_tags():
     assert _lora_files(unmapped) == _lora_files(without_lora)
 
 
+def test_canonical_zimage_turbo_stack():
+    """Stack proven against a live ComfyUI server (2026-07-11): the previous
+    qwen_image/qwen_image_vae combo passed /object_info validation but crashed
+    at VAEDecode (that VAE expects a 5-dim latent; EmptyLatentImage emits 4-dim).
+    The canonical Z-Image Turbo chain is lumina2 + ae.safetensors +
+    EmptySD3LatentImage + ModelSamplingAuraFlow + res_multistep/simple."""
+    workflow = build_workflow(_character())
+    by_type = {node["class_type"]: node for node in workflow.values()}
+
+    assert by_type["CLIPLoader"]["inputs"]["type"] == "lumina2"
+    assert by_type["VAELoader"]["inputs"]["vae_name"] == "ae.safetensors"
+    assert "EmptySD3LatentImage" in by_type
+    assert "EmptyLatentImage" not in by_type
+    assert by_type["ModelSamplingAuraFlow"]["inputs"]["shift"] == 3.0
+
+    sampler_inputs = by_type["KSampler"]["inputs"]
+    assert sampler_inputs["sampler_name"] == "res_multistep"
+    assert sampler_inputs["scheduler"] == "simple"
+
+    # KSampler must consume the shifted model, and the shift node must wrap
+    # the end of the (possibly empty) LoRA chain, not bypass it.
+    sampling_id = next(
+        node_id for node_id, node in workflow.items()
+        if node["class_type"] == "ModelSamplingAuraFlow"
+    )
+    assert sampler_inputs["model"] == [sampling_id, 0]
+
+    with_lora = build_workflow(_character(tags=["faccion/confederados", "estilo/atmosfera"]))
+    lora_ids = [nid for nid, n in with_lora.items() if n["class_type"] == "LoraLoader"]
+    shift_node = next(n for n in with_lora.values() if n["class_type"] == "ModelSamplingAuraFlow")
+    assert shift_node["inputs"]["model"] == [lora_ids[-1], 0]
+
+
 def test_seed_derived_from_character_seed_source():
     seeded_a = build_workflow(_character(slug=None, extras={"semilla": "alfa-7"}))
     seeded_b = build_workflow(_character(slug=None, extras={"semilla": "alfa-7"}))
