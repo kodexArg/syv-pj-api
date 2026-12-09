@@ -4,6 +4,11 @@ The FastAPI engine runs unchanged behind the Pyodide ASGI bridge: `asgi.fetch`
 drives the app per request and injects the Worker `env` into the ASGI scope, so
 `api/deps.py` can pick the D1 storage adapter (`env.DB`) per request. No uvicorn.
 
+Before hitting FastAPI, every request passes through a fail-closed Cloudflare
+Access RS256 JWT guard (`personajes.api.access_guard`) that validates
+`Cf-Access-Jwt-Assertion` against `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`,
+and `CF_ACCESS_ALLOWED_EMAIL`.
+
 Two env knobs are set before importing the app:
   - `KDX_RUNTIME=worker` so the lifespan skips the local-SQLite catalog seed
     (D1 is per-request, not available at startup; the /meta routes read the
@@ -12,6 +17,7 @@ Two env knobs are set before importing the app:
     so `FileCatalog` finds the catalog in the Pyodide virtual filesystem.
 """
 
+import json
 import os
 from pathlib import Path
 
@@ -20,13 +26,76 @@ os.environ.setdefault(
     "KDX_RESOURCES_PATH", str(Path(__file__).resolve().parent / "resources")
 )
 
+from personajes.api.access_guard import AccessConfig, verify_access_jwt  # noqa: E402
 from personajes.api.app import app  # noqa: E402
 
-from workers import WorkerEntrypoint  # noqa: E402
+from workers import Response, WorkerEntrypoint  # noqa: E402
+
+_JWKS_CACHE: dict = {}
+
+
+async def _fetch_jwks(url: str) -> dict:
+    from workers import fetch
+
+    resp = await fetch(url)
+    if resp.status != 200:
+        raise RuntimeError(f"JWKS fetch returned HTTP {resp.status}")
+    data = await resp.json()
+    return data.to_py() if hasattr(data, "to_py") else data
+
+
+async def _verify_rs256(jwk: dict, signing_input: bytes, signature: bytes) -> bool:
+    from js import Object, crypto
+    from pyodide.ffi import to_js
+
+    jwk_js = to_js(jwk, dict_converter=Object.fromEntries)
+    alg_js = to_js(
+        {"name": "RSASSA-PKCS1-v1_5", "hash": {"name": "SHA-256"}},
+        dict_converter=Object.fromEntries,
+    )
+    key = await crypto.subtle.importKey(
+        "jwk", jwk_js, alg_js, False, to_js(["verify"])
+    )
+    return bool(
+        await crypto.subtle.verify(
+            "RSASSA-PKCS1-v1_5",
+            key,
+            to_js(signature),
+            to_js(signing_input),
+        )
+    )
+
+
+def _env_str(env, name: str) -> str:
+    val = getattr(env, name, "")
+    return val if isinstance(val, str) else ""
 
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
         import asgi
+
+        config = AccessConfig(
+            allowed_email=_env_str(self.env, "CF_ACCESS_ALLOWED_EMAIL"),
+            team_domain=_env_str(self.env, "CF_ACCESS_TEAM_DOMAIN"),
+            aud=_env_str(self.env, "CF_ACCESS_AUD"),
+        )
+        token = request.js_object.headers.get("cf-access-jwt-assertion")
+        if not isinstance(token, str):
+            token = None
+
+        ok, status, detail = await verify_access_jwt(
+            token,
+            config,
+            fetch_jwks=_fetch_jwks,
+            verify_rs256=_verify_rs256,
+            jwks_cache=_JWKS_CACHE,
+        )
+        if not ok:
+            return Response(
+                json.dumps({"detail": detail}),
+                status=status,
+                headers={"content-type": "application/json"},
+            )
 
         return await asgi.fetch(app, request.js_object, self.env)

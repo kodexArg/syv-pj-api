@@ -11,9 +11,9 @@ Motor (lógica de negocio + API HTTP) del universo _Subordinación y Valor_, imp
 │   ├── 📁 generation/   # Planner de 8 fases (7 síncronas / 17 resolvers + phase_8 async), RNG y ComfyUI workflow
 │   ├── 📁 ports/        # Contratos: CatalogProvider, CharacterRepository, ProseProvider, ImagePromptProvider
 │   ├── 📁 adapters/     # FileCatalog, storage (memory, sqlite, d1), stubs y reserva workers_ai
-│   └── 📁 api/          # FastAPI, serializers, services, deps.py y 4 routers (13 endpoints)
+│   └── 📁 api/          # FastAPI, serializers, services, deps.py, access_guard.py y 4 routers (13 endpoints)
 ├── 📁 worker/           # Unidad de deploy Cloudflare Python Worker (worker.py, build.py, schema.sql, wrangler.jsonc)
-├── 📁 tests/            # Suite contract-first y de dominio (307 passed, 2 xfailed)
+├── 📁 tests/            # Suite contract-first y de dominio (314 passed, 2 xfailed)
 ├── 📁 vendor/syv-pj/    # Submódulo git SSOT de recursos y catálogos (actual: 697c722)
 ├── 📁 docs/adr/         # Registro histórico de decisiones (ADR-001..ADR-009)
 ├── 📁 .claude/rules/    # Reglas activas de arquitectura, SSOT y runtime Cloudflare
@@ -23,9 +23,12 @@ Motor (lógica de negocio + API HTTP) del universo _Subordinación y Valor_, imp
 
 ## Estado actual y objetivo
 
-- **Motor y tests:** Pipeline de 8 fases con RNG sembrado, 4 routers / 13 endpoints FastAPI y **307 passed, 2 xfailed** (`uv run python -m pytest`).
+- **Motor y tests:** Pipeline de 8 fases con RNG sembrado, 4 routers / 13 endpoints FastAPI y **314 passed, 2 xfailed** (`uv run python -m pytest`).
 - **Puertos activos vs pendientes:** `CatalogProvider` (`FileCatalog`) y `CharacterRepository` (`SqliteCharacterRepository` / `D1CharacterRepository`) implementados; `ProseProvider` e `ImagePromptProvider` hoy cableados a stubs en [`deps.py`](./src/personajes/api/deps.py).
-- **Infraestructura Cloudflare:** El scaffold en `worker/` está listo, pero **el Worker `syv-pj-api` y la base D1 `syv-pj` aún no están aprovisionados** en la cuenta actual. Cerrar esta infra (D1 + Worker + `env.AI` para Workers AI) es el hito inmediato.
+- **Infraestructura Cloudflare (ACTIVA detrás de Zero Trust):**
+  - Worker `syv-pj-api` desplegado en `https://syv-pj-api.kodexarg.com` (Python 3.14 / Pyodide via `pywrangler`), con `workers_dev: false` y `preview_urls: false`.
+  - Protegido en el borde por **Cloudflare Zero Trust Access** (`kodexarg.cloudflareaccess.com`, login Google permitido solo a `gcavedal@gmail.com`) más guardia fail-closed RS256 ([`access_guard.py`](./src/personajes/api/access_guard.py)) en [`worker/src/worker.py`](./worker/src/worker.py).
+  - Base **D1 `syv-pj`** (`d95aaa08-6b41-4f23-9b6f-1bf22565c528`) aprovisionada con tablas `characters` y `seed_index`; binding **`env.AI`** conectado para Workers AI.
 - **Meta de primera salida pública:** Creador de personajes en Cloudflare compatible con [`kodexArg/cadena-de-mando`](../cadena-de-mando/) para los 2 ejércitos del juego — Confederación (`fuerzas_armadas`) y Ejército Rojo (`ejercito_rojo`), **16 + 16 = 32 unidades** — consumible vía API por [`syv-pj-frontend`](../syv-pj-frontend/) (Astro 7 + Svelte 5 + `@astrojs/cloudflare` con Service Binding `BACKEND`).
 - **Submódulo `vendor/syv-pj`:** Apunta a `697c722`; las plantillas de escuadras de 16 puestos ya existen upstream en `syv-pj` (`7e7f897`) pendientes de bump e integración.
 

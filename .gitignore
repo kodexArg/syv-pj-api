@@ -33,6 +33,7 @@ venv/
 
 # Worker: pywrangler-vendored deps + local wrangler state (regenerated on deploy)
 /worker/python_modules/
+/worker/.venv-workers/
 /worker/.wrangler/
 /worker/pylock.toml
 

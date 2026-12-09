@@ -1,10 +1,15 @@
 {
 	"name": "syv-pj-api",
 	"main": "src/worker.py",
-	"compatibility_date": "2025-11-02",
+	"compatibility_date": "2026-12-09",
 	"compatibility_flags": [
 		"python_workers",
 		"python_dedicated_snapshot"
+	],
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [
+		{ "pattern": "syv-pj-api.kodexarg.com", "custom_domain": true }
 	],
 	"observability": {
 		"enabled": true
@@ -20,7 +25,15 @@
 		{
 			"binding": "DB",
 			"database_name": "syv-pj",
-			"database_id": "1db36528-17ce-47a0-82a8-dd6b9d4c73dc"
+			"database_id": "d95aaa08-6b41-4f23-9b6f-1bf22565c528"
 		}
-	]
+	],
+	"ai": {
+		"binding": "AI"
+	},
+	"vars": {
+		"CF_ACCESS_ALLOWED_EMAIL": "gcavedal@gmail.com",
+		"CF_ACCESS_TEAM_DOMAIN": "kodexarg.cloudflareaccess.com",
+		"CF_ACCESS_AUD": "15e61c2ecf3f209c70661c8e61b240012b0dfe2b0d1e24f7737d5444d2ce6485"
+	}
 }
