@@ -1,62 +1,58 @@
-# AGENTS.md — syv-personajes
+# AGENTS.md — syv-pj-api (`syv-personajes`)
 
-Contexto para agentes que trabajan en este repo. Para el **qué** y el **porqué**
-completos, ver [`README.md`](./README.md); para el **qué viene**,
-[`FUTURE.md`](./FUTURE.md). Las decisiones son reglas: viven en
-[`.claude/rules/`](./.claude/rules/) como ADRs.
+Motor (lógica de negocio + API HTTP) del universo _Subordinación y Valor_, implementación de la spec [`syv-pj`](../syv-pj/). **Agnóstico al frontend.**
 
-**Qué es:** el motor (lógica de negocio + API) del juego _Subordinación y Valor_,
-implementación de la spec [`syv-pj`](../syv-pj/). **Agnóstico al frontend.**
+## Mapa del repo
 
-**Estado:** motor implementado y verde. Arquitectura ports-and-adapters completa
-(`src/personajes/`): dominio + pipeline de generación (~20 fases con `rng`
-sembrado/reproducible), adapters de catálogo (submódulo), prosa (stub) y storage
-(memory + sqlite + **D1** para producción), y la API FastAPI con los endpoints del
-contrato. **261 tests verdes** (`uv run python -m pytest`). Falta: prosa vía LLM
-real (hoy `stub.py`). Deploy: **ACTIVO en producción** — Cloudflare Python Worker
-+ D1 (`worker/`, ver regla abajo).
+```text
+📁 syv-pj-api/
+├── 📁 src/personajes/
+│   ├── 📁 domain/       # Entidades y tags (stdlib pura, sin FastAPI/DB/LLM)
+│   ├── 📁 generation/   # Planner de 8 fases (7 síncronas / 17 resolvers + phase_8 async), RNG y ComfyUI workflow
+│   ├── 📁 ports/        # Contratos: CatalogProvider, CharacterRepository, ProseProvider, ImagePromptProvider
+│   ├── 📁 adapters/     # FileCatalog, storage (memory, sqlite, d1), stubs y reserva workers_ai
+│   └── 📁 api/          # FastAPI, serializers, services, deps.py y 4 routers (13 endpoints)
+├── 📁 worker/           # Unidad de deploy Cloudflare Python Worker (worker.py, build.py, schema.sql, wrangler.jsonc)
+├── 📁 tests/            # Suite contract-first y de dominio (307 passed, 2 xfailed)
+├── 📁 vendor/syv-pj/    # Submódulo git SSOT de recursos y catálogos (actual: 697c722)
+├── 📁 docs/adr/         # Registro histórico de decisiones (ADR-001..ADR-009)
+├── 📁 .claude/rules/    # Reglas activas de arquitectura, SSOT y runtime Cloudflare
+├── 🔗 API.md            # Symlink solo-lectura a ../syv-pj/API.md
+└── 📄 FUTURE.md         # Hoja de ruta vigente
+```
 
-## Reglas duras
+## Estado actual y objetivo
 
-- **Stack:** FastAPI + Pydantic, Python 3.13, `async`-first; `uv`, nunca `pip`.
-  → [ADR-001](./.claude/rules/adr-001-stack-fastapi-uv-async.md)
-- **Estructura:** ports-and-adapters — dominio agnóstico + pipeline de 8 fases;
-  la frontera async vive aislada en el puerto de prosa (`ProseProvider`).
-  → [ADR-006](./.claude/rules/adr-006-package-structure-ports-adapters.md)
-- **TDD contract-first:** ningún handler sin un test que falle primero, derivado
-  de `API.md`. → [ADR-002](./.claude/rules/adr-002-tdd-contract-first.md)
-- **`API.md` es SOLO LECTURA** desde acá (symlink a `../syv-pj/API.md`, SSOT del
-  contrato). No editar, mover ni reescribir ni el symlink ni su destino.
-  → [ADR-003](./.claude/rules/adr-003-api-md-read-only.md)
-- **Inglés en el código; contrato en castellano** _verbatim_ desde `API.md` (no
-  traducir rutas ni campos).
-  → [ADR-004](./.claude/rules/adr-004-english-code-spanish-contract.md)
-- **Despliegue: ACTIVO — Cloudflare Python Worker + D1.** El motor está **en
-  producción**: `syv-pj-api` → `https://syv-pj-api.gcavedal.workers.dev`, FastAPI
-  tras el puente ASGI de Pyodide, persistencia en **D1** (`env.DB`). El unit de
-  deploy vive en `worker/` (entrypoint `src/worker.py`, `wrangler.jsonc`,
-  `pyproject.toml`). Deploy: `uvx --from workers-py pywrangler deploy` desde
-  `worker/` (bun/uvx, **nunca** npm/npx). Constraints del runtime: **toda
-  dependencia FastAPI es `async def`** (workerd prohíbe threads), y los datos del
-  catálogo (`.yaml`/`.md`) se bundlean vía `rules` en `wrangler.jsonc`.
-  → [ADR-009](./.claude/rules/adr-009-d1-storage-adapter.md) (activa
-  [ADR-005](./.claude/rules/adr-005-deploy-cloudflare-python-workers.md))
-- **Dominio agnóstico al framework:** se piensa en **entidades**, no en clases de
-  un framework. Ver el `AGENTS.md` raíz del vault SyV.
-- **`resources/` vive en el submódulo `vendor/syv-pj`, NO local.** El catálogo
-  (catálogos, rangos, roles, facciones, subfacciones, nombres, personajes) fue
-  externalizado a [`syv-pj`](https://github.com/kodexArg/syv-pj) y se consume vía
-  **git submodule** en `vendor/syv-pj/resources`. **Tras clonar:** `git submodule
-  update --init --recursive`, o el loader no encuentra los datos. **Nunca** vuelvas
-  a meter un `resources/` local en este repo. Path overridable con
-  `KDX_RESOURCES_PATH`. → [ADR-008](./.claude/rules/adr-008-resources-via-syv-pj-submodule.md)
-- **Datos en YAML/Markdown, nunca JSON.** Para `resources/` (catálogos, tablas,
-  reglas, depósitos) y cualquier dato editable a mano: usar `*.yaml` (o `*.md`
-  con frontmatter cuando sea prosa). **No introducir `*.json`** si un `*.yaml` o
-  `*.md` sirve. JSON solo en el borde de transporte (payloads HTTP, blobs en DB).
-- **Slugs cortos y sin ambigüedad.** El tag ya da contexto por su categoría: usar
-  el slug mínimo que siga siendo único en su eje (`aspecto.tirador`, no
-  `aspecto.tirador_experto`; `aspecto.veterano`, no `aspecto.veterano_de_campo`).
-  Nada de slugs confusos o compuestos que mezclen dos ideas — partirlos o
-  eliminarlos.
-- `syv-pj/` es la especificación: read-only salvo orden explícita.
+- **Motor y tests:** Pipeline de 8 fases con RNG sembrado, 4 routers / 13 endpoints FastAPI y **307 passed, 2 xfailed** (`uv run python -m pytest`).
+- **Puertos activos vs pendientes:** `CatalogProvider` (`FileCatalog`) y `CharacterRepository` (`SqliteCharacterRepository` / `D1CharacterRepository`) implementados; `ProseProvider` e `ImagePromptProvider` hoy cableados a stubs en [`deps.py`](./src/personajes/api/deps.py).
+- **Infraestructura Cloudflare:** El scaffold en `worker/` está listo, pero **el Worker `syv-pj-api` y la base D1 `syv-pj` aún no están aprovisionados** en la cuenta actual. Cerrar esta infra (D1 + Worker + `env.AI` para Workers AI) es el hito inmediato.
+- **Meta de primera salida pública:** Creador de personajes en Cloudflare compatible con [`kodexArg/cadena-de-mando`](../cadena-de-mando/) para los 2 ejércitos del juego — Confederación (`fuerzas_armadas`) y Ejército Rojo (`ejercito_rojo`), **16 + 16 = 32 unidades** — consumible vía API por [`syv-pj-frontend`](../syv-pj-frontend/) (Astro 7 + Svelte 5 + `@astrojs/cloudflare` con Service Binding `BACKEND`).
+- **Submódulo `vendor/syv-pj`:** Apunta a `697c722`; las plantillas de escuadras de 16 puestos ya existen upstream en `syv-pj` (`7e7f897`) pendientes de bump e integración.
+
+## Comandos clave
+
+```bash
+# Clonar con submódulo y preparar entorno
+git submodule update --init --recursive
+uv sync
+
+# Correr tests
+uv run python -m pytest
+
+# Levantar API local (SQLite en ./var/kdx_pj.db)
+KDX_RUNTIME=local uv run uvicorn personajes.api.app:app --host 127.0.0.1 --port 8010
+
+# Empaquetar y desplegar Worker (desde worker/)
+uv run python worker/build.py
+cd worker && uvx --from workers-py pywrangler deploy
+```
+
+## Preguntar o arriesgar
+
+- **Lo que está en las reglas, `API.md` o el código no se pregunta:** se sigue y se cita dónde vive.
+- **Dudas de diseño menor** dentro de un paso aprobado se resuelven por la opción más simple y reversible, informando el criterio.
+- **Se pregunta antes de ejecutar** lo irreversible, lo que cambia el contrato (`API.md` en `../syv-pj/`), provisiones o planes pagos en Cloudflare, o reglas del juego no escritas.
+
+## Reglas
+
+Las restricciones duras (stack `uv`, ports-and-adapters, `API.md` read-only, runtime Pyodide sin threads, datos YAML/Markdown) viven en [`.claude/rules/`](./.claude/rules/). El historial completo de decisiones está en [`docs/adr/`](./docs/adr/).

@@ -1,82 +1,25 @@
-# FUTURE.md — syv-personajes
+# FUTURE.md — syv-pj-api
 
-> [!note] Qué es este archivo
-> `FUTURE.md` es la **hoja de ruta**: las tareas que vienen, en orden. No repite
-> el _qué_ (eso está en [`README.md`](./README.md)) ni el _porqué_ (eso está en
-> los ADRs de [`.claude/rules/`](./.claude/rules/)). Solo enumera el siguiente
-> trabajo y enlaza la decisión que lo gobierna.
+Hoja de ruta viva del motor de personajes. El estado técnico actual vive en [`AGENTS.md`](./AGENTS.md) y los ADRs históricos en [`docs/adr/`](./docs/adr/).
 
-El orden de implementación lo manda el TDD contract-first
-([ADR-002](./.claude/rules/adr-002-tdd-contract-first.md)): primero el test que
-codifica el contrato de `API.md`, después el handler.
+## 1. Cerrar infraestructura Cloudflare (prioridad inmediata)
 
-## Fase 0 — Andamiaje y "hello world" (objetivo inmediato)
+- [ ] Provisionar la base D1 `syv-pj`, aplicar [`worker/schema.sql`](./worker/schema.sql) y actualizar `database_id` en [`worker/wrangler.jsonc`](./worker/wrangler.jsonc).
+- [ ] Actualizar `compatibility_date` en `worker/wrangler.jsonc` y agregar el binding `"ai": { "binding": "AI" }` ([ADR-005](./docs/adr/adr-005-deploy-cloudflare-python-workers.md)).
+- [ ] Precompilar / optimizar el empaquetado de `vendor/syv-pj/resources` en [`worker/build.py`](./worker/build.py) para minimizar latencia de arranque y consumo en Pyodide.
+- [ ] Desplegar con `uvx --from workers-py pywrangler deploy` y verificar smoke test real (`/facciones` → `/generar` → `/canonizar` → `/personaje/{slug}` en D1 + lectura `env.AI`).
 
-El primer hito tangible: **una app FastAPI que levanta y devuelve `200`.** Sobre
-esa base verde se construye todo lo demás.
+## 2. Escuadras v1 compatibles con `cadena-de-mando`
 
-- [ ] Entorno de dev/test con `uv`: `pytest`, `httpx` (cliente ASGI),
-      `pytest-asyncio`, `ruff`. → [ADR-001](./.claude/rules/adr-001-stack-fastapi-uv-async.md)
-- [ ] App FastAPI mínima + test que afirme **`200`** — el "hello world" verde.
-- [ ] Esqueleto **ports-and-adapters**: `domain/`, `generation/phases/`, `ports/`,
-      `adapters/` (con `prose/stub.py`), `api/`, `resources/`, `tests/`.
-      → [ADR-006](./.claude/rules/adr-006-package-structure-ports-adapters.md)
-- [ ] Arnés de tests que afirme rutas, status y `snake_case_castellano` _verbatim_
-      contra `API.md`. → [ADR-004](./.claude/rules/adr-004-english-code-spanish-contract.md)
+- [ ] Actualizar el submódulo `vendor/syv-pj` desde `697c722` hasta incluir las escuadras tipo de Confederación (`fuerzas_armadas`) y Ejército Rojo (`ejercito_rojo`) (`7e7f897`+).
+- [ ] Restringir la primera salida pública a esas dos facciones y soportar generación/simulación de sus **16 + 16 = 32 unidades** respetando puesto, orden de mando, variantes por género (Hermana de Batalla) y vestidura.
 
-## Fase 1 — Endpoints (TDD, en orden de dependencia)
+## 3. Narrativa y detalles visuales con Workers AI (`env.AI`)
 
-Los 11 endpoints viven en la tabla §6 de [`API.md`](./API.md). Orden sugerido,
-de menos a más acoplado:
+- [ ] Implementar adaptadores reales de `ProseProvider` e `ImagePromptProvider` consumiendo `env.AI.run("@cf/...")` desde el `env` ASGI inyectado en [`deps.py`](./src/personajes/api/deps.py).
+- [ ] Desacoplar la generación en lotes de 32 unidades para que las fases 1–7 deterministas corran al instante y el enriquecimiento LLM no exceda los límites de CPU/subrequests por petición.
 
-- [ ] **Catálogos `/meta/*`** (lectura pura, sin estado): `GET /meta/{categoria}`,
-      `/meta/facciones`, `/meta/rangos`, `/meta/tipos_hito`.
-- [ ] **`GET /meta/encuentro/nuevo`** — patente opaca `^[A-Z0-9]{8}$`, única.
-- [ ] **`GET /personaje`** — efímero determinístico por `(semilla, faccion, rango)`,
-      campos derivados, poda por `campos=`, filtro `tag` en Y lógico, `409` si la
-      combinación es inviable.
-- [ ] **`GET /generar`** — el pipeline procedural completo; equivalente de
-      `GET /personaje`. La prosa (fase final) se expone como puerto async
-      `ProseProvider` ([ADR-006](./.claude/rules/adr-006-package-structure-ports-adapters.md));
-      el adaptador stub sirve ahora, el de Workers AI queda diferido — ver
-      _Fuera de scope_ abajo.
-- [ ] **`POST /canonizar`** — persiste el efímero, slug `^[A-Z0-9]{8}$`, idempotente
-      por `(semilla, faccion, rango)`. Depende de la Fase 2.
-- [ ] **`GET /personaje/{slug}`** y **`GET /personaje/{slug}/historial`** — lectura
-      del canonizado (`404` si no existe).
-- [ ] **`POST /personaje/{slug}/evento`** — registra un hito y aplica su efecto
-      (tabla de tipos en `API.md` §1); `404`/`409` según corresponda.
+## 4. Simulación, depuración estética e integración frontend
 
-## Fase 2 — Persistencia (decisión pendiente)
-
-La canonización exige almacenamiento durable + idempotencia + unicidad de
-patentes. **Decidir** entre **D1** (SQLite), **KV** o **Durable Objects**. Saldrá
-un ADR cuando se elija. Los efímeros (`GET /personaje`, `GET /generar`) no la
-necesitan.
-
-## Fuera de scope — Cloudflare (intención futura)
-
-> [!important] No se toca hasta terminar absolutamente todo
-> Despliegue y backing de IA quedan **fuera de scope hasta que la API esté
-> completa y verde**. Se documentan acá solo como **intención futura**, para no
-> perder el rumbo. No son trabajo activo.
-
-- Adaptador de **prosa por LLM** con **Workers AI** (`env.AI.run("@cf/...")`) tras
-  el puerto de dominio de la Fase 1.
-- **Despliegue** del Python Worker con `wrangler` (`wrangler.jsonc`, `[ai] binding`);
-  verificación del contrato en vivo contra `API.md`.
-- Escape hatch a Cloudflare Containers (Docker, plan Paid) _solo_ si Pyodide limita.
-- Todo gobernado por [ADR-005](./.claude/rules/adr-005-deploy-cloudflare-python-workers.md).
-
-## Steering — rumbo (2026-06-14)
-
-Lo que viene pensándose sobre la dirección del proyecto:
-
-- El foco inmediato es **dejar todo en orden**: andamiaje + un **hello world en
-  FastAPI que devuelva `200`**. Sin esa base verde no se avanza.
-- Recién con la casa ordenada se entra al **proceso intrincado de la lógica de
-  negocio**: lo **determinista** (atributos por rol/rango, campos derivados,
-  efectos de hito) y lo **azaroso** (sorteos ponderados, semillas reproducibles)
-  — el corazón del motor.
-- **Cloudflare queda fuera de scope hasta terminar absolutamente todo.** Es
-  destino, no etapa: se documenta como intención y no se ejecuta hasta el final.
+- [ ] Simular escuadras completas de 32 personajes y depurar reglas estéticas, pesos y coherencia de vestimenta/atributos.
+- [ ] Conectar la API desplegada con `syv-pj-frontend` (Astro 7 + Svelte 5 + `@astrojs/cloudflare` vía Service Binding `BACKEND → syv-pj-api`).

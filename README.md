@@ -1,68 +1,51 @@
-# syv-personajes
+# syv-pj-api (`syv-personajes`)
 
-> [!warning] Proyecto en SDD — el contrato primero, el código después
-> Este repositorio está en fase de **diseño dirigido por especificación (SDD)**.
-> Hay decisiones tomadas (este README + los [ADRs](./.claude/rules/)) pero
-> todavía **no hay implementación**. Describe qué será y bajo qué reglas.
+Motor procedural y API HTTP de personajes para el universo de _Subordinación y Valor_, implementación de la especificación [`syv-pj`](https://github.com/kodexArg/syv-pj). **Agnóstico al frontend:** genera, valida, canoniza y evoluciona fichas de personajes listas para ser consumidas por web, escritorio o juego ([`cadena-de-mando`](https://github.com/kodexArg/cadena-de-mando)).
 
-**El motor del juego de _Subordinación y Valor_** propuesto en
-[`syv-pj`](../syv-pj/): la **lógica de negocio y la API**, **agnóstica al
-frontend**. No renderiza nada — clasifica, genera, valida y entrega personajes;
-quien consuma la API decide la interfaz (web, escritorio, Godot, lo que venga).
+## Arquitectura
 
-## Stack
+- **FastAPI + Pydantic** (Python >=3.13, `async`-first) gestionado con **`uv`**.
+- **Ports & Adapters** ([ADR-006](./docs/adr/adr-006-package-structure-ports-adapters.md)):
+  - `domain/`: entidades y reglas de tags en stdlib pura.
+  - `generation/`: `Planner` de 8 fases con RNG sembrado (`PortableRng`) — 7 fases síncronas (17 resolvers) y 1 frontera asíncrona para narrativa (`phase_8` → `ProseProvider`), además del ensamblador determinista de workflows ComfyUI.
+  - `ports/` y `adapters/`: catálogo desde `vendor/syv-pj/resources` (`FileCatalog`), persistencia dual (`SqliteCharacterRepository` local / `D1CharacterRepository` en Cloudflare), y puertos `ProseProvider` e `ImagePromptProvider` (hoy en stub; destino Workers AI `env.AI`).
+- **Contrato SSOT (`API.md`):** symlink de solo lectura a `../syv-pj/API.md` ([ADR-003](./docs/adr/adr-003-api-md-read-only.md)). Código en inglés; rutas y campos JSON en `snake_case_castellano` _verbatim_ ([ADR-004](./docs/adr/adr-004-english-code-spanish-contract.md)).
 
-- **FastAPI + Pydantic** (Python 3.13), **`async`-first**: todo handler es
-  `async def`. Pydantic es el contrato como código; FastAPI, el borde HTTP
-  (ASGI-nativo). Decisión en [ADR-001](./.claude/rules/adr-001-stack-fastapi-uv-async.md).
-- **`uv`** para gestión de paquetes y entorno — nunca `pip`.
-- **TDD contract-first**: cada endpoint nace de un test derivado de `API.md`.
-  Decisión en [ADR-002](./.claude/rules/adr-002-tdd-contract-first.md).
+## Inicio rápido
 
-## El contrato — `API.md`
+```bash
+git clone --recursive https://github.com/kodexArg/syv-pj-api.git
+cd syv-pj-api
+uv sync
+uv run python -m pytest
+```
 
-[`API.md`](./API.md) es un **symlink** a [`../syv-pj/API.md`](../syv-pj/API.md):
-la fuente de verdad (SSOT) del contrato HTTP. Desde este repo es **solo
-lectura** — ver [ADR-003](./.claude/rules/adr-003-api-md-read-only.md). Si el
-contrato necesita cambiar, se cambia en `syv-pj`, con orden explícita.
+Si ya clonaste sin `--recursive`:
 
-Mientras los repos conviven como hermanos en el vault SyV y el despliegue se
-arma con `wrangler` desde acá, el symlink resuelve en tiempo de _bundle_ y no
-hay que copiar ni vendorizar el archivo.
+```bash
+git submodule update --init --recursive
+```
 
-## Lengua: inglés en el código, contrato en castellano
+Levantar en local (usa SQLite en `./var/kdx_pj.db`):
 
-El código va en **inglés estricto** (identificadores, funciones, clases,
-comentarios, tests). La **superficie HTTP** — rutas y nombres de campos —
-reproduce _verbatim_ `API.md`, que está en `snake_case_castellano`
-(`/personaje`, `identidad.slug`, `metadatos.canonizado_en`). No se traduce el
-contrato. Decisión en
-[ADR-004](./.claude/rules/adr-004-english-code-spanish-contract.md).
+```bash
+KDX_RUNTIME=local uv run uvicorn personajes.api.app:app --host 127.0.0.1 --port 8010
+```
 
-## Despliegue: Cloudflare (intención futura, fuera de scope)
+## Despliegue en Cloudflare
 
-> [!important] No se toca hasta terminar el proyecto
-> El despliegue queda **fuera de scope hasta que la API esté completa y verde**.
-> Se documenta acá solo como **intención futura**, para no perder el rumbo — no
-> es trabajo activo.
+La unidad de despliegue vive en [`worker/`](./worker/) (`src/worker.py` tras el puente ASGI de Pyodide + `wrangler.jsonc` + `schema.sql` para D1). Empaquetado y deploy con `uv` / `uvx`:
 
-El destino elegido es **Cloudflare como Python Worker** (Pyodide/workerd): la app
-FastAPI corre como ASGI y se publica con `wrangler`, **sin Docker** — la lógica es
-Python puro y agnóstica. El binding nativo **`env.AI`** (Workers AI) será el
-camino para la **generación de prosa por LLM** (`GET /generar`, fase 4 del
-contrato): el "worker de AI" previsto. Docker solo reaparecería como escape hatch
-(Cloudflare Containers, plan Paid) si Pyodide limitara una dependencia. Decisión y
-consecuencias en
-[ADR-005](./.claude/rules/adr-005-deploy-cloudflare-python-workers.md).
+```bash
+uv run python worker/build.py
+cd worker && uvx --from workers-py pywrangler deploy
+```
 
-## Decisiones y trabajo futuro
+Consulta [`FUTURE.md`](./FUTURE.md) para el estado de la infraestructura, Workers AI y la hoja de ruta de las escuadras de Confederación y Ejército Rojo.
 
-- **Decisiones (ADRs):** viven en [`.claude/rules/`](./.claude/rules/) — son a
-  la vez registro de decisión y regla operativa para agentes.
-- **Lo que viene:** la hoja de ruta está en [`FUTURE.md`](./FUTURE.md).
+## Documentación
 
-## El ecosistema
-
-- [`syv-pj`](../syv-pj/) — la spec del personaje (SSOT del contrato).
-- [`syv-character-kit`](../syv-character-kit/) — catálogos y mocks.
-- [`syv-docs`](../syv-docs/) — el universo (lore).
+- [`AGENTS.md`](./AGENTS.md) — contexto operativo para agentes y mapa del repositorio.
+- [`.claude/rules/`](./.claude/rules/) — reglas activas del harness.
+- [`docs/adr/`](./docs/adr/) — registro de decisiones de arquitectura (`ADR-001` a `ADR-009`).
+- [`FUTURE.md`](./FUTURE.md) — próximos hitos.
