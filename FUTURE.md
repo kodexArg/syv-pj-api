@@ -2,12 +2,12 @@
 
 Hoja de ruta viva del motor de personajes. El estado técnico actual vive en [`AGENTS.md`](./AGENTS.md) y los ADRs históricos en [`docs/adr/`](./docs/adr/).
 
-## 1. Cerrar infraestructura Cloudflare (prioridad inmediata)
+## 1. Infraestructura Cloudflare (cerrada detrás de Zero Trust)
 
-- [ ] Provisionar la base D1 `syv-pj`, aplicar [`worker/schema.sql`](./worker/schema.sql) y actualizar `database_id` en [`worker/wrangler.jsonc`](./worker/wrangler.jsonc).
-- [ ] Actualizar `compatibility_date` en `worker/wrangler.jsonc` y agregar el binding `"ai": { "binding": "AI" }` ([ADR-005](./docs/adr/adr-005-deploy-cloudflare-python-workers.md)).
-- [ ] Precompilar / optimizar el empaquetado de `vendor/syv-pj/resources` en [`worker/build.py`](./worker/build.py) para minimizar latencia de arranque y consumo en Pyodide.
-- [ ] Desplegar con `uvx --from workers-py pywrangler deploy` y verificar smoke test real (`/facciones` → `/generar` → `/canonizar` → `/personaje/{slug}` en D1 + lectura `env.AI`).
+- [x] Provisionar la base D1 `syv-pj` (`d95aaa08-6b41-4f23-9b6f-1bf22565c528`), aplicar [`worker/schema.sql`](./worker/schema.sql) y actualizar `database_id` en [`worker/wrangler.jsonc`](./worker/wrangler.jsonc).
+- [x] Actualizar `compatibility_date` (`2026-12-09`, Python 3.14), agregar `"ai": { "binding": "AI" }`, fijar `workers_dev: false` / `preview_urls: false` y publicar en `syv-pj-api.kodexarg.com` detrás de Cloudflare Zero Trust Access (Google OAuth solo para `gcavedal@gmail.com`) + guardia RS256 fail-closed en [`worker/src/worker.py`](./worker/src/worker.py).
+- [x] Desplegar con `uvx --from workers-py pywrangler deploy` y verificar cierre Zero Trust (`302` hacia `kodexarg.cloudflareaccess.com`, `404` en `.workers.dev`).
+- [ ] Precompilar / optimizar el empaquetado de `vendor/syv-pj/resources` en [`worker/build.py`](./worker/build.py) para minimizar latencia de arranque en Pyodide y correr smoke test autenticado E2E (`/facciones` → `/generar` → `/canonizar` → `/personaje/{slug}` en D1 + `env.AI`).
 
 ## 2. Escuadras v1 compatibles con `cadena-de-mando`
 
