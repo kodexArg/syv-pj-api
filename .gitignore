@@ -35,3 +35,7 @@ venv/
 /worker/python_modules/
 /worker/.wrangler/
 /worker/pylock.toml
+
+# Local wrangler state and agent worktrees
+/.wrangler/
+/.claude/worktrees/
