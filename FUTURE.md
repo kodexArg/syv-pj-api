@@ -12,6 +12,8 @@ Hoja de ruta viva del motor de personajes. El estado técnico actual vive en [`A
 ## 2. Escuadras v1 compatibles con `cadena-de-mando`
 
 - [x] Submódulo `vendor/syv-pj` en `7e7f897`: escuadras en `GET /meta/escuadra` y especialidad/subfacción fijables por `tag`.
+- [x] `GET /plantel`: plantel de Cadena de Mando (16 o 32) en una sola llamada, en el esquema de Godot (regla `cadena_de_mando`, submódulo `c95ba28`). La vestidura de la escuadra ya define `uniforme.cabeza` y `uniforme.torso`.
+- [ ] Acceso de Godot sin navegador a producción: hoy Access y la guardia solo admiten `gcavedal@gmail.com`. En desarrollo, Godot usa FastAPI local.
 - [ ] Restringir la primera salida pública a esas dos facciones y soportar generación/simulación de sus **16 + 16 = 32 unidades** respetando puesto, orden de mando, variantes por género (Hermana de Batalla) y vestidura.
 
 ## 3. Narrativa y detalles visuales con Workers AI (`env.AI`)
