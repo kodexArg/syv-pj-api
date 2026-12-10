@@ -35,6 +35,7 @@ from .phases import (
     especialidad,
     estado,
     faccion,
+    fenotipo,
     genero,
     habilidad,
     lealtad,
@@ -66,6 +67,7 @@ PHASES: list[tuple[str, list[Resolver]]] = [
         edad.resolver,
         nombre.resolver,
         sobrenombre.resolver,
+        fenotipo.resolver,
     ]),
     ("atributos", [                               # phase 3
         atributos.resolver,
