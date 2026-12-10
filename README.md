@@ -7,7 +7,7 @@ Motor procedural y API HTTP de personajes para el universo de _Subordinación y 
 - **FastAPI + Pydantic** (Python >=3.13, `async`-first) gestionado con **`uv`**.
 - **Ports & Adapters** ([ADR-006](./docs/adr/adr-006-package-structure-ports-adapters.md)):
   - `domain/`: entidades y reglas de tags en stdlib pura.
-  - `generation/`: `Planner` de 8 fases con RNG sembrado (`PortableRng`) — 7 fases síncronas (17 resolvers) y 1 frontera asíncrona para narrativa (`phase_8` → `ProseProvider`), además del ensamblador determinista de workflows ComfyUI.
+  - `generation/`: `Planner` de 8 fases con RNG sembrado (`PortableRng`) — 7 fases síncronas (18 resolvers) y 1 frontera asíncrona para narrativa (`phase_8` → `ProseProvider`), además del ensamblador determinista de workflows ComfyUI.
   - `ports/` y `adapters/`: catálogo desde `vendor/syv-pj/resources` (`FileCatalog`), persistencia dual (`SqliteCharacterRepository` local / `D1CharacterRepository` en Cloudflare), y puertos `ProseProvider` e `ImagePromptProvider` (hoy en stub; destino Workers AI `env.AI`).
 - **Contrato SSOT (`API.md`):** symlink de solo lectura a `../syv-pj/API.md` ([ADR-003](./docs/adr/adr-003-api-md-read-only.md)). Código en inglés; rutas y campos JSON en `snake_case_castellano` _verbatim_ ([ADR-004](./docs/adr/adr-004-english-code-spanish-contract.md)).
 
