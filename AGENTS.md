@@ -13,8 +13,8 @@ Motor (lógica de negocio + API HTTP) del universo _Subordinación y Valor_, imp
 │   ├── 📁 adapters/     # FileCatalog, storage (memory, sqlite, d1), stubs y reserva workers_ai
 │   └── 📁 api/          # FastAPI, serializers, services, deps.py, access_guard.py y 4 routers (13 endpoints)
 ├── 📁 worker/           # Unidad de deploy Cloudflare Python Worker (worker.py, build.py, schema.sql, wrangler.jsonc)
-├── 📁 tests/            # Suite contract-first y de dominio (322 passed, 5 xfailed)
-├── 📁 vendor/syv-pj/    # Submódulo git SSOT de recursos y catálogos (actual: e587af0)
+├── 📁 tests/            # Suite contract-first y de dominio (325 passed, 5 xfailed)
+├── 📁 vendor/syv-pj/    # Submódulo git SSOT de recursos y catálogos (actual: efffaae)
 ├── 📁 docs/adr/         # Registro histórico de decisiones (ADR-001..ADR-009)
 ├── 📁 .claude/rules/    # Reglas activas de arquitectura, SSOT y runtime Cloudflare
 ├── 🔗 API.md            # Symlink solo-lectura a ../syv-pj/API.md
@@ -23,14 +23,14 @@ Motor (lógica de negocio + API HTTP) del universo _Subordinación y Valor_, imp
 
 ## Estado actual y objetivo
 
-- **Motor y tests:** Pipeline de 8 fases con RNG sembrado, 4 routers / 13 endpoints FastAPI y **322 passed, 5 xfailed** (3 xfail por pesos upstream, syv-pj#16) (`uv run python -m pytest`).
+- **Motor y tests:** Pipeline de 8 fases con RNG sembrado, 4 routers / 13 endpoints FastAPI y **325 passed, 5 xfailed** (3 xfail por pesos upstream, syv-pj#16) (`uv run python -m pytest`).
 - **Puertos activos vs pendientes:** `CatalogProvider` (`FileCatalog`) y `CharacterRepository` (`SqliteCharacterRepository` / `D1CharacterRepository`) implementados; `ProseProvider` e `ImagePromptProvider` hoy cableados a stubs en [`deps.py`](./src/personajes/api/deps.py).
 - **Infraestructura Cloudflare (ACTIVA detrás de Zero Trust):**
   - Worker `syv-pj-api` desplegado en `https://syv-pj-api.kodexarg.com` (Python 3.14 / Pyodide via `pywrangler`), con `workers_dev: false` y `preview_urls: false`.
   - Protegido en el borde por **Cloudflare Zero Trust Access** (`kodexarg.cloudflareaccess.com`, login Google permitido solo a `gcavedal@gmail.com`) más guardia fail-closed RS256 ([`access_guard.py`](./src/personajes/api/access_guard.py)) en [`worker/src/worker.py`](./worker/src/worker.py).
   - Base **D1 `syv-pj`** (`d95aaa08-6b41-4f23-9b6f-1bf22565c528`) aprovisionada con tablas `characters` y `seed_index`; binding **`env.AI`** conectado para Workers AI.
 - **Meta de primera salida pública:** Creador de personajes en Cloudflare compatible con [`kodexArg/cadena-de-mando`](../cadena-de-mando/) para los 2 ejércitos del juego — Confederación (`fuerzas_armadas`) y Ejército Rojo (`ejercito_rojo`), **16 + 16 = 32 unidades** — consumida por [`syv-pj-mgr`](../syv-pj-mgr/) (`https://syv-pj-mgr.kodexarg.com`, Astro 7 + Svelte 5 + `@astrojs/cloudflare`) vía Service Binding `BACKEND`; ese hostname es un destino más de la misma app de Access, así que su JWT tiene el mismo `aud`.
-- **Submódulo `vendor/syv-pj`:** Apunta a `e587af0`, con el fenotipo por facción (tags `ascendencia`, `piel`, `pelo`, fase `fenotipo` con semilla derivada propia) y las escuadras tipo de 16 puestos expuestas en `GET /meta/escuadra`; `GET /generar?tag=especialidad/...` (y `subfaccion/...`) fija ese valor en vez de sortearlo.
+- **Submódulo `vendor/syv-pj`:** Apunta a `efffaae`, con la subfacción `ejercito_regular` (compartida, probabilidad 0, fijada por la escuadra), el fenotipo por facción (tags `ascendencia`, `piel`, `pelo`, fase `fenotipo` con semilla derivada propia) y las escuadras tipo de 16 puestos expuestas en `GET /meta/escuadra`; `GET /generar?tag=especialidad/...` (y `subfaccion/...`) fija ese valor en vez de sortearlo.
 
 ## Comandos clave
 

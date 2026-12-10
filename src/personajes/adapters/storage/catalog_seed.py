@@ -18,6 +18,8 @@ from pathlib import Path
 
 import aiosqlite
 
+from ...domain.catalog import parents_of
+
 from ...ports.catalog import CatalogProvider
 
 _CREATE_FACCIONES = """
@@ -58,7 +60,7 @@ async def seed_catalog(db_path: str, catalog: CatalogProvider) -> None:
         await db.executemany(
             "INSERT OR REPLACE INTO subfacciones VALUES (?, ?, ?, ?, ?, ?)",
             [
-                (s["slug"], s["nombre"], s.get("faccion_padre"), s.get("descripcion"),
+                (s["slug"], s["nombre"], ",".join(parents_of(s)), s.get("descripcion"),
                  s.get("probabilidad"), s.get("doc"))
                 for s in catalog.subfacciones()
             ],

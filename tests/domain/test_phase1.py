@@ -14,6 +14,7 @@ import asyncio
 
 from personajes.adapters.catalog.files import FileCatalog
 from personajes.adapters.prose.stub import StubProseProvider
+from personajes.domain.catalog import parents_of
 from personajes.generation.pipeline import generate_character
 
 CATALOG = FileCatalog()
@@ -44,9 +45,11 @@ def test_faccion_probabilities_total_100():
 def test_subfaccion_probabilities_total_100_per_parent():
     porfaccion: dict[str, int] = {}
     for s in CATALOG.subfacciones():
-        porfaccion[s["faccion_padre"]] = porfaccion.get(s["faccion_padre"], 0) + s["probabilidad"]
+        for padre in parents_of(s):
+            porfaccion[padre] = porfaccion.get(padre, 0) + s["probabilidad"]
     assert porfaccion  # there is at least one parent
-    assert all(total == 100 for total in porfaccion.values())
+    # A parent whose only subfactions are fixed (probability 0, e.g. ejercito_regular) has no draw table.
+    assert all(total in (0, 100) for total in porfaccion.values())
 
 
 @pytest.mark.xfail(strict=True, reason="syv-pj#16: catalog weights no longer sum 100 upstream")
@@ -74,13 +77,13 @@ def test_faccion_override_is_respected():
 
 
 def test_subfaccion_belongs_to_its_faccion():
-    padres = {s["slug"]: s["faccion_padre"] for s in CATALOG.subfacciones()}
+    padres = {s["slug"]: parents_of(s) for s in CATALOG.subfacciones()}
     for i in range(40):
         char = _gen(f"sub-{i}", faccion="iglesia")
         sub = _tags_with(char.tags, "subfaccion")
         assert sub, "iglesia siempre tiene subfacción"
         slug = sub[0].split("/", 1)[1]
-        assert padres[slug] == "iglesia"
+        assert "iglesia" in padres[slug]
 
 
 def test_flat_faction_has_no_subfaccion_no_especialidad_no_mando():
