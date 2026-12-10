@@ -49,3 +49,26 @@ def test_generar_rejects_two_required_especialidades(client):
         "tag": ["especialidad/combate/lider", "especialidad/combate/fusilero"],
     })
     assert resp.status_code == 409
+
+
+def test_generar_accepts_ejercito_regular_for_both_armies(client):
+    for faccion in ("fuerzas_armadas", "ejercito_rojo"):
+        body = client.get("/generar", params={
+            "faccion": faccion, "semilla": f"reg-{faccion}", "tag": "subfaccion/ejercito_regular",
+        }).json()
+        assert [t for t in body["tags"] if t.startswith("subfaccion/")] == ["subfaccion/ejercito_regular"]
+        assert f"faccion/{faccion}" in body["tags"]
+
+
+def test_generar_never_draws_ejercito_regular_freely(client):
+    for i in range(40):
+        body = client.get("/generar", params={"faccion": "fuerzas_armadas", "semilla": f"libre-{i}"}).json()
+        assert "subfaccion/ejercito_regular" not in body["tags"]
+
+
+def test_squad_post_names_its_specialty_from_the_army_pool(client):
+    body = client.get("/generar", params={
+        "faccion": "fuerzas_armadas", "rango": "cabo_primero", "semilla": "pool",
+        "tag": ["subfaccion/ejercito_regular", "especialidad/combate/fusilero"],
+    }).json()
+    assert body["identidad"]["especialidad"] == "Fusilero"
