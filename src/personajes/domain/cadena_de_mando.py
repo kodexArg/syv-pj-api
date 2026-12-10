@@ -29,6 +29,11 @@ def _compact(d: dict) -> dict:
     return {k: v for k, v in d.items() if v is not None}
 
 
+def envelope(tabla: dict, personajes: list[dict]) -> dict:
+    """Wrap exported characters in the `barraca_syv_pj` contract envelope."""
+    return {"version": tabla["version"], "contrato": tabla["contrato"], "personajes": personajes}
+
+
 def export_character(
     tabla: dict,
     *,
@@ -48,11 +53,8 @@ def export_character(
     rango = next((slug_of(t) for t in tags if category_of(t) == "rango"), None)
     weapons = [t.split("/")[-1] for t in tags if t.startswith("equipo/arma/")]
     return {
-        "version": tabla["version"],
         "semilla": semilla,
-        "identidad": _compact(
-            {"numero": numero, "ejercito": ejercito, "puesto": puesto, "nombre": nombre, "slug": slug}
-        ),
+        "identidad": {"numero": numero, "ejercito": ejercito, "puesto": puesto, "nombre": nombre, "slug": slug},
         "cuerpo": _compact({"sexo": sexo.get("sexo"), "plantilla": sexo.get("plantilla")}),
         "piel": _compact({"tono": _first_mapped(tags, "piel", tabla["piel_tono"])}),
         "rostro": tabla["rostro"],

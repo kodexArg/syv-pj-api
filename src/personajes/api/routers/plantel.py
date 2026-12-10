@@ -12,7 +12,7 @@ from ..plantel import EjercitoDesconocido, build_plantel
 router = APIRouter(tags=["cadena de mando"])
 
 
-@router.get("/plantel", response_model=list[dict])
+@router.get("/plantel", response_model=dict)
 async def plantel(
     ejercito: str | None = None,
     semilla: int | None = None,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-TOP_KEYS = {"version", "semilla", "identidad", "cuerpo", "piel", "rostro", "pelo", "uniforme"}
+TOP_KEYS = {"semilla", "identidad", "cuerpo", "piel", "rostro", "pelo", "uniforme"}
 CABEZA = {"Nada", "Casco", "Boina", "Gorra", "Gorro marinero", "Casco con goggles"}
 TORSO = {"Remera", "Musculosa", "Top", "Camisa", "Polera", "Clerical", "Marinera"}
 
@@ -10,19 +10,20 @@ TORSO = {"Remera", "Musculosa", "Top", "Camisa", "Polera", "Clerical", "Marinera
 def test_plantel_without_ejercito_returns_32_numbered_characters(client):
     resp = client.get("/plantel", params={"semilla": 12345})
     assert resp.status_code == 200
-    plantel = resp.json()
+    body = resp.json()
+    assert (body["version"], body["contrato"]) == (1, "barraca_syv_pj")
+    plantel = body["personajes"]
     assert [p["identidad"]["numero"] for p in plantel] == list(range(1, 33))
     assert {p["identidad"]["ejercito"] for p in plantel[:16]} == {"Rojo"}
     assert {p["identidad"]["ejercito"] for p in plantel[16:]} == {"Confederación"}
     for p in plantel:
         assert set(p) == TOP_KEYS
-        assert p["version"] == 1
         assert isinstance(p["semilla"], int)
         assert p["rostro"] == "Del modelo"
 
 
 def test_plantel_one_army_numbers_posts_1_to_16(client):
-    plantel = client.get("/plantel", params={"ejercito": "Confederación", "semilla": 7}).json()
+    plantel = client.get("/plantel", params={"ejercito": "Confederación", "semilla": 7}).json()["personajes"]
     assert len(plantel) == 16
     assert [p["identidad"]["numero"] for p in plantel] == list(range(17, 33))
     assert [p["identidad"]["puesto"] for p in plantel] == list(range(1, 17))
@@ -30,18 +31,18 @@ def test_plantel_one_army_numbers_posts_1_to_16(client):
     assert sargento["identidad"]["nombre"] == "Sargento"
     assert sargento["uniforme"]["cabeza"] == "Gorra"
     assert sargento["uniforme"]["hombros"] == "Sargento"
-    assert "slug" not in sargento["identidad"]
+    assert sargento["identidad"]["slug"] is None
 
 
 def test_plantel_rojo_leader_wears_star_cap(client):
-    plantel = client.get("/plantel", params={"ejercito": "Rojo", "semilla": 7}).json()
+    plantel = client.get("/plantel", params={"ejercito": "Rojo", "semilla": 7}).json()["personajes"]
     assert [p["identidad"]["numero"] for p in plantel] == list(range(1, 17))
     assert plantel[0]["identidad"]["nombre"] == "Líder Revolucionario"
     assert plantel[0]["uniforme"]["cabeza"] == "Gorra"
 
 
 def test_plantel_values_stay_inside_godot_vocabulary(client):
-    for p in client.get("/plantel", params={"semilla": 99}).json():
+    for p in client.get("/plantel", params={"semilla": 99}).json()["personajes"]:
         assert (p["cuerpo"]["sexo"], p["cuerpo"]["plantilla"]) in {("Chica", "eva"), ("Chico", "peron")}
         assert 0 <= p["piel"]["tono"] <= 5
         if "color" in p["pelo"]:
@@ -53,16 +54,16 @@ def test_plantel_values_stay_inside_godot_vocabulary(client):
 
 
 def test_plantel_is_reproducible_by_semilla(client):
-    a = client.get("/plantel", params={"semilla": 4242}).json()
-    b = client.get("/plantel", params={"semilla": 4242}).json()
-    c = client.get("/plantel", params={"semilla": 4243}).json()
+    a = client.get("/plantel", params={"semilla": 4242}).json()["personajes"]
+    b = client.get("/plantel", params={"semilla": 4242}).json()["personajes"]
+    c = client.get("/plantel", params={"semilla": 4243}).json()["personajes"]
     assert a == b
     assert a != c
 
 
 def test_plantel_character_seed_matches_the_army_subset(client):
-    full = client.get("/plantel", params={"semilla": 5}).json()
-    rojo = client.get("/plantel", params={"ejercito": "Rojo", "semilla": 5}).json()
+    full = client.get("/plantel", params={"semilla": 5}).json()["personajes"]
+    rojo = client.get("/plantel", params={"ejercito": "Rojo", "semilla": 5}).json()["personajes"]
     assert full[:16] == rojo
 
 
