@@ -9,7 +9,7 @@ table knows, so `cuerpo.sexo` is always present. Head and torso come from the sq
 
 from __future__ import annotations
 
-from ..domain.cadena_de_mando import character_seed, export_character
+from ..domain.cadena_de_mando import character_seed, envelope, export_character
 from ..generation.pipeline import generate_character
 from ..generation.rng import PortableRng
 from ..ports.catalog import CatalogProvider
@@ -53,7 +53,7 @@ async def build_plantel(
     prose: ProseProvider,
     semilla: int,
     ejercito: str | None = None,
-) -> list[dict]:
+) -> dict:
     reglas = catalog.reglas()
     tabla = reglas[REGLA]
     ejercitos = tabla["ejercitos"]
@@ -100,4 +100,4 @@ async def build_plantel(
                     torso=torso,
                 )
             )
-    return plantel
+    return envelope(tabla, plantel)

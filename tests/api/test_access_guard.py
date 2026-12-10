@@ -270,3 +270,47 @@ def test_valid_jwt_normalizes_case_and_supports_aud_list():
     assert (ok, status, email) == (True, 200, "gcavedal@gmail.com")
     assert len(captured) == 1
     assert captured[0][2] == b"rs256-bytes"
+
+
+def _service_payload(common_name: str) -> dict:
+    body = _valid_payload()
+    del body["email"]
+    body["common_name"] = common_name
+    body["sub"] = ""
+    return body
+
+
+def _run(tok: str, cfg: AccessConfig) -> tuple[bool, int, str]:
+    async def fetch_jwks(_url: str) -> dict:
+        return {"keys": [{"kid": "kid-1", "kty": "RSA"}]}
+
+    async def verify_rs256(_jwk: dict, _msg: bytes, _sig: bytes) -> bool:
+        return True
+
+    return asyncio.run(
+        verify_access_jwt(
+            tok, cfg, fetch_jwks=fetch_jwks, verify_rs256=verify_rs256, jwks_cache={}, now=_NOW
+        )
+    )
+
+
+def test_configured_service_token_is_accepted():
+    cfg = AccessConfig(
+        allowed_email=_EMAIL, team_domain=_TEAM_DOMAIN, aud=_AUD,
+        allowed_service_client_id="abc123.access",
+    )
+    tok = _make_jwt(_valid_header(), _service_payload("abc123.access"))
+    assert _run(tok, cfg) == (True, 200, "abc123.access")
+
+
+def test_service_token_rejected_when_unconfigured_or_unknown():
+    tok = _make_jwt(_valid_header(), _service_payload("abc123.access"))
+    assert _run(tok, _config())[:2] == (False, 403)
+    other = AccessConfig(
+        allowed_email=_EMAIL, team_domain=_TEAM_DOMAIN, aud=_AUD,
+        allowed_service_client_id="zzz999.access",
+    )
+    assert _run(tok, other)[:2] == (False, 403)
+    empty = _make_jwt(_valid_header(), _service_payload(""))
+    blank = AccessConfig(allowed_email=_EMAIL, team_domain=_TEAM_DOMAIN, aud=_AUD, allowed_service_client_id="  ")
+    assert _run(empty, blank)[:2] == (False, 403)

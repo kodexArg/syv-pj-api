@@ -7,7 +7,7 @@ drives the app per request and injects the Worker `env` into the ASGI scope, so
 Before hitting FastAPI, every request passes through a fail-closed Cloudflare
 Access RS256 JWT guard (`personajes.api.access_guard`) that validates
 `Cf-Access-Jwt-Assertion` against `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`,
-and `CF_ACCESS_ALLOWED_EMAIL`.
+and `CF_ACCESS_ALLOWED_EMAIL`, or the Service Token in `CF_ACCESS_SERVICE_CLIENT_ID`.
 
 Two env knobs are set before importing the app:
   - `KDX_RUNTIME=worker` so the lifespan skips the local-SQLite catalog seed
@@ -79,6 +79,7 @@ class Default(WorkerEntrypoint):
             allowed_email=_env_str(self.env, "CF_ACCESS_ALLOWED_EMAIL"),
             team_domain=_env_str(self.env, "CF_ACCESS_TEAM_DOMAIN"),
             aud=_env_str(self.env, "CF_ACCESS_AUD"),
+            allowed_service_client_id=_env_str(self.env, "CF_ACCESS_SERVICE_CLIENT_ID"),
         )
         token = request.js_object.headers.get("cf-access-jwt-assertion")
         if not isinstance(token, str):

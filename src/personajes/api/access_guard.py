@@ -32,11 +32,13 @@ class AccessConfig:
     allowed_email: str
     team_domain: str
     aud: str
+    allowed_service_client_id: str = ""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "allowed_email", self.allowed_email.strip().lower())
         object.__setattr__(self, "team_domain", _normalize_team_domain(self.team_domain))
         object.__setattr__(self, "aud", self.aud.strip())
+        object.__setattr__(self, "allowed_service_client_id", self.allowed_service_client_id.strip())
 
     @property
     def is_configured(self) -> bool:
@@ -92,7 +94,8 @@ async def verify_access_jwt(
 ) -> tuple[bool, int, str]:
     """Validate a `Cf-Access-Jwt-Assertion` token fail-closed.
 
-    Returns `(ok, http_status, detail_or_email)`.
+    Accepts the allowed email or, when configured, one Access Service Token
+    (its `common_name` is the token's client ID). Returns `(ok, http_status, detail_or_identity)`.
     """
     if not config.is_configured:
         return False, 403, "Cloudflare Access not configured"
@@ -133,9 +136,17 @@ async def verify_access_jwt(
         return False, 403, "Access JWT not yet valid"
 
     email = payload.get("email")
-    if not isinstance(email, str) or email.strip().lower() != config.allowed_email:
+    common_name = payload.get("common_name")
+    if isinstance(email, str) and email.strip().lower() == config.allowed_email:
+        identity = email.strip().lower()
+    elif (
+        config.allowed_service_client_id
+        and isinstance(common_name, str)
+        and common_name.strip() == config.allowed_service_client_id
+    ):
+        identity = config.allowed_service_client_id
+    else:
         return False, 403, "Forbidden Access identity"
-    normalized_email = email.strip().lower()
 
     certs_url = f"https://{config.team_domain}/cdn-cgi/access/certs"
     cached_keys = jwks_cache.get("keys")
@@ -184,4 +195,4 @@ async def verify_access_jwt(
     if not verified:
         return False, 403, "Invalid Access JWT signature"
 
-    return True, 200, normalized_email
+    return True, 200, identity
