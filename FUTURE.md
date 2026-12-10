@@ -11,7 +11,7 @@ Hoja de ruta viva del motor de personajes. El estado técnico actual vive en [`A
 
 ## 2. Escuadras v1 compatibles con `cadena-de-mando`
 
-- [ ] Actualizar el submódulo `vendor/syv-pj` desde `697c722` hasta incluir las escuadras tipo de Confederación (`fuerzas_armadas`) y Ejército Rojo (`ejercito_rojo`) (`7e7f897`+).
+- [x] Submódulo `vendor/syv-pj` en `7e7f897`: escuadras en `GET /meta/escuadra` y especialidad/subfacción fijables por `tag`.
 - [ ] Restringir la primera salida pública a esas dos facciones y soportar generación/simulación de sus **16 + 16 = 32 unidades** respetando puesto, orden de mando, variantes por género (Hermana de Batalla) y vestidura.
 
 ## 3. Narrativa y detalles visuales con Workers AI (`env.AI`)

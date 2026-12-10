@@ -29,12 +29,20 @@ class EjemploInmutable(Exception):
     """Mutation attempted on an immutable example character — surfaces as HTTP 409."""
 
 
+_PINNED_CATEGORIES = ("subfaccion", "especialidad")
+
+
 def _resolve_required_tags(
     required: list[str], faccion: str | None, rango: str | None
-) -> tuple[str | None, str | None, list[str]]:
-    """Split required tags into (faccion, rango, additive) or raise InviableTags."""
+) -> tuple[str | None, str | None, dict[str, str], list[str]]:
+    """Split required tags into (faccion, rango, pinned, additive) or raise InviableTags.
+
+    `pinned` maps a phase key to the value the pipeline must use instead of drawing
+    (subfaccion slug, full especialidad tag), so the draw never adds a rival tag.
+    """
     seen_faccion: set[str] = set()
     seen_rango: set[str] = set()
+    pinned: dict[str, str] = {}
     additive: list[str] = []
 
     for tag in required:
@@ -47,6 +55,11 @@ def _resolve_required_tags(
             seen_faccion.add(slug)
         elif cat == "rango":
             seen_rango.add(slug)
+        elif cat in _PINNED_CATEGORIES:
+            value = slug if cat == "subfaccion" else tag
+            if pinned.get(cat, value) != value:
+                raise InviableTags(f"{cat} exigida en conflicto")
+            pinned[cat] = value
         else:
             additive.append(tag)
 
@@ -64,7 +77,7 @@ def _resolve_required_tags(
             raise InviableTags("rango exigido distinto del parámetro rango")
         rango = only
 
-    return faccion, rango, additive
+    return faccion, rango, pinned, additive
 
 
 async def generate_ephemeral(
@@ -79,11 +92,12 @@ async def generate_ephemeral(
 ) -> Character:
     """Run the pipeline, enforce required tags, raise InviableTags on conflict."""
     required = required_tags or []
-    faccion, rango, additive = _resolve_required_tags(required, faccion, rango)
+    faccion, rango, pinned, additive = _resolve_required_tags(required, faccion, rango)
 
     character, semilla_usada = await generate_character(
         catalog=catalog,
         prose_provider=prose,
+        parametros=pinned,
         faccion=faccion,
         rango=rango,
         semilla=semilla,
