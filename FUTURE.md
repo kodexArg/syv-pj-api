@@ -22,4 +22,4 @@ Hoja de ruta viva del motor de personajes. El estado técnico actual vive en [`A
 ## 4. Simulación, depuración estética e integración frontend
 
 - [ ] Simular escuadras completas de 32 personajes y depurar reglas estéticas, pesos y coherencia de vestimenta/atributos.
-- [ ] Conectar la API desplegada con `syv-pj-frontend` (Astro 7 + Svelte 5 + `@astrojs/cloudflare` vía Service Binding `BACKEND → syv-pj-api`).
+- [x] Conectar la API desplegada con `syv-pj-mgr` (Astro 7 + Svelte 5 + `@astrojs/cloudflare` vía Service Binding `BACKEND → syv-pj-api`, mismo app de Access).
