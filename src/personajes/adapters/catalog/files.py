@@ -92,6 +92,8 @@ class FileCatalog:
             return self.subfacciones()
         if categoria == "faccion":
             return self.facciones()
+        if categoria == "escuadra":
+            return list(self._frontmatters("escuadras"))
         # Open catalog: an unknown category simply has no curated entries yet.
         return []
 

@@ -52,3 +52,11 @@ def test_meta_subcategory_filter(client):
     assert resp.status_code == 200
     assert resp.json()
     assert all(e["subcategoria"] == "arma" for e in resp.json())
+
+
+def test_meta_escuadra_lists_the_two_cadena_de_mando_squads(client):
+    escuadras = {e["slug"]: e for e in client.get("/meta/escuadra").json()}
+    assert set(escuadras) == {"fuerzas_armadas", "ejercito_rojo"}
+    for escuadra in escuadras.values():
+        puestos = sum(p.get("cantidad", 1) for p in escuadra["puestos"])
+        assert puestos == 16
