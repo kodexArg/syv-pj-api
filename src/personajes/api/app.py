@@ -11,7 +11,7 @@ from fastapi import FastAPI
 
 from .. import __version__
 from .deps import get_catalog, get_db_path, _local_repository
-from .routers import canonizar, generar, meta, personaje
+from .routers import canonizar, generar, meta, personaje, plantel
 
 _DESCRIPTION = (
     "Motor del juego *Subordinación y Valor*: generación procedural de personajes "
@@ -49,6 +49,7 @@ def create_app() -> FastAPI:
     app.include_router(generar.router)
     app.include_router(canonizar.router)
     app.include_router(meta.router)
+    app.include_router(plantel.router)
     return app
 
 
