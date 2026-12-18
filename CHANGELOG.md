@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- group: nombres-723180c
+  priority: low
+  changes:
+    - chore(submodule): `vendor/syv-pj` a `723180c` — «Soldado Confederado» pasa a «Fusilero» y «Piquetero» a «Patriota», con los mismos slugs; sin migrar D1 (las escuadras guardadas conservan su copia del nombre)
+    - test: `test_nombres_puestos.py`; 411 passed, 5 xfailed
 - group: pieles-paletas
   priority: medium
   changes:
