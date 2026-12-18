@@ -22,9 +22,13 @@ def test_specialties_are_served_from_every_pool(client):
     assert len(body) > 100
     for entry in body:
         assert entry["nombre"] and any(t.startswith("pool/") for t in entry["tags"])
-        # Served as the files say: each pool has one «no specialty» entry, the rest are
-        # `especialidad/<sub>/<x>` (some upstream tags still spell the slug with hyphens).
-        assert entry["slug"] == "sin_especialidad" or entry["slug"].startswith("especialidad/")
+        # Each pool has one «no specialty» entry (slug without the category prefix);
+        # every other slug is its own `especialidad/<sub>/<x>` tag, spelled with underscores.
+        assert not any("-" in t for t in entry["tags"] if t.startswith("especialidad/"))
+        if entry["slug"] == "sin_especialidad":
+            assert "especialidad/sin_especialidad" in entry["tags"]
+        else:
+            assert entry["slug"] in entry["tags"]
     pools = {t for e in body for t in e["tags"] if t.startswith("pool/")}
     assert {"pool/fuerzas_armadas", "pool/ejercito_rojo"} <= pools
 
