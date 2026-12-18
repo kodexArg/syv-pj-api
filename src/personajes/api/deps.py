@@ -15,9 +15,11 @@ from fastapi import Request
 
 from ..adapters.catalog.files import FileCatalog
 from ..adapters.image_prompt.stub import StubImagePromptProvider
+from ..adapters.portraits.files import FilePortraitStore
 from ..adapters.prose.stub import StubProseProvider
 from ..ports.catalog import CatalogProvider
 from ..ports.image_prompt import ImagePromptProvider
+from ..ports.portraits import PortraitStore
 from ..ports.prose import ProseProvider
 from ..ports.storage import CharacterRepository
 from .services import EncounterPlates
@@ -108,3 +110,22 @@ async def get_repository(request: Request) -> CharacterRepository:
 
 async def get_encounter_plates() -> EncounterPlates:
     return _encounter_plates()
+
+
+_PORTRAITS_DIR = os.environ.get("KDX_RETRATOS_DIR", "./var/retratos")
+
+
+@lru_cache
+def _local_portraits() -> PortraitStore:
+    return FilePortraitStore(_PORTRAITS_DIR)
+
+
+async def get_portraits(request: Request) -> PortraitStore:
+    """R2 (`env.RETRATOS`) on the Worker, a local folder in dev."""
+    env = request.scope.get("env")
+    bucket = getattr(env, "RETRATOS", None) if env is not None else None
+    if bucket is not None:
+        from ..adapters.portraits.r2 import R2PortraitStore
+
+        return R2PortraitStore(bucket)
+    return _local_portraits()

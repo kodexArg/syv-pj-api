@@ -28,6 +28,10 @@
 			"database_id": "d95aaa08-6b41-4f23-9b6f-1bf22565c528"
 		}
 	],
+	// Character portraits (API.md PUT/GET /personaje/{slug}/retrato), keys `retratos/<slug>`.
+	"r2_buckets": [
+		{ "binding": "RETRATOS", "bucket_name": "syv-pj-retratos" }
+	],
 	"ai": {
 		"binding": "AI"
 	},

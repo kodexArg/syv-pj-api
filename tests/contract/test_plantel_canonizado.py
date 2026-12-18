@@ -20,8 +20,8 @@ def test_hoja_format_returns_full_sheets_seated_by_tag(client):
         assert hoja["extras"]["semilla"].isdigit()
         assert {"rol", "especialidad"} <= set(hoja["identidad"])
         assert "apariencia" in hoja
-    assert "equipo/vestidura/gorra_estrella_roja" in hojas[0]["tags"]
-    assert "equipo/vestidura/poncho_rojo" in hojas[0]["tags"]
+    assert "uniforme/poncho/rojo_bordes_negros" in hojas[0]["tags"]
+    assert not any(t.startswith("equipo/vestidura/") for h in hojas for t in h["tags"])
 
 
 def test_hoja_and_barraca_describe_the_same_roster(client):

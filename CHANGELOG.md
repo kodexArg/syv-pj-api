@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- group: escuadras-uniforme
+  priority: critical
+  changes:
+    - feat(uniforme): port de `decidir.gd` sobre el SSOT `vendor/syv-pj/resources/uniforme/` (`domain/uniforme.py`); las hojas de Rojo y Confederación se visten tras el Planner con tags `uniforme/<paso>/<slug>` en lugar de `equipo/vestidura/*`; `barraca_syv_pj` lleva el `uniforme` completo y `pelo.peinado`
+    - feat(escuadras): `SquadRepository` (memory, sqlite, d1, tabla `squads`), `/escuadras`, `/escuadra/{slug}` (asignación con 409 y motivo, una persona en una sola escuadra, canonización que congela) y `/ejercitos`; `GET /plantel?canonizado=1` sale de la escuadra canonizada más reciente de cada ejército
+    - feat(personajes): `GET /personajes` paginado y filtrable (`domain/filtro.py`, el mismo vocabulario que las restricciones); `POST /canonizar` en lote (hasta 100)
+    - feat(retrato): `PortraitStore` (memory, files, R2 `syv-pj-retratos`) con `PUT`/`GET /personaje/{slug}/retrato` y campo `retrato`
+    - chore(migración): `worker/migrate_uniforme.py` (determinista, idempotente, con test) vistió los 32 canonizados previos de D1; respaldo previo en `~/.local/state/syv/`
+    - docs(adr): ADR-010; submódulo `vendor/syv-pj` a `30e9154`; 389 passed, 5 xfailed
 - group: plantel-canonizado
   priority: high
   changes:

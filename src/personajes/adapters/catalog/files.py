@@ -85,6 +85,13 @@ class FileCatalog:
         # resources/reglas/<key>.md — one markdown leaf per rule (clave/valor).
         return {fm["clave"]: fm["valor"] for fm in self._frontmatters("reglas")}
 
+    @lru_cache(maxsize=None)
+    def uniforme(self) -> dict:
+        # resources/uniforme/: pasos.md (steps + tables) and one profile per army.
+        fronts = {fm["clave"]: fm for fm in self._frontmatters("uniforme")}
+        pasos = fronts.pop("uniforme_pasos")
+        return {"pasos": pasos, "ejercitos": {fm["ejercito"]: fm for fm in fronts.values()}}
+
     def categoria(self, categoria: str) -> list[dict]:
         if categoria in _CATALOG_FILES:
             return list(self._frontmatters(f"catalogos/{categoria}"))

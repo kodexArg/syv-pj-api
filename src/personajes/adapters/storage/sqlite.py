@@ -11,13 +11,14 @@ an edge adapter behind `ports/storage.py`.
 from __future__ import annotations
 
 import asyncio
-import json
-from dataclasses import asdict
 from pathlib import Path
 
 import aiosqlite
 
-from ...domain.entities import Appearance, Attributes, Character, Identity, Metadata, Milestone
+from ...domain.entities import Character, Squad
+from .codec import decode_character as _decode
+from .codec import decode_squad
+from .codec import encode as _encode
 
 _CREATE_CHARACTERS = """
 CREATE TABLE IF NOT EXISTS characters (
@@ -37,22 +38,14 @@ CREATE TABLE IF NOT EXISTS seed_index (
 """
 
 
-def _encode(character: Character) -> str:
-    return json.dumps(asdict(character), ensure_ascii=False)
 
 
-def _decode(data: str) -> Character:
-    d = json.loads(data)
-    return Character(
-        identity=Identity(**d["identity"]),
-        attributes=Attributes(**d["attributes"]),
-        metadata=Metadata(**d["metadata"]),
-        tags=list(d.get("tags", [])),
-        story=d.get("story"),
-        history=[Milestone(**m) for m in d.get("history", [])],
-        extras=d.get("extras"),
-        appearance=Appearance(**d["appearance"]) if d.get("appearance") else None,
-    )
+_CREATE_SQUADS = """
+CREATE TABLE IF NOT EXISTS squads (
+    slug TEXT PRIMARY KEY,
+    data TEXT NOT NULL
+)
+"""
 
 
 def _like_prefix(category: str) -> str:
@@ -85,6 +78,7 @@ class SqliteCharacterRepository:
                     db = await aiosqlite.connect(self._path)
                     await db.execute(_CREATE_CHARACTERS)
                     await db.execute(_CREATE_SEED_INDEX)
+                    await db.execute(_CREATE_SQUADS)
                     await db.commit()
                     self._db = db
         return self._db
@@ -112,8 +106,38 @@ class SqliteCharacterRepository:
 
     async def has_slug(self, slug: str) -> bool:
         db = await self._conn()
-        async with db.execute("SELECT 1 FROM characters WHERE slug = ?", (slug,)) as cur:
+        async with db.execute(
+            "SELECT 1 FROM characters WHERE slug = ? UNION SELECT 1 FROM squads WHERE slug = ?", (slug, slug)
+        ) as cur:
             return await cur.fetchone() is not None
+
+    async def all(self) -> list[Character]:
+        db = await self._conn()
+        async with db.execute("SELECT data FROM characters") as cur:
+            rows = await cur.fetchall()
+        return [_decode(row[0]) for row in rows]
+
+    async def get_squad(self, slug: str) -> Squad | None:
+        db = await self._conn()
+        async with db.execute("SELECT data FROM squads WHERE slug = ?", (slug,)) as cur:
+            row = await cur.fetchone()
+        return decode_squad(row[0]) if row else None
+
+    async def save_squad(self, squad: Squad) -> None:
+        db = await self._conn()
+        await db.execute("INSERT OR REPLACE INTO squads (slug, data) VALUES (?, ?)", (squad.slug, _encode(squad)))
+        await db.commit()
+
+    async def delete_squad(self, slug: str) -> None:
+        db = await self._conn()
+        await db.execute("DELETE FROM squads WHERE slug = ?", (slug,))
+        await db.commit()
+
+    async def squads(self) -> list[Squad]:
+        db = await self._conn()
+        async with db.execute("SELECT data FROM squads") as cur:
+            rows = await cur.fetchall()
+        return [decode_squad(row[0]) for row in rows]
 
     async def tagged(self, category: str) -> list[Character]:
         db = await self._conn()

@@ -55,3 +55,28 @@ class Character:
     history: list[Milestone] = field(default_factory=list)
     extras: dict | None = None
     appearance: Appearance | None = None
+    portrait: str | None = None
+
+
+@dataclass
+class Post:
+    """One squad post (MODEL.md §4): who may fill it and who does."""
+
+    order: int
+    name: str
+    rank: str | None = None
+    specialty: str | None = None
+    constraints: dict = field(default_factory=dict)
+    character: str | None = None
+
+
+@dataclass
+class Squad:
+    """A squad of 1..16 posts of one army; frozen once canonized (MODEL.md §4)."""
+
+    slug: str
+    name: str
+    army: str
+    metadata: Metadata
+    constraints: dict = field(default_factory=dict)
+    posts: list[Post] = field(default_factory=list)

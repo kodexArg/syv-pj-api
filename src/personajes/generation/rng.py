@@ -24,6 +24,10 @@ class PortableRng:
         digest = hashlib.sha256(seed.encode("utf-8")).digest()
         self._random = random.Random(int.from_bytes(digest[:8], "big"))
 
+    def random(self) -> float:
+        """Uniform float in [0, 1)."""
+        return self._random.random()
+
     def chance(self, pct: float) -> bool:
         """True with probability `pct` percent (portable percentage)."""
         return self._random.random() * 100.0 < pct
