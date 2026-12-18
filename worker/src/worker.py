@@ -19,6 +19,7 @@ Two env knobs are set before importing the app:
 
 import json
 import os
+import time
 from pathlib import Path
 
 os.environ["KDX_RUNTIME"] = "worker"
@@ -27,9 +28,31 @@ os.environ.setdefault(
 )
 
 from personajes.api.access_guard import AccessConfig, verify_access_jwt  # noqa: E402
+from personajes import telemetry  # noqa: E402
 from personajes.api.app import app  # noqa: E402
 
 from workers import Response, WorkerEntrypoint  # noqa: E402
+
+
+def _warm_catalog() -> None:
+    """Parse the bundled catalog at import time, so it lands in the Python snapshot
+    (`python_dedicated_snapshot`) instead of being re-parsed by every new isolate."""
+    from personajes.api.deps import _catalog
+
+    catalog = _catalog()
+    for load in (catalog.reglas, catalog.uniforme, catalog.rangos, catalog.facciones,
+                 catalog.subfacciones, catalog.especialidades, catalog.rules_digest, catalog.apellidos):
+        load()
+    for categoria in ("escuadra", "aspecto", "habilidad", "entrenamiento", "equipo", "rasgo", "ascendencia"):
+        catalog.categoria(categoria)
+    for genero in ("masculino", "femenino"):
+        catalog.nombres(genero)
+
+
+try:
+    _warm_catalog()
+except Exception:  # a cold catalog is slower, never fatal
+    pass
 
 _JWKS_CACHE: dict = {}
 
@@ -44,18 +67,23 @@ async def _fetch_jwks(url: str) -> dict:
     return data.to_py() if hasattr(data, "to_py") else data
 
 
+_KEY_CACHE: dict = {}
+
+
 async def _verify_rs256(jwk: dict, signing_input: bytes, signature: bytes) -> bool:
     from js import Object, crypto
     from pyodide.ffi import to_js
 
-    jwk_js = to_js(jwk, dict_converter=Object.fromEntries)
-    alg_js = to_js(
-        {"name": "RSASSA-PKCS1-v1_5", "hash": {"name": "SHA-256"}},
-        dict_converter=Object.fromEntries,
-    )
-    key = await crypto.subtle.importKey(
-        "jwk", jwk_js, alg_js, False, to_js(["verify"])
-    )
+    cache_key = (jwk.get("kid"), jwk.get("n"))
+    key = _KEY_CACHE.get(cache_key)
+    if key is None:  # importKey once per isolate and signing key
+        jwk_js = to_js(jwk, dict_converter=Object.fromEntries)
+        alg_js = to_js(
+            {"name": "RSASSA-PKCS1-v1_5", "hash": {"name": "SHA-256"}},
+            dict_converter=Object.fromEntries,
+        )
+        key = await crypto.subtle.importKey("jwk", jwk_js, alg_js, False, to_js(["verify"]))
+        _KEY_CACHE[cache_key] = key
     return bool(
         await crypto.subtle.verify(
             "RSASSA-PKCS1-v1_5",
@@ -85,6 +113,7 @@ class Default(WorkerEntrypoint):
         if not isinstance(token, str):
             token = None
 
+        started = time.perf_counter()
         ok, status, detail = await verify_access_jwt(
             token,
             config,
@@ -99,4 +128,5 @@ class Default(WorkerEntrypoint):
                 headers={"content-type": "application/json"},
             )
 
+        telemetry.guard_ms.set((time.perf_counter() - started) * 1000)
         return await asgi.fetch(app, request.js_object, self.env)

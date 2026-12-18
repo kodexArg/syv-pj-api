@@ -62,10 +62,13 @@ PALETTES = ("telas", "pelo_colores", "pieles")
 
 @router.get("/uniforme/paletas")
 async def paletas_uniforme(catalog=Depends(get_catalog)):
-    """Cadena de Mando color palettes from the uniform SSOT (API.md §4.5): `[{indice, slug, color}]`."""
+    """Cadena de Mando color palettes from the uniform SSOT (API.md §4.5): `[{indice, slug, nombre, color}]`."""
     pasos = catalog.uniforme()["pasos"]
     return {
-        name: [{"indice": e["indice"], "slug": e["slug"], "color": e["color"]} for e in sorted(pasos[name], key=lambda e: e["indice"])]
+        name: [
+            {"indice": e["indice"], "slug": e["slug"], "nombre": e.get("nombre", e["slug"]), "color": e["color"]}
+            for e in sorted(pasos[name], key=lambda e: e["indice"])
+        ]
         for name in PALETTES
     }
 
@@ -73,7 +76,11 @@ async def paletas_uniforme(catalog=Depends(get_catalog)):
 @router.get("/{categoria}/{subcategoria}", response_model=list[dict])
 async def meta_subcategoria(categoria: str, subcategoria: str, catalog=Depends(get_catalog)):
     """Catalog entries of a category filtered by subcategory (e.g. `/meta/equipo/arma`)."""
-    return [e for e in catalog.categoria(categoria) if e.get("subcategoria") == subcategoria]
+    tag = f"{categoria}/{subcategoria}"
+    return [
+        e for e in catalog.categoria(categoria)
+        if e.get("subcategoria") == subcategoria or tag in (e.get("tags") or [])
+    ]
 
 
 @router.get("/{categoria}", response_model=list[dict])

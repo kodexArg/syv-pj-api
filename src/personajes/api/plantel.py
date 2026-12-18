@@ -13,6 +13,8 @@ export the same way (API.md §2.1).
 
 from __future__ import annotations
 
+import asyncio
+
 import hashlib
 
 from ..domain.cadena_de_mando import (
@@ -30,7 +32,7 @@ from ..generation.rng import PortableRng
 from ..ports.catalog import CatalogProvider
 from ..ports.prose import ProseProvider
 from ..ports.storage import CharacterRepository, SquadRepository
-from .escuadras import SquadService
+from .escuadras import recency as _squad_recency
 from .serializers import personaje_to_contract
 
 REGLA = "cadena_de_mando"
@@ -171,23 +173,26 @@ async def build_plantel_canonizado(
     (one holder per post, the latest `canonizado_en` wins).
     """
     roster = _Roster(catalog, ejercito)
-    service = SquadService(catalog, repo, squads)
+    # Two independent D1 round trips, in parallel; everything else is in memory.
+    all_squads, characters = await asyncio.gather(squads.squads(), repo.all())
+    by_slug = {c.identity.slug: c for c in characters}
+    canonized = sorted((s for s in all_squads if s.metadata.canonizado_en), key=_squad_recency, reverse=True)
     holders: dict[int, Character] = {}
     names: dict[int, str] = {}
     fallback: set[int] = set()
     for army in roster.ejercitos:
-        squad = await service.latest_canonized(army["slug"])
+        squad = next((s for s in canonized if s.army == army["slug"]), None)
         if squad is None:
             fallback |= {n for n in roster.slots if roster.slots[n][0] is army}
             continue
         for post in squad.posts:
             numero = army["desde"] + post.order - 1
-            character = await repo.get(post.character) if post.character else None
+            character = by_slug.get(post.character) if post.character else None
             if character is not None and numero in roster.slots:
                 holders[numero] = character
                 names[numero] = post.name
     if fallback:
-        for character in await repo.tagged(PLACE):
+        for character in characters:
             numero = numero_of(character.tags)
             if numero not in fallback:
                 continue

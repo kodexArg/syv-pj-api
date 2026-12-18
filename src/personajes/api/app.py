@@ -5,11 +5,12 @@
 from __future__ import annotations
 
 import os
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from .. import __version__
+from .. import __version__, telemetry
 from .deps import get_catalog, get_db_path, _local_repository
 from .routers import aspecto, canonizar, escuadras, generar, meta, personaje, plantel
 
@@ -52,7 +53,33 @@ def create_app() -> FastAPI:
     app.include_router(plantel.router)
     app.include_router(escuadras.router)
     app.include_router(aspecto.router)
+    app.add_middleware(_ServerTiming)
     return app
+
+
+class _ServerTiming:
+    """Pure-ASGI middleware: `Server-Timing: app;dur=…, d1;dur=…;desc="<n> consultas"`."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        stats = telemetry.start()
+        started = time.perf_counter()
+
+        async def send_with_timing(message):
+            if message["type"] == "http.response.start":
+                app_ms = (time.perf_counter() - started) * 1000
+                value = f'app;dur={app_ms:.1f}, d1;dur={stats.seconds * 1000:.1f};desc="{stats.queries} consultas"'
+                guard = telemetry.guard_ms.get()
+                if guard is not None:
+                    value += f", acceso;dur={guard:.1f}"
+                message.setdefault("headers", []).append((b"server-timing", value.encode()))
+            await send(message)
+
+        await self.app(scope, receive, send_with_timing)
 
 
 app = create_app()
