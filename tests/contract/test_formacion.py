@@ -101,3 +101,24 @@ def test_aspecto_errors(client):
     assert resp.status_code == 409
     clash = {"ejercito": "rojo", "fijo": ["poncho:Negro", "chaleco:Táctico"]}
     assert client.get("/aspecto", params=clash).status_code == 409
+
+
+def test_every_hair_tag_the_generator_draws_has_a_godot_color(client):
+    from personajes.adapters.catalog.files import FileCatalog
+
+    catalog = FileCatalog()
+    palette = {c["slug"] for c in catalog.uniforme()["pasos"]["pelo_colores"]}
+    drawn = {
+        slug
+        for tabla in catalog.reglas()["fenotipo_ascendencias"].values()
+        for slug in (tabla.get("pelo") or {})
+    }
+    assert drawn <= palette, drawn - palette
+
+
+def test_redhead_exports_color_index_6(client):
+    hoja = client.get("/plantel", params={"formato": "hoja", "ejercito": "Rojo", "semilla": 1}).json()["personajes"][0]
+    hoja["tags"] = [t for t in hoja["tags"] if not t.startswith("pelo/")] + ["pelo/pelirrojo"]
+    hoja["extras"] = {"semilla": "pelirrojo-1"}
+    ficha = client.post("/canonizar", json=hoja).json()
+    assert ficha["aspecto"]["color_pelo"] == 6
