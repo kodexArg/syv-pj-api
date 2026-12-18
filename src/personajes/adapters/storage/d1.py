@@ -34,15 +34,6 @@ _CREATE_SEED_INDEX = (
 _CREATE_SQUADS = "CREATE TABLE IF NOT EXISTS squads (slug TEXT PRIMARY KEY, data TEXT NOT NULL)"
 
 
-def _js_list(items: list):
-    try:  # Pyodide: D1 `batch` wants a JS array of prepared statements.
-        from pyodide.ffi import to_js
-
-        return to_js(items)
-    except ImportError:
-        return items
-
-
 async def _q(awaitable):
     """Await one D1 round trip, counted in the request's Server-Timing."""
     async with telemetry.query():
@@ -76,12 +67,12 @@ class D1CharacterRepository:
         self._ready = False
 
     async def _ensure_schema(self) -> None:
-        # Create-if-not-exists, idempotent; once per isolate, in a single D1 batch.
+        # Create-if-not-exists, idempotent; once per isolate (not once per request).
         global _SCHEMA_READY
         if self._ready or _SCHEMA_READY:
             return
-        statements = [self._db.prepare(sql) for sql in (_CREATE_CHARACTERS, _CREATE_SEED_INDEX, _CREATE_SQUADS)]
-        await _q(self._db.batch(_js_list(statements)))
+        for sql in (_CREATE_CHARACTERS, _CREATE_SEED_INDEX, _CREATE_SQUADS):
+            await _q(self._db.prepare(sql).run())
         self._ready = _SCHEMA_READY = True
 
     async def get(self, slug: str) -> Character | None:
