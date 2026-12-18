@@ -33,6 +33,27 @@ from personajes.api.app import app  # noqa: E402
 
 from workers import Response, WorkerEntrypoint  # noqa: E402
 
+
+def _warm_catalog() -> None:
+    """Parse the bundled catalog at import time, so it lands in the Python snapshot
+    (`python_dedicated_snapshot`) instead of being re-parsed by every new isolate."""
+    from personajes.api.deps import _catalog
+
+    catalog = _catalog()
+    for load in (catalog.reglas, catalog.uniforme, catalog.rangos, catalog.facciones,
+                 catalog.subfacciones, catalog.especialidades, catalog.rules_digest, catalog.apellidos):
+        load()
+    for categoria in ("escuadra", "aspecto", "habilidad", "entrenamiento", "equipo", "rasgo", "ascendencia"):
+        catalog.categoria(categoria)
+    for genero in ("masculino", "femenino"):
+        catalog.nombres(genero)
+
+
+try:
+    _warm_catalog()
+except Exception:  # a cold catalog is slower, never fatal
+    pass
+
 _JWKS_CACHE: dict = {}
 
 
