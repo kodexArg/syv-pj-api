@@ -52,6 +52,11 @@ def numero_of(tags: list[str]) -> int | None:
     return numero
 
 
+def hair_colors(reglas_uniforme: dict) -> dict[str, int]:
+    """`pelo` tag slug -> Godot hair color index, from `pelo_colores` (the SSOT palette)."""
+    return {c["slug"]: c["indice"] for c in reglas_uniforme["pelo_colores"]}
+
+
 def aspect(tabla: dict, reglas_uniforme: dict, tags: list[str], genero: str) -> dict | None:
     """What Cadena de Mando draws for a sheet, in Godot values; None outside the game armies.
 
@@ -68,7 +73,7 @@ def aspect(tabla: dict, reglas_uniforme: dict, tags: list[str], genero: str) -> 
             "sexo": sexo.get("sexo"),
             "plantilla": sexo.get("plantilla"),
             "piel": _first_mapped(tags, "piel", tabla["piel_tono"]),
-            "color_pelo": _first_mapped(tags, "pelo", tabla["pelo_color"]),
+            "color_pelo": _first_mapped(tags, "pelo", hair_colors(reglas_uniforme)),
             **uniforme.from_tags(reglas_uniforme, tags),
             "mano": next((tabla["mano"][w] for w in weapons if w in tabla["mano"]), None),
         }
@@ -100,6 +105,6 @@ def export_character(
         "cuerpo": _compact({"sexo": sexo.get("sexo"), "plantilla": sexo.get("plantilla")}),
         "piel": _compact({"tono": _first_mapped(tags, "piel", tabla["piel_tono"])}),
         "rostro": tabla["rostro"],
-        "pelo": _compact({"color": _first_mapped(tags, "pelo", tabla["pelo_color"]), "peinado": peinado}),
+        "pelo": _compact({"color": _first_mapped(tags, "pelo", hair_colors(reglas_uniforme)), "peinado": peinado}),
         "uniforme": _compact({**decision, "mano": mano}),
     }

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- group: pelirrojo
+  priority: medium
+  changes:
+    - fix(aspecto): el color de pelo se traduce con `pelo_colores` del SSOT (`hair_colors`); `pelo/pelirrojo` exporta el índice 6 en `aspecto.color_pelo` y `barraca_syv_pj`
+    - test: todo color de pelo que sortea el fenotipo tiene índice de Godot; 400 passed, 5 xfailed; submódulo a `c43a1aa`
 - group: facetas-aspecto
   priority: high
   changes:
