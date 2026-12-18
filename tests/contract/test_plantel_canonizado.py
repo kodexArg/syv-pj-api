@@ -5,6 +5,11 @@ from __future__ import annotations
 PLATE = r"^[A-Z0-9]{8}$"
 
 
+def _bare(entry: dict) -> dict:
+    """A roster entry without its fingerprint (API.md «Huella»)."""
+    return {k: v for k, v in entry.items() if k != "huella"}
+
+
 def _hojas(client, **params):
     body = client.get("/plantel", params={"formato": "hoja", **params}).json()
     assert (body["version"], body["contrato"]) == (1, "hoja")
@@ -48,6 +53,7 @@ def test_canonizing_sheets_fills_the_canonized_roster(client):
     for p, g in zip(plantel, generated[:3]):
         assert p["identidad"]["slug"] in slugs
         # The canonized export is the generated export plus the slug.
+        g, p = _bare(g), _bare(p)
         assert {**g, "identidad": {**g["identidad"], "slug": p["identidad"]["slug"]}} == p
 
 
@@ -82,7 +88,7 @@ def test_canonized_roster_in_hoja_format_returns_the_full_sheets(client):
     slug = client.post("/canonizar", json=hoja).json()["identidad"]["slug"]
     body = client.get("/plantel", params={"canonizado": 1, "formato": "hoja"}).json()
     assert body["contrato"] == "hoja"
-    assert body["personajes"] == [client.get(f"/personaje/{slug}").json()]
+    assert [_bare(p) for p in body["personajes"]] == [client.get(f"/personaje/{slug}").json()]
 
 
 def test_canonized_slug_sheet_carries_the_model_inventory(client):

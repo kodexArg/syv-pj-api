@@ -11,6 +11,7 @@ line). No JSON (AGENTS.md). Loaded once and cached; the files are data, not code
 from __future__ import annotations
 
 import os
+import hashlib
 from functools import lru_cache
 from pathlib import Path
 
@@ -84,6 +85,15 @@ class FileCatalog:
     def reglas(self) -> dict:
         # resources/reglas/<key>.md — one markdown leaf per rule (clave/valor).
         return {fm["clave"]: fm["valor"] for fm in self._frontmatters("reglas")}
+
+    @lru_cache(maxsize=None)
+    def rules_digest(self) -> str:
+        # API.md «Huella»: uniforme/*.md + reglas/cadena_de_mando.md, by file name.
+        files = [*(self.base / "uniforme").glob("*.md"), self.base / "reglas" / "cadena_de_mando.md"]
+        digest = hashlib.sha256()
+        for path in sorted(files, key=lambda p: p.name):
+            digest.update(path.read_bytes())
+        return digest.hexdigest()
 
     @lru_cache(maxsize=None)
     def uniforme(self) -> dict:

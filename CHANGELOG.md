@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- group: huella
+  priority: medium
+  changes:
+    - feat(plantel): `huella` por entrada y del plantel completo (API.md «Huella»), sobre lo servido y `rules_digest` (uniforme + cadena_de_mando); sin otros cambios de forma
+    - test: `test_huella.py` (definición, estabilidad, cambio por dato y por reglas, plantel vacío); 405 passed, 5 xfailed; submódulo a `6b3689a`
 - group: pelirrojo
   priority: medium
   changes:

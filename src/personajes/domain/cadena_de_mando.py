@@ -8,6 +8,7 @@ with no entry in the table is left out: the Godot client fills that field from `
 from __future__ import annotations
 
 import hashlib
+import json
 
 from . import uniforme
 from .tags import category_of, slug_of
@@ -30,9 +31,21 @@ def _compact(d: dict) -> dict:
     return {k: v for k, v in d.items() if v is not None}
 
 
-def envelope(tabla: dict, personajes: list[dict], contrato: str | None = None) -> dict:
-    """Wrap characters in the roster envelope (`barraca_syv_pj` unless told otherwise)."""
-    return {"version": tabla["version"], "contrato": contrato or tabla["contrato"], "personajes": personajes}
+def _canon(obj: object) -> bytes:
+    """API.md «Huella»: UTF-8 JSON, sorted keys, no spaces, non-ASCII kept."""
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def huella(reglas: str, personaje: dict) -> str:
+    """Fingerprint of one served roster entry (without its own `huella`)."""
+    return hashlib.sha256(_canon({"reglas": reglas, "personaje": personaje})).hexdigest()
+
+
+def envelope(tabla: dict, personajes: list[dict], contrato: str | None = None, reglas: str = "") -> dict:
+    """Wrap characters in the roster envelope (`barraca_syv_pj` unless told otherwise), fingerprinted."""
+    stamped = [{**p, "huella": huella(reglas, p)} for p in personajes]
+    total = hashlib.sha256(_canon({"reglas": reglas, "huellas": [p["huella"] for p in stamped]})).hexdigest()
+    return {"version": tabla["version"], "contrato": contrato or tabla["contrato"], "huella": total, "personajes": stamped}
 
 
 PLACE = "cadena_de_mando"
