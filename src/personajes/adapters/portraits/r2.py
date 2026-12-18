@@ -27,4 +27,6 @@ class R2PortraitStore:
             return None
         buffer = await obj.arrayBuffer()
         content_type = obj.httpMetadata.contentType if obj.httpMetadata else None
-        return buffer.to_bytes(), content_type or "application/octet-stream"
+        # Recent Pyodide hands the ArrayBuffer over as a memoryview; older ones as a JsBuffer.
+        data = bytes(buffer) if isinstance(buffer, memoryview) else buffer.to_bytes()
+        return data, content_type or "application/octet-stream"

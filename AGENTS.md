@@ -13,7 +13,7 @@ Motor (lógica de negocio + API HTTP) del universo _Subordinación y Valor_, imp
 │   ├── 📁 adapters/     # FileCatalog, storage (memory, sqlite, d1), portraits (memory, files, r2), stubs y reserva workers_ai
 │   └── 📁 api/          # FastAPI, serializers, services, deps.py, access_guard.py, escuadras.py y 6 routers (26 endpoints)
 ├── 📁 worker/           # Unidad de deploy Cloudflare Python Worker (worker.py, build.py, schema.sql, wrangler.jsonc)
-├── 📁 tests/            # Suite contract-first y de dominio (385 passed, 5 xfailed)
+├── 📁 tests/            # Suite contract-first y de dominio (389 passed, 5 xfailed)
 ├── 📁 vendor/syv-pj/    # Submódulo git SSOT de recursos y catálogos (actual: 30e9154)
 ├── 📁 docs/adr/         # Registro histórico de decisiones (ADR-001..ADR-010)
 ├── 📁 .claude/rules/    # Reglas activas de arquitectura, SSOT y runtime Cloudflare
@@ -23,7 +23,7 @@ Motor (lógica de negocio + API HTTP) del universo _Subordinación y Valor_, imp
 
 ## Estado actual y objetivo
 
-- **Motor y tests:** Pipeline de 8 fases con RNG sembrado, 6 routers / 26 endpoints FastAPI y **385 passed, 5 xfailed** (3 xfail por pesos upstream, syv-pj#16) (`uv run python -m pytest`).
+- **Motor y tests:** Pipeline de 8 fases con RNG sembrado, 6 routers / 26 endpoints FastAPI y **389 passed, 5 xfailed** (3 xfail por pesos upstream, syv-pj#16) (`uv run python -m pytest`).
 - **Puertos activos vs pendientes:** `CatalogProvider` (`FileCatalog`), `CharacterRepository` y `SquadRepository` (`SqliteCharacterRepository` / `D1CharacterRepository`) y `PortraitStore` (archivos local, R2 en el Worker) implementados; `ProseProvider` e `ImagePromptProvider` hoy cableados a stubs en [`deps.py`](./src/personajes/api/deps.py).
 - **Infraestructura Cloudflare (ACTIVA detrás de Zero Trust):**
   - Worker `syv-pj-api` desplegado en `https://syv-pj-api.kodexarg.com` (Python 3.14 / Pyodide via `pywrangler`), con `workers_dev: false` y `preview_urls: false`.
