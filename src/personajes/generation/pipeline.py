@@ -17,6 +17,7 @@ from ..ports.prose import ProseProvider
 from .builder import CharacterBuilder
 from .planner import Planner
 from .rng import PortableRng
+from .uniforme import dress
 
 
 async def generate_character(
@@ -48,4 +49,6 @@ async def generate_character(
         metadatos=metadatos or {},
     )
     await Planner().plan(builder, parametros, prose_provider)
-    return builder.to_character(), seed
+    character = builder.to_character()
+    dress(catalog, character, seed)
+    return character, seed

@@ -14,3 +14,8 @@ CREATE TABLE IF NOT EXISTS seed_index (
     slug    TEXT NOT NULL,
     PRIMARY KEY (semilla, faccion, rango)
 );
+
+CREATE TABLE IF NOT EXISTS squads (
+    slug TEXT PRIMARY KEY,
+    data TEXT NOT NULL
+);

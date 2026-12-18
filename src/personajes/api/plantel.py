@@ -2,9 +2,9 @@
 
 Each post is generated with its army's faction, the squad's subfaccion, the post's rank
 and (when set) its specialty pinned. Gender is drawn only among the genders the export
-table knows, so `cuerpo.sexo` is always present. The squad's `vestidura` (the post's
-axis replaces the base axis) replaces the drawn garments as `equipo/vestidura/*` tags,
-and the sheet carries its slot as `cadena_de_mando/<numero>`.
+table knows, so `cuerpo.sexo` is always present. The uniform comes from generation
+(`resources/uniforme/`, as `uniforme/*` tags) and the sheet carries its slot as
+`cadena_de_mando/<numero>`.
 
 The Godot export reads only the sheet, so a generated roster and a canonized one
 export the same way (API.md §2.1).
@@ -17,7 +17,6 @@ import hashlib
 
 from ..domain.cadena_de_mando import (
     PLACE,
-    VESTIDURA,
     character_seed,
     envelope,
     export_character,
@@ -30,7 +29,8 @@ from ..generation.pipeline import generate_character
 from ..generation.rng import PortableRng
 from ..ports.catalog import CatalogProvider
 from ..ports.prose import ProseProvider
-from ..ports.storage import CharacterRepository
+from ..ports.storage import CharacterRepository, SquadRepository
+from .escuadras import SquadService
 from .serializers import personaje_to_contract
 
 REGLA = "cadena_de_mando"
@@ -56,29 +56,19 @@ def _pick(rng: PortableRng, weights: dict | None) -> str | None:
     return rng.weighted_choice(list(weights.items()), lambda kv: kv[1])[0]
 
 
-def _vestidura(escuadra: dict, puesto: dict, rng: PortableRng) -> list[str]:
-    """The squad garments for one post, as catalog slugs (fixed first, then head, torso, neck)."""
-    base = escuadra.get("vestidura_base") or {}
-    own = puesto.get("vestidura") or {}
-    garments = list(own.get("fija", base.get("fija", [])))
-    for eje in ("cabeza", "torso", "cuello"):
-        slug = _pick(rng, own.get(eje, base.get(eje)))
-        if slug and slug != "nada":
-            garments.append(slug)
-    return garments
-
-
 class _Roster:
     """The `cadena_de_mando` table plus its squads, indexed by roster number."""
 
     def __init__(self, catalog: CatalogProvider, ejercito: str | None) -> None:
         self.reglas = catalog.reglas()
+        self.uniforme = catalog.uniforme()["pasos"]
         self.tabla = self.reglas[REGLA]
         ejercitos = self.tabla["ejercitos"]
         if ejercito is not None:
             ejercitos = [e for e in ejercitos if e["nombre"] == ejercito]
             if not ejercitos:
                 raise EjercitoDesconocido(ejercito)
+        self.ejercitos = ejercitos
         escuadras = {e["faccion"]: e for e in catalog.categoria("escuadra")}
         # numero -> (army, squad, post)
         self.slots: dict[int, tuple[dict, dict, dict]] = {}
@@ -87,25 +77,27 @@ class _Roster:
             for puesto in _posts(escuadra):
                 self.slots[army["desde"] + puesto["orden"] - 1] = (army, escuadra, puesto)
 
-    def export(self, character: Character, numero: int) -> dict:
+    def export(self, character: Character, numero: int, nombre: str | None = None) -> dict:
         army, _, puesto = self.slots[numero]
         return export_character(
             self.tabla,
+            self.uniforme,
             semilla=_sheet_seed(character),
             numero=numero,
             ejercito=army["nombre"],
             puesto=puesto["orden"],
-            nombre=puesto["nombre"],
+            nombre=nombre or puesto["nombre"],
             genero=character.identity.gender,
             tags=character.tags,
             slug=character.identity.slug,
         )
 
-    def render(self, characters: dict[int, Character], formato: str) -> dict:
+    def render(self, characters: dict[int, Character], formato: str, names: dict[int, str] | None = None) -> dict:
         ordered = sorted(characters.items())
         if formato == "hoja":
             return envelope(self.tabla, [personaje_to_contract(c) for _, c in ordered], contrato="hoja")
-        return envelope(self.tabla, [self.export(c, n) for n, c in ordered])
+        names = names or {}
+        return envelope(self.tabla, [self.export(c, n, names.get(n)) for n, c in ordered])
 
 
 def _sheet_seed(character: Character) -> int:
@@ -136,9 +128,8 @@ async def _post_sheet(
         rango=puesto["rango"],
         semilla=str(seed),
     )
-    garments = _vestidura(escuadra, puesto, PortableRng(f"{seed}:vestidura"))
-    kept = [t for t in character.tags if not t.startswith(VESTIDURA) and not t.startswith(PLACE + "/")]
-    character.tags = dedupe_last_wins(kept + [VESTIDURA + g for g in garments] + [place_tag(numero)])
+    kept = [t for t in character.tags if not t.startswith(PLACE + "/")]
+    character.tags = dedupe_last_wins(kept + [place_tag(numero)])
     character.extras = {**(character.extras or {}), "semilla": str(seed)}
     return character
 
@@ -161,20 +152,41 @@ async def build_plantel_canonizado(
     *,
     catalog: CatalogProvider,
     repo: CharacterRepository,
+    squads: SquadRepository,
     ejercito: str | None = None,
     formato: str = "barraca",
 ) -> dict:
-    """The canonized roster: one holder per post, the latest `canonizado_en` wins."""
+    """The canonized roster, per army: its latest canonized squad, else the seated sheets.
+
+    From a squad, `numero = desde + orden - 1` and the post name is the squad's. Without
+    a canonized squad, the sheets tagged `cadena_de_mando/<numero>` hold the posts
+    (one holder per post, the latest `canonizado_en` wins).
+    """
     roster = _Roster(catalog, ejercito)
+    service = SquadService(catalog, repo, squads)
     holders: dict[int, Character] = {}
-    for character in await repo.tagged(PLACE):
-        numero = numero_of(character.tags)
-        if numero not in roster.slots:
+    names: dict[int, str] = {}
+    fallback: set[int] = set()
+    for army in roster.ejercitos:
+        squad = await service.latest_canonized(army["slug"])
+        if squad is None:
+            fallback |= {n for n in roster.slots if roster.slots[n][0] is army}
             continue
-        current = holders.get(numero)
-        if current is None or _rank(character) > _rank(current):
-            holders[numero] = character
-    return roster.render(holders, formato)
+        for post in squad.posts:
+            numero = army["desde"] + post.order - 1
+            character = await repo.get(post.character) if post.character else None
+            if character is not None and numero in roster.slots:
+                holders[numero] = character
+                names[numero] = post.name
+    if fallback:
+        for character in await repo.tagged(PLACE):
+            numero = numero_of(character.tags)
+            if numero not in fallback:
+                continue
+            current = holders.get(numero)
+            if current is None or _rank(character) > _rank(current):
+                holders[numero] = character
+    return roster.render(holders, formato, names)
 
 
 def _rank(character: Character) -> tuple[str, str]:

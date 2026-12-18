@@ -53,6 +53,7 @@ def personaje_to_contract(character: Character) -> dict:
             "canonizado_en": character.metadata.canonizado_en,
             "ultima_actualizacion": character.metadata.ultima_actualizacion,
         },
+        "retrato": character.portrait,
         "extras": character.extras,
         **compute_all(character),
     }

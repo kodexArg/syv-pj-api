@@ -59,6 +59,7 @@ class PersonajeOut(BaseModel):
     historia: str | None = None
     historial: list[HitoModel] = Field(default_factory=list)
     metadatos: MetadatosModel
+    retrato: str | None = None
     extras: dict | None = None
 
     # Derived — recomputed when serving, never persisted (MODEL.md §1).

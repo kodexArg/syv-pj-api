@@ -31,6 +31,9 @@ class CatalogProvider(Protocol):
     def reglas(self) -> dict:
         """Cross-cutting rules: weights, quotas, age ranges, deterministic maps."""
 
+    def uniforme(self) -> dict:
+        """Cadena de Mando uniform rules: `{"pasos": <pasos.md>, "ejercitos": {nombre: <profile>}}`."""
+
     def categoria(self, categoria: str) -> list[dict]:
         """Tag-catalog entries for one category (served by GET /meta/{categoria})."""
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 TOP_KEYS = {"semilla", "identidad", "cuerpo", "piel", "rostro", "pelo", "uniforme"}
-CABEZA = {"Nada", "Casco", "Boina", "Gorra", "Gorro marinero", "Casco con goggles"}
+CABEZA = {"Nada", "Casco", "Casco médico frontal", "Casco médico lateral", "Gorra", "Gorra blanca", "Boina", "Cofia"}
 TORSO = {"Remera", "Musculosa", "Top", "Camisa", "Polera", "Clerical", "Marinera"}
 
 
@@ -29,16 +29,20 @@ def test_plantel_one_army_numbers_posts_1_to_16(client):
     assert [p["identidad"]["puesto"] for p in plantel] == list(range(1, 17))
     sargento = plantel[0]
     assert sargento["identidad"]["nombre"] == "Sargento"
-    assert sargento["uniforme"]["cabeza"] == "Gorra"
+    assert sargento["uniforme"]["cabeza"] in {"Boina", "Gorra"}  # Confederación sergeant profile
+    assert sargento["uniforme"]["torso"] == "Camisa"
     assert sargento["uniforme"]["hombros"] == "Sargento"
     assert sargento["identidad"]["slug"] is None
 
 
-def test_plantel_rojo_leader_wears_star_cap(client):
+def test_plantel_rojo_leader_wears_red_beret_and_poncho(client):
     plantel = client.get("/plantel", params={"ejercito": "Rojo", "semilla": 7}).json()["personajes"]
     assert [p["identidad"]["numero"] for p in plantel] == list(range(1, 17))
     assert plantel[0]["identidad"]["nombre"] == "Líder Revolucionario"
-    assert plantel[0]["uniforme"]["cabeza"] == "Gorra"
+    uniforme = plantel[0]["uniforme"]
+    assert (uniforme["cabeza"], uniforme["cabeza_variante"]) == ("Boina", "Boina roja")
+    assert uniforme["poncho"] == "Rojo bordes negros"
+    assert uniforme["chaleco"] == "Ninguno"
 
 
 def test_plantel_values_stay_inside_godot_vocabulary(client):

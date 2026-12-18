@@ -13,10 +13,11 @@ binding is available per-request via the ASGI scope.
 
 from __future__ import annotations
 
-import json
-from dataclasses import asdict
 
-from ...domain.entities import Appearance, Attributes, Character, Identity, Metadata, Milestone
+from ...domain.entities import Character, Squad
+from .codec import decode_character as _decode
+from .codec import decode_squad
+from .codec import encode as _encode
 
 _CREATE_CHARACTERS = (
     "CREATE TABLE IF NOT EXISTS characters ("
@@ -29,22 +30,7 @@ _CREATE_SEED_INDEX = (
 )
 
 
-def _encode(character: Character) -> str:
-    return json.dumps(asdict(character), ensure_ascii=False)
-
-
-def _decode(data: str) -> Character:
-    d = json.loads(data)
-    return Character(
-        identity=Identity(**d["identity"]),
-        attributes=Attributes(**d["attributes"]),
-        metadata=Metadata(**d["metadata"]),
-        tags=list(d.get("tags", [])),
-        story=d.get("story"),
-        history=[Milestone(**m) for m in d.get("history", [])],
-        extras=d.get("extras"),
-        appearance=Appearance(**d["appearance"]) if d.get("appearance") else None,
-    )
+_CREATE_SQUADS = "CREATE TABLE IF NOT EXISTS squads (slug TEXT PRIMARY KEY, data TEXT NOT NULL)"
 
 
 def _like_prefix(category: str) -> str:
@@ -75,6 +61,7 @@ class D1CharacterRepository:
             return
         await self._db.prepare(_CREATE_CHARACTERS).run()
         await self._db.prepare(_CREATE_SEED_INDEX).run()
+        await self._db.prepare(_CREATE_SQUADS).run()
         self._ready = True
 
     async def get(self, slug: str) -> Character | None:
@@ -97,9 +84,34 @@ class D1CharacterRepository:
     async def has_slug(self, slug: str) -> bool:
         await self._ensure_schema()
         row = await self._db.prepare(
-            "SELECT 1 FROM characters WHERE slug = ?"
-        ).bind(slug).first()
+            "SELECT 1 FROM characters WHERE slug = ? UNION SELECT 1 FROM squads WHERE slug = ?"
+        ).bind(slug, slug).first()
         return row is not None
+
+    async def all(self) -> list[Character]:
+        await self._ensure_schema()
+        result = await self._db.prepare("SELECT data FROM characters").all()
+        return [_decode(row["data"]) for row in result.results]
+
+    async def get_squad(self, slug: str) -> Squad | None:
+        await self._ensure_schema()
+        row = await self._db.prepare("SELECT data FROM squads WHERE slug = ?").bind(slug).first()
+        return None if row is None else decode_squad(row["data"])
+
+    async def save_squad(self, squad: Squad) -> None:
+        await self._ensure_schema()
+        await self._db.prepare(
+            "INSERT OR REPLACE INTO squads (slug, data) VALUES (?, ?)"
+        ).bind(squad.slug, _encode(squad)).run()
+
+    async def delete_squad(self, slug: str) -> None:
+        await self._ensure_schema()
+        await self._db.prepare("DELETE FROM squads WHERE slug = ?").bind(slug).run()
+
+    async def squads(self) -> list[Squad]:
+        await self._ensure_schema()
+        result = await self._db.prepare("SELECT data FROM squads").all()
+        return [decode_squad(row["data"]) for row in result.results]
 
     async def tagged(self, category: str) -> list[Character]:
         await self._ensure_schema()

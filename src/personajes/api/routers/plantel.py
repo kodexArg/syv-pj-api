@@ -27,7 +27,9 @@ async def plantel(
         raise HTTPException(status_code=422, detail=f"formato desconocido: {formato}")
     try:
         if canonizado:
-            return await build_plantel_canonizado(catalog=catalog, repo=repo, ejercito=ejercito, formato=formato)
+            return await build_plantel_canonizado(
+                catalog=catalog, repo=repo, squads=repo, ejercito=ejercito, formato=formato
+            )
         if semilla is None:
             semilla = secrets.randbits(31)
         return await build_plantel(catalog=catalog, prose=prose, semilla=semilla, ejercito=ejercito, formato=formato)

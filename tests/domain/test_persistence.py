@@ -62,3 +62,37 @@ def test_tagged_returns_only_characters_of_that_category(tmp_path):
         return found
 
     assert [c.identity.slug for c in asyncio.run(run())] == ["SEAT0001"]
+
+
+def test_squads_and_all_survive_reinstantiation(tmp_path):
+    from personajes.domain.entities import Metadata, Post, Squad
+
+    db = str(tmp_path / "kdx_pj.db")
+    squad = Squad(
+        slug="SQAD0001",
+        name="Primera",
+        army="rojo",
+        metadata=Metadata(creado_en="2026-12-18T00:00:00Z"),
+        constraints={"tags": ["uniforme/torso/camisa"]},
+        posts=[Post(order=1, name="Jefe", rank="cabo", character="ABCD1234")],
+    )
+
+    async def write():
+        repo = SqliteCharacterRepository(db)
+        await repo.save(_character("ABCD1234"))
+        await repo.save_squad(squad)
+        await repo.close()
+
+    async def read():
+        repo = SqliteCharacterRepository(db)
+        out = (await repo.get_squad("SQAD0001"), await repo.squads(), await repo.all(), await repo.has_slug("SQAD0001"))
+        await repo.delete_squad("SQAD0001")
+        gone = await repo.get_squad("SQAD0001")
+        await repo.close()
+        return out, gone
+
+    asyncio.run(write())
+    (got, listed, everyone, taken), gone = asyncio.run(read())
+    assert got == squad and listed == [squad]
+    assert [c.identity.slug for c in everyone] == ["ABCD1234"]
+    assert taken is True and gone is None

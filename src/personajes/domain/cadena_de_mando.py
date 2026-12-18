@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 
+from . import uniforme
 from .tags import category_of, slug_of
 
 
@@ -35,7 +36,6 @@ def envelope(tabla: dict, personajes: list[dict], contrato: str | None = None) -
 
 
 PLACE = "cadena_de_mando"
-VESTIDURA = "equipo/vestidura/"
 
 
 def place_tag(numero: int) -> str:
@@ -52,15 +52,9 @@ def numero_of(tags: list[str]) -> int | None:
     return numero
 
 
-def _garment(tags: list[str], tabla: dict) -> object | None:
-    for tag in tags:
-        if tag.startswith(VESTIDURA) and slug_of(tag) in tabla:
-            return tabla[slug_of(tag)]
-    return None
-
-
 def export_character(
     tabla: dict,
+    reglas_uniforme: dict,
     *,
     semilla: int,
     numero: int,
@@ -73,25 +67,20 @@ def export_character(
 ) -> dict:
     """Build one Godot-schema character from its sheet's tags.
 
-    Head and torso come from the `equipo/vestidura/*` tags; no head garment in the
-    table reads as `nada`.
+    `uniforme` is the whole decision rebuilt from the `uniforme/*` tags (Godot values),
+    plus `mano` from the weapon; the hairstyle travels as `pelo.peinado`.
     """
     sexo = tabla["sexo"].get(genero, {})
-    rango = next((slug_of(t) for t in tags if category_of(t) == "rango"), None)
     weapons = [t.split("/")[-1] for t in tags if t.startswith("equipo/arma/")]
+    decision = uniforme.from_tags(reglas_uniforme, tags)
+    peinado = decision.pop("peinado", None)
+    mano = next((tabla["mano"][w] for w in weapons if w in tabla["mano"]), None)
     return {
         "semilla": semilla,
         "identidad": {"numero": numero, "ejercito": ejercito, "puesto": puesto, "nombre": nombre, "slug": slug},
         "cuerpo": _compact({"sexo": sexo.get("sexo"), "plantilla": sexo.get("plantilla")}),
         "piel": _compact({"tono": _first_mapped(tags, "piel", tabla["piel_tono"])}),
         "rostro": tabla["rostro"],
-        "pelo": _compact({"color": _first_mapped(tags, "pelo", tabla["pelo_color"])}),
-        "uniforme": _compact(
-            {
-                "cabeza": _garment(tags, tabla["cabeza"]) or tabla["cabeza"].get("nada"),
-                "torso": _garment(tags, tabla["torso"]),
-                "hombros": tabla["hombros"].get(rango) if rango else None,
-                "mano": next((tabla["mano"][w] for w in weapons if w in tabla["mano"]), None),
-            }
-        ),
+        "pelo": _compact({"color": _first_mapped(tags, "pelo", tabla["pelo_color"]), "peinado": peinado}),
+        "uniforme": _compact({**decision, "mano": mano}),
     }

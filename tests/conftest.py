@@ -6,6 +6,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from personajes.adapters.portraits.memory import InMemoryPortraitStore
 from personajes.adapters.storage.memory import InMemoryCharacterRepository
 from personajes.api import deps
 from personajes.api.app import create_app
@@ -22,5 +23,7 @@ def _reset_state():
 def client() -> TestClient:
     app = create_app()
     repo = InMemoryCharacterRepository()  # one instance per test (a singleton within it)
+    portraits = InMemoryPortraitStore()
     app.dependency_overrides[deps.get_repository] = lambda: repo
+    app.dependency_overrides[deps.get_portraits] = lambda: portraits
     return TestClient(app)

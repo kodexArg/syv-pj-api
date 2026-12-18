@@ -7,6 +7,7 @@ seed idempotency), event application, and unique encounter plates.
 
 from __future__ import annotations
 
+from ..domain import filtro
 from ..domain.entities import Appearance, Attributes, Character, Identity, Metadata, Milestone
 from ..domain.tags import category_of, dedupe_last_wins, slug_of, with_category
 from ..generation.pipeline import generate_character
@@ -249,3 +250,33 @@ class EncounterPlates:
             plate = new_plate()
         self._seen.add(plate)
         return plate
+
+
+
+LIST_MAX = 200
+
+
+async def list_canonical(
+    repo: CharacterRepository,
+    criteria: dict,
+    *,
+    asignado: bool | None,
+    assigned_slugs: set[str],
+    pagina: int,
+    por_pagina: int,
+) -> dict:
+    """`GET /personajes`: filter, order by `canonizado_en` (newest first) and page."""
+    matches = [
+        c
+        for c in await repo.all()
+        if filtro.failure(c, criteria) is None
+        and (asignado is None or (c.identity.slug in assigned_slugs) == asignado)
+    ]
+    matches.sort(key=lambda c: (c.metadata.canonizado_en or "", c.identity.slug or ""), reverse=True)
+    start = (pagina - 1) * por_pagina
+    return {
+        "total": len(matches),
+        "pagina": pagina,
+        "por_pagina": por_pagina,
+        "personajes": matches[start : start + por_pagina],
+    }
