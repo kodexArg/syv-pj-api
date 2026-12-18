@@ -80,6 +80,7 @@ class CharacterBuilder:
                 slug=None,                 # ephemerals have no slug until canonized
                 nickname=self.sobrenombre,
                 specialty=self.especialidad_nombre,   # None if no specialty; vocation lives in the rango
+                role=(self.rango_data or {}).get("nombre"),  # human reading of the rango tag
             ),
             attributes=Attributes(**self.atributos),
             metadata=Metadata(creado_en=now, canonizado_en=None, ultima_actualizacion=now),

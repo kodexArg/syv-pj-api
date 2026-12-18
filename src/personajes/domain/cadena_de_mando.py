@@ -29,9 +29,34 @@ def _compact(d: dict) -> dict:
     return {k: v for k, v in d.items() if v is not None}
 
 
-def envelope(tabla: dict, personajes: list[dict]) -> dict:
-    """Wrap exported characters in the `barraca_syv_pj` contract envelope."""
-    return {"version": tabla["version"], "contrato": tabla["contrato"], "personajes": personajes}
+def envelope(tabla: dict, personajes: list[dict], contrato: str | None = None) -> dict:
+    """Wrap characters in the roster envelope (`barraca_syv_pj` unless told otherwise)."""
+    return {"version": tabla["version"], "contrato": contrato or tabla["contrato"], "personajes": personajes}
+
+
+PLACE = "cadena_de_mando"
+VESTIDURA = "equipo/vestidura/"
+
+
+def place_tag(numero: int) -> str:
+    """The tag that seats a character on roster slot `numero`."""
+    return f"{PLACE}/{numero}"
+
+
+def numero_of(tags: list[str]) -> int | None:
+    """The roster slot a character carries (last tag wins), or None."""
+    numero = None
+    for tag in tags:
+        if category_of(tag) == PLACE and slug_of(tag).isdigit():
+            numero = int(slug_of(tag))
+    return numero
+
+
+def _garment(tags: list[str], tabla: dict) -> object | None:
+    for tag in tags:
+        if tag.startswith(VESTIDURA) and slug_of(tag) in tabla:
+            return tabla[slug_of(tag)]
+    return None
 
 
 def export_character(
@@ -44,11 +69,13 @@ def export_character(
     nombre: str,
     genero: str,
     tags: list[str],
-    cabeza: str | None = None,
-    torso: str | None = None,
     slug: str | None = None,
 ) -> dict:
-    """Build one Godot-schema character. `cabeza`/`torso` are catalog slugs."""
+    """Build one Godot-schema character from its sheet's tags.
+
+    Head and torso come from the `equipo/vestidura/*` tags; no head garment in the
+    table reads as `nada`.
+    """
     sexo = tabla["sexo"].get(genero, {})
     rango = next((slug_of(t) for t in tags if category_of(t) == "rango"), None)
     weapons = [t.split("/")[-1] for t in tags if t.startswith("equipo/arma/")]
@@ -61,8 +88,8 @@ def export_character(
         "pelo": _compact({"color": _first_mapped(tags, "pelo", tabla["pelo_color"])}),
         "uniforme": _compact(
             {
-                "cabeza": tabla["cabeza"].get(cabeza) if cabeza else None,
-                "torso": tabla["torso"].get(torso) if torso else None,
+                "cabeza": _garment(tags, tabla["cabeza"]) or tabla["cabeza"].get("nada"),
+                "torso": _garment(tags, tabla["torso"]),
                 "hombros": tabla["hombros"].get(rango) if rango else None,
                 "mano": next((tabla["mano"][w] for w in weapons if w in tabla["mano"]), None),
             }

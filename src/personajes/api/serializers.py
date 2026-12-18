@@ -7,7 +7,7 @@ Keeps the English-domain ↔ Spanish-contract mapping in one place (ADR-004).
 from __future__ import annotations
 
 from ..domain.derived import compute_all
-from ..domain.entities import Character, Milestone
+from ..domain.entities import Appearance, Character, Milestone
 
 
 def _hito_to_contract(hito: Milestone) -> dict:
@@ -21,6 +21,12 @@ def _hito_to_contract(hito: Milestone) -> dict:
     }
 
 
+def _apariencia_to_contract(appearance: Appearance | None) -> dict | None:
+    if appearance is None:
+        return None
+    return {"rostro": appearance.face, "figura": appearance.figure, "presencia": appearance.presence}
+
+
 def personaje_to_contract(character: Character) -> dict:
     """Full `personaje` payload: persisted blocks + derived fields."""
     return {
@@ -28,6 +34,7 @@ def personaje_to_contract(character: Character) -> dict:
             "slug": character.identity.slug,
             "nombre": character.identity.name,
             "sobrenombre": character.identity.nickname,
+            "rol": character.identity.role,
             "especialidad": character.identity.specialty,
             "genero": character.identity.gender,
             "edad": character.identity.age,
@@ -37,6 +44,7 @@ def personaje_to_contract(character: Character) -> dict:
             "mente": character.attributes.mente,
             "alma": character.attributes.alma,
         },
+        "apariencia": _apariencia_to_contract(character.appearance),
         "tags": list(character.tags),
         "historia": character.story,
         "historial": [_hito_to_contract(h) for h in character.history],

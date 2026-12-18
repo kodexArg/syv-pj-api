@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- group: plantel-canonizado
+  priority: high
+  changes:
+    - feat(plantel): `GET /plantel?canonizado=1` devuelve el plantel canonizado de Cadena de Mando en `barraca_syv_pj` (un titular por `numero`, gana `canonizado_en` más reciente, `identidad.slug` lleno); `formato=hoja` devuelve las hojas `personaje` completas, canonizables tal cual con `POST /canonizar`
+    - feat(plantel): cada hoja del plantel porta `cadena_de_mando/<numero>`, la vestidura de su escuadra como `equipo/vestidura/*` y `extras.semilla`; la exportación a Godot sale solo de la hoja (salida `barraca` idéntica byte a byte para las mismas semillas)
+    - feat(storage): `CharacterRepository.tagged(categoria)` en memory, sqlite y d1 (`json_each` sobre `tags`)
+    - feat(personaje): la ficha expone `identidad.rol` (nombre del rango) y `apariencia {rostro, figura, presencia}` (null hasta que la prosa la genere), como pide MODEL.md
+    - test: 346 passed, 5 xfailed; submódulo `vendor/syv-pj` al contrato nuevo
 - group: comfy-workflow-canonical-zit-stack
   priority: high
   commit: pending

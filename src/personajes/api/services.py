@@ -7,7 +7,7 @@ seed idempotency), event application, and unique encounter plates.
 
 from __future__ import annotations
 
-from ..domain.entities import Attributes, Character, Identity, Metadata, Milestone
+from ..domain.entities import Appearance, Attributes, Character, Identity, Metadata, Milestone
 from ..domain.tags import category_of, dedupe_last_wins, slug_of, with_category
 from ..generation.pipeline import generate_character
 from ..ports.catalog import CatalogProvider
@@ -127,6 +127,7 @@ def _payload_to_character(payload: PersonajeIn) -> Character:
             slug=payload.identidad.slug,
             nickname=payload.identidad.sobrenombre,
             specialty=payload.identidad.especialidad,
+            role=payload.identidad.rol,
         ),
         attributes=Attributes(cuerpo=payload.atributos.cuerpo, mente=payload.atributos.mente, alma=payload.atributos.alma),
         metadata=Metadata(
@@ -144,6 +145,15 @@ def _payload_to_character(payload: PersonajeIn) -> Character:
             for h in payload.historial
         ],
         extras=payload.extras,
+        appearance=(
+            Appearance(
+                face=payload.apariencia.rostro,
+                figure=payload.apariencia.figura,
+                presence=payload.apariencia.presencia,
+            )
+            if payload.apariencia
+            else None
+        ),
     )
 
 

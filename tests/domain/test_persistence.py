@@ -43,3 +43,22 @@ def test_state_survives_reinstantiation(tmp_path):
     assert by_slug.tags == ["faccion/confederados", "rango/recluta"]
     assert by_seed is not None and by_seed.identity.slug == "ABCD1234"
     assert taken is True
+
+
+def test_tagged_returns_only_characters_of_that_category(tmp_path):
+    db = str(tmp_path / "kdx_pj.db")
+
+    async def run():
+        repo = SqliteCharacterRepository(db)
+        seated = _character("SEAT0001")
+        seated.tags.append("cadena_de_mando/17")
+        decoy = _character("DECO0001")
+        decoy.tags.append("cadenaXdeXmando/3")  # `_` is a LIKE wildcard; must not match
+        await repo.save(seated)
+        await repo.save(decoy)
+        await repo.save(_character("NONE0001"))
+        found = await repo.tagged("cadena_de_mando")
+        await repo.close()
+        return found
+
+    assert [c.identity.slug for c in asyncio.run(run())] == ["SEAT0001"]

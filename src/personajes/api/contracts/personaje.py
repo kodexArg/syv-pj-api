@@ -14,6 +14,7 @@ class IdentidadModel(BaseModel):
     slug: str | None = None
     nombre: str
     sobrenombre: str | None = None
+    rol: str | None = None
     especialidad: str | None = None
     genero: str
     edad: int
@@ -23,6 +24,12 @@ class AtributosModel(BaseModel):
     cuerpo: int
     mente: int
     alma: int
+
+
+class AparienciaModel(BaseModel):
+    rostro: str | None = None
+    figura: str | None = None
+    presencia: str | None = None
 
 
 class MetadatosModel(BaseModel):
@@ -47,6 +54,7 @@ class PersonajeOut(BaseModel):
 
     identidad: IdentidadModel
     atributos: AtributosModel
+    apariencia: AparienciaModel | None = None
     tags: list[str] = Field(default_factory=list)
     historia: str | None = None
     historial: list[HitoModel] = Field(default_factory=list)
@@ -68,6 +76,7 @@ class PersonajeIn(BaseModel):
 
     identidad: IdentidadModel
     atributos: AtributosModel
+    apariencia: AparienciaModel | None = None
     tags: list[str] = Field(default_factory=list)
     historia: str | None = None
     historial: list[HitoModel] = Field(default_factory=list)

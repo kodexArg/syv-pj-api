@@ -27,6 +27,9 @@ class CharacterRepository(Protocol):
     async def has_slug(self, slug: str) -> bool:
         """Whether a slug is already taken (collision check on canonization)."""
 
+    async def tagged(self, category: str) -> list[Character]:
+        """Every canonical character carrying at least one tag of `category`."""
+
     async def find_by_seed(self, semilla: str, faccion: str | None, rango: str | None) -> Character | None:
         """Idempotency lookup: the canonical character for `(semilla, faccion, rango)`."""
 
