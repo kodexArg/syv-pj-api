@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-TOP_KEYS = {"semilla", "identidad", "cuerpo", "piel", "rostro", "pelo", "uniforme"}
+TOP_KEYS = {"semilla", "identidad", "cuerpo", "piel", "rostro", "pelo", "uniforme", "huella"}
 CABEZA = {"Nada", "Casco", "Casco médico frontal", "Casco médico lateral", "Gorra", "Gorra blanca", "Boina", "Cofia"}
 TORSO = {"Remera", "Musculosa", "Top", "Camisa", "Polera", "Clerical", "Marinera"}
 

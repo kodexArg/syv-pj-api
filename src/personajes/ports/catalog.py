@@ -31,6 +31,9 @@ class CatalogProvider(Protocol):
     def reglas(self) -> dict:
         """Cross-cutting rules: weights, quotas, age ranges, deterministic maps."""
 
+    def rules_digest(self) -> str:
+        """sha256 hex of the rule files behind `aspecto` and the roster (uniform + cadena_de_mando)."""
+
     def uniforme(self) -> dict:
         """Cadena de Mando uniform rules: `{"pasos": <pasos.md>, "ejercitos": {nombre: <profile>}}`."""
 

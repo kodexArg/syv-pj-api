@@ -37,6 +37,11 @@ REGLA = "cadena_de_mando"
 FORMATOS = ("barraca", "hoja")
 
 
+def rules_hash(catalog: CatalogProvider) -> str:
+    """The `R` of API.md «Huella» (a seam so tests can swap the rules version)."""
+    return catalog.rules_digest()
+
+
 class EjercitoDesconocido(Exception):
     """The requested army is not part of Cadena de Mando — surfaces as HTTP 404."""
 
@@ -95,10 +100,12 @@ class _Roster:
 
     def render(self, characters: dict[int, Character], formato: str, names: dict[int, str] | None = None) -> dict:
         ordered = sorted(characters.items())
+        reglas = rules_hash(self.catalog)
         if formato == "hoja":
-            return envelope(self.tabla, [personaje_to_contract(c, self.catalog) for _, c in ordered], contrato="hoja")
+            hojas = [personaje_to_contract(c, self.catalog) for _, c in ordered]
+            return envelope(self.tabla, hojas, contrato="hoja", reglas=reglas)
         names = names or {}
-        return envelope(self.tabla, [self.export(c, n, names.get(n)) for n, c in ordered])
+        return envelope(self.tabla, [self.export(c, n, names.get(n)) for n, c in ordered], reglas=reglas)
 
 
 def _sheet_seed(character: Character) -> int:
