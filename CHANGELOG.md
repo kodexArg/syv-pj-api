@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- group: pieles-paletas
+  priority: medium
+  changes:
+    - feat(meta): `GET /meta/uniforme/paletas` con `telas`, `pelo_colores` y `pieles` desde el SSOT; las pieles (en `pasos.md`) entran en `rules_digest` y en la huella
+    - test: `test_paletas.py`; 408 passed, 5 xfailed; submódulo a `4c1ff28`
 - group: huella
   priority: medium
   changes:
