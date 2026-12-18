@@ -111,6 +111,13 @@ class FileCatalog:
             return self.facciones()
         if categoria == "escuadra":
             return list(self._frontmatters("escuadras"))
+        if categoria == "especialidad":
+            return [e for pool in self.especialidades().values() for e in pool]
+        if categoria == "ascendencia":
+            return [
+                {"slug": slug, "nombre": data.get("nombre", slug), "tags": [f"ascendencia/{slug}"]}
+                for slug, data in self.reglas()["fenotipo_ascendencias"].items()
+            ]
         # Open catalog: an unknown category simply has no curated entries yet.
         return []
 

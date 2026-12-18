@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- group: latencia-meta
+  priority: medium
+  changes:
+    - perf(d1): el esquema se crea una vez por isolate y en un solo `batch` (antes, 3 `CREATE TABLE` por request, ~450 ms); `/personajes` lanza sus dos consultas en paralelo; la guardia de Access cachea la clave importada
+    - feat(telemetría): `Server-Timing` con `app`, `d1` (tiempo y cantidad de consultas) y `acceso` (`personajes/telemetry.py`)
+    - fix(meta): `/meta/especialidad` (con filtro `/meta/especialidad/<sub>`) y `/meta/ascendencia` devolvían `[]` porque `FileCatalog.categoria` no las conectaba; `nombre` en `/meta/uniforme/paletas`
+    - test: 418 passed, 5 xfailed; submódulo a `e90bac3`
 - group: rango-patriota
   priority: high
   changes:

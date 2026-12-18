@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
 
@@ -78,7 +80,9 @@ async def listar_personajes(
     repo=Depends(get_repository),
 ):
     """Canonical characters, filtered, faceted and paged (API.md §1 `GET /personajes`)."""
-    lister = Lister(catalog, await SquadService(catalog, repo, repo).assigned())
+    # Independent D1 round trips, in parallel.
+    assigned, characters = await asyncio.gather(SquadService(catalog, repo, repo).assigned(), repo.all())
+    lister = Lister(catalog, assigned)
     tags = [*tag, *lister.alias_tags(piel=piel, pelo=pelo, cabeza=cabeza, torso=torso, pantalon=pantalon)]
     if ejercito:
         found = army(catalog, ejercito)
@@ -93,7 +97,7 @@ async def listar_personajes(
     }
     criteria = {k: v for k, v in criteria.items() if v not in (None, [])}
     found = [
-        c for c in await repo.all()
+        c for c in characters
         if lister.matches(c, criteria, asignado=asignado, escuadra=escuadra, puesto=puesto, q=q)
     ]
     try:

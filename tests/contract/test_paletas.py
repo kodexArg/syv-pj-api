@@ -18,9 +18,9 @@ def test_palettes_are_served_from_the_ssot(client):
     for palette in body.values():
         assert [e["indice"] for e in palette] == list(range(len(palette)))
         for entry in palette:
-            assert set(entry) == {"indice", "slug", "color"} and HEX.match(entry["color"])
+            assert set(entry) == {"indice", "slug", "nombre", "color"} and HEX.match(entry["color"])
     assert [e["color"] for e in body["pieles"]] == GODOT_SKINS
-    assert body["pelo_colores"][6] == {"indice": 6, "slug": "pelirrojo", "color": "#8e3b1f"}
+    assert body["pelo_colores"][6] == {"indice": 6, "slug": "pelirrojo", "nombre": "Pelirrojo", "color": "#8e3b1f"}
     assert len(body["telas"]) == 9 and body["telas"][0]["slug"] == "verde_oliva"
 
 
