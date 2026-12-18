@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- group: especialidad-guion-bajo
+  priority: low
+  changes:
+    - chore(submodule): `vendor/syv-pj` a `2e00e0f` — tags de especialidad con guion bajo, iguales a su slug; sin migración (ningún canonizado los llevaba)
+    - test: `/meta/especialidad` exige slug = tag y ningún guion
 - group: latencia-meta
   priority: medium
   changes:
