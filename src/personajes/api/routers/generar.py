@@ -35,7 +35,7 @@ async def generar(
         )
     except InviableTags as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    payload = personaje_to_contract(character)
+    payload = personaje_to_contract(character, catalog)
     if campos:
         return JSONResponse(prune_fields(payload, campos.split(",")))
     return payload

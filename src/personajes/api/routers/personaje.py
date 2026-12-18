@@ -13,7 +13,8 @@ from ..contracts.personaje import HitoModel, PersonajeOut
 from ..deps import get_catalog, get_portraits, get_prose, get_repository
 from ..escuadras import SquadService, army
 from ..serializers import personaje_to_contract, prune_fields
-from ..services import LIST_MAX, EjemploInmutable, InviableTags, apply_event, generate_ephemeral, list_canonical
+from ..listado import BadCursor, Lister
+from ..services import LIST_MAX, EjemploInmutable, InviableTags, apply_event, generate_ephemeral
 
 router = APIRouter(tags=["personajes"])
 
@@ -42,7 +43,7 @@ async def generar_personaje(
         )
     except InviableTags as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    return _maybe_prune(personaje_to_contract(character), campos)
+    return _maybe_prune(personaje_to_contract(character, catalog), campos)
 
 
 @router.get("/personajes")
@@ -62,29 +63,44 @@ async def listar_personajes(
     tag: list[str] = Query(default=[]),
     foto: bool | None = None,
     asignado: bool | None = None,
+    escuadra: str | None = None,
+    puesto: str | None = None,
+    piel: str | None = None,
+    pelo: str | None = None,
+    cabeza: str | None = None,
+    torso: str | None = None,
+    pantalon: str | None = None,
+    q: str | None = None,
     pagina: int = Query(default=1, ge=1),
     por_pagina: int = Query(default=50, ge=1, le=LIST_MAX),
+    cursor: str | None = None,
     catalog=Depends(get_catalog),
     repo=Depends(get_repository),
 ):
-    """Canonical characters, filtered and paged (API.md §1 `GET /personajes`)."""
+    """Canonical characters, filtered, faceted and paged (API.md §1 `GET /personajes`)."""
+    lister = Lister(catalog, await SquadService(catalog, repo, repo).assigned())
+    tags = [*tag, *lister.alias_tags(piel=piel, pelo=pelo, cabeza=cabeza, torso=torso, pantalon=pantalon)]
+    if ejercito:
+        found = army(catalog, ejercito)
+        tags.append(f"faccion/{found['faccion'] if found else ejercito}")
     criteria = {
         "faccion": faccion, "rango": rango, "genero": genero,
         "edad_min": edad_min, "edad_max": edad_max,
         "cuerpo_min": cuerpo_min, "cuerpo_max": cuerpo_max,
         "mente_min": mente_min, "mente_max": mente_max,
         "alma_min": alma_min, "alma_max": alma_max,
-        "foto": foto, "tags": tag,
+        "foto": foto, "tags": tags,
     }
-    if ejercito:
-        found = army(catalog, ejercito)
-        criteria["tags"] = [*tag, f"faccion/{found['faccion'] if found else ejercito}"]
     criteria = {k: v for k, v in criteria.items() if v not in (None, [])}
-    assigned = set(await SquadService(catalog, repo, repo).assigned()) if asignado is not None else set()
-    page = await list_canonical(
-        repo, criteria, asignado=asignado, assigned_slugs=assigned, pagina=pagina, por_pagina=por_pagina
-    )
-    page["personajes"] = [personaje_to_contract(c) for c in page["personajes"]]
+    found = [
+        c for c in await repo.all()
+        if lister.matches(c, criteria, asignado=asignado, escuadra=escuadra, puesto=puesto, q=q)
+    ]
+    try:
+        page = lister.page(found, pagina=pagina, por_pagina=por_pagina, cursor=cursor)
+    except BadCursor:
+        raise HTTPException(status_code=422, detail="cursor inválido")
+    page["personajes"] = [personaje_to_contract(c, catalog) for c in page["personajes"]]
     return page
 
 
@@ -93,7 +109,13 @@ _PORTRAIT_MAX = 5 * 1024 * 1024
 
 
 @router.put("/personaje/{slug}/retrato", response_model=PersonajeOut)
-async def subir_retrato(slug: str, request: Request, repo=Depends(get_repository), portraits=Depends(get_portraits)):
+async def subir_retrato(
+    slug: str,
+    request: Request,
+    repo=Depends(get_repository),
+    portraits=Depends(get_portraits),
+    catalog=Depends(get_catalog),
+):
     """Store the character's photo and point `retrato` at it."""
     character = await repo.get(slug)
     if character is None:
@@ -109,7 +131,7 @@ async def subir_retrato(slug: str, request: Request, repo=Depends(get_repository
     await portraits.put(slug, data, content_type)
     character.portrait = f"/personaje/{slug}/retrato"
     await repo.save(character)
-    return personaje_to_contract(character)
+    return personaje_to_contract(character, catalog)
 
 
 @router.get("/personaje/{slug}/retrato")
@@ -124,12 +146,12 @@ async def ver_retrato(slug: str, repo=Depends(get_repository), portraits=Depends
 
 
 @router.get("/personaje/{slug}", response_model=PersonajeOut)
-async def ficha_personaje(slug: str, campos: str | None = None, repo=Depends(get_repository)):
+async def ficha_personaje(slug: str, campos: str | None = None, repo=Depends(get_repository), catalog=Depends(get_catalog)):
     """Current sheet of the canonical character with this slug. 404 if unknown."""
     character = await repo.get(slug)
     if character is None:
         raise HTTPException(status_code=404, detail="personaje no encontrado")
-    return _maybe_prune(personaje_to_contract(character), campos)
+    return _maybe_prune(personaje_to_contract(character, catalog), campos)
 
 
 @router.get("/personaje/{slug}/historial", response_model=list[HitoModel])
@@ -155,7 +177,7 @@ async def workflow_personaje(slug: str, repo=Depends(get_repository)):
 
 
 @router.post("/personaje/{slug}/evento", response_model=PersonajeOut)
-async def registrar_evento(slug: str, hito: HitoIn, repo=Depends(get_repository)):
+async def registrar_evento(slug: str, hito: HitoIn, repo=Depends(get_repository), catalog=Depends(get_catalog)):
     """Register a hito on a canonical character and return the updated sheet."""
     try:
         character = await apply_event(repo, slug, hito)
@@ -163,4 +185,4 @@ async def registrar_evento(slug: str, hito: HitoIn, repo=Depends(get_repository)
         raise HTTPException(status_code=409, detail=str(exc))
     if character is None:
         raise HTTPException(status_code=404, detail="personaje no encontrado")
-    return personaje_to_contract(character)
+    return personaje_to_contract(character, catalog)

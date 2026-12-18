@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- group: facetas-aspecto
+  priority: high
+  changes:
+    - feat(personajes): `GET /personajes` con `facetas` (ejército, puesto, rango, piel, pelo, cabeza, torso, pantalón, escuadra), alias de filtro, `q` y `cursor` (`api/listado.py`)
+    - feat(aspecto): derivado `aspecto` en cada ficha (valores de Godot, lo mismo que barraca) y `GET /aspecto` con piezas fijas (`uniforme.decide(..., fixed)`, reintenta semillas derivadas, 409 si es incompatible)
+    - test: 398 passed, 5 xfailed; submódulo `vendor/syv-pj` a `871429a`
 - group: escuadras-uniforme
   priority: critical
   changes:

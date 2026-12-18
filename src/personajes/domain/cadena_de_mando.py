@@ -52,6 +52,29 @@ def numero_of(tags: list[str]) -> int | None:
     return numero
 
 
+def aspect(tabla: dict, reglas_uniforme: dict, tags: list[str], genero: str) -> dict | None:
+    """What Cadena de Mando draws for a sheet, in Godot values; None outside the game armies.
+
+    Flat: `sexo`, `plantilla`, `piel`, `color_pelo`, `peinado`, every uniform step, `mano`.
+    A value the sheet does not carry is left out.
+    """
+    owned = set(tags)
+    if not any(f"faccion/{e['faccion']}" in owned for e in tabla["ejercitos"]):
+        return None
+    sexo = tabla["sexo"].get(genero, {})
+    weapons = [t.split("/")[-1] for t in tags if t.startswith("equipo/arma/")]
+    return _compact(
+        {
+            "sexo": sexo.get("sexo"),
+            "plantilla": sexo.get("plantilla"),
+            "piel": _first_mapped(tags, "piel", tabla["piel_tono"]),
+            "color_pelo": _first_mapped(tags, "pelo", tabla["pelo_color"]),
+            **uniforme.from_tags(reglas_uniforme, tags),
+            "mano": next((tabla["mano"][w] for w in weapons if w in tabla["mano"]), None),
+        }
+    )
+
+
 def export_character(
     tabla: dict,
     reglas_uniforme: dict,
@@ -65,11 +88,7 @@ def export_character(
     tags: list[str],
     slug: str | None = None,
 ) -> dict:
-    """Build one Godot-schema character from its sheet's tags.
-
-    `uniforme` is the whole decision rebuilt from the `uniforme/*` tags (Godot values),
-    plus `mano` from the weapon; the hairstyle travels as `pelo.peinado`.
-    """
+    """Build one Godot-schema character from its sheet's tags (the `barraca_syv_pj` shape of `aspect`)."""
     sexo = tabla["sexo"].get(genero, {})
     weapons = [t.split("/")[-1] for t in tags if t.startswith("equipo/arma/")]
     decision = uniforme.from_tags(reglas_uniforme, tags)

@@ -68,6 +68,7 @@ class PersonajeOut(BaseModel):
     moral_max: int
     fza_aportada: int
     filiacion: dict | None = None
+    aspecto: dict | None = None
 
 
 class PersonajeIn(BaseModel):
