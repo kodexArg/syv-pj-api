@@ -98,31 +98,88 @@ def _pick_list(rng: _Rng, weights: dict) -> list:
     return [opt for opt, w in weights.items() if rng.random() * 100.0 < w]
 
 
-def decide(rules: dict, army: dict | None, post: str, sexo: str | None, rng: _Rng) -> dict:
+class Incompatible(Exception):
+    """A fixed piece is not allowed by the rules given the rest of the draw."""
+
+
+def _allowed(paso: dict, weights: dict, value: object) -> bool:
+    if weights.get(value, 0) > 0:
+        return True
+    # All-zero steps fall back to the first option with a piece; that one is allowed.
+    return sum(weights.values()) <= 0 and value == _pick(_NoRng(), paso, weights)
+
+
+class _NoRng:
+    def random(self) -> float:
+        return 0.0
+
+
+def decide(
+    rules: dict, army: dict | None, post: str, sexo: str | None, rng: _Rng, fixed: dict | None = None
+) -> dict:
     """Walk the steps in order and return `{paso: valor}` (lists for `lista` steps).
 
     `army` is the army profile (`rojo`/`confederacion`), or None for the generic posts.
     `sexo` is Godot's `Chica`/`Chico` (or None), fixed by the sheet's phenotype.
+    `fixed` pins `{paso: valor}`; a pinned value the rules forbid here raises `Incompatible`
+    (callers retry with another seed: earlier draws may be what forbids it).
     """
+    fixed = fixed or {}
     profile = _profile(rules, army, post)
     extra = (army or {}).get("reglas", {})
     decision: dict = {"puesto": post}
     if sexo:
         decision["sexo"] = sexo
     for paso in rules["pasos"]:
-        if not _meets(paso.get("si", {}), decision):
-            continue
         name = paso["nombre"]
+        if not _meets(paso.get("si", {}), decision):
+            if name in fixed:
+                raise Incompatible(f"{name} no corre con lo demás fijado")
+            continue
         kind = paso.get("tipo", "opciones")
         if kind == "por_puesto":
             decision[name] = rules["insignia_por_puesto"].get(post, paso["defecto"])
+            if name in fixed and fixed[name] != decision[name]:
+                raise Incompatible(f"{name} sale del puesto: {decision[name]}")
+            continue
+        weights = _weights(paso, profile, decision, extra)
+        if name in fixed:
+            pinned = fixed[name] if kind == "lista" else [fixed[name]]
+            pinned = pinned if isinstance(pinned, list) else [pinned]
+            if not all(_allowed(paso, weights, v) for v in pinned):
+                raise Incompatible(f"{name}: {fixed[name]} no es compatible")
+            decision[name] = list(pinned) if kind == "lista" else pinned[0]
         elif kind == "lista":
-            decision[name] = _pick_list(rng, _weights(paso, profile, decision, extra))
+            decision[name] = _pick_list(rng, weights)
         else:
-            decision[name] = _pick(rng, paso, _weights(paso, profile, decision, extra))
+            decision[name] = _pick(rng, paso, weights)
     decision.pop("puesto")
     decision.pop("sexo", None)
     return decision
+
+
+def parse_fixed(rules: dict, pairs: list[tuple[str, str]]) -> dict:
+    """`[(paso, texto)]` -> `{paso: valor de Godot}`; texto is the Godot value or its slug.
+
+    Raises KeyError naming the bad step or value.
+    """
+    steps = {p["nombre"]: p for p in rules["pasos"]}
+    out: dict = {}
+    for name, text in pairs:
+        if name not in steps:
+            raise KeyError(f"paso desconocido: {name}")
+        lookup = {_slug(rules, name, v): v for v in _values(rules, steps[name])}
+        key = text if text in lookup else slugify(text)
+        if name in _INDEXED and text.isdigit():
+            key = _slug(rules, name, int(text)) if int(text) < len(rules["telas"]) else text
+        if key not in lookup:
+            raise KeyError(f"valor desconocido para {name}: {text}")
+        value = lookup[key]
+        if steps[name].get("tipo") == "lista":
+            out.setdefault(name, []).append(value)
+        else:
+            out[name] = value
+    return out
 
 
 def _slug(rules: dict, paso: str, value: object) -> str:

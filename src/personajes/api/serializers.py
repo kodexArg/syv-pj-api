@@ -6,6 +6,7 @@ Keeps the English-domain ↔ Spanish-contract mapping in one place (ADR-004).
 
 from __future__ import annotations
 
+from ..domain.cadena_de_mando import aspect
 from ..domain.derived import compute_all
 from ..domain.entities import Appearance, Character, Milestone
 
@@ -27,8 +28,11 @@ def _apariencia_to_contract(appearance: Appearance | None) -> dict | None:
     return {"rostro": appearance.face, "figura": appearance.figure, "presencia": appearance.presence}
 
 
-def personaje_to_contract(character: Character) -> dict:
-    """Full `personaje` payload: persisted blocks + derived fields."""
+def personaje_to_contract(character: Character, catalog=None) -> dict:
+    """Full `personaje` payload: persisted blocks + derived fields.
+
+    `aspecto` needs the catalog (export table + uniform rules); without it, it is None.
+    """
     return {
         "identidad": {
             "slug": character.identity.slug,
@@ -56,7 +60,16 @@ def personaje_to_contract(character: Character) -> dict:
         "retrato": character.portrait,
         "extras": character.extras,
         **compute_all(character),
+        "aspecto": _aspecto(character, catalog),
     }
+
+
+def _aspecto(character: Character, catalog) -> dict | None:
+    if catalog is None:
+        return None
+    return aspect(
+        catalog.reglas()["cadena_de_mando"], catalog.uniforme()["pasos"], character.tags, character.identity.gender
+    )
 
 
 def prune_fields(payload: dict, campos: list[str]) -> dict:

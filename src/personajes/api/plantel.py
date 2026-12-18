@@ -60,6 +60,7 @@ class _Roster:
     """The `cadena_de_mando` table plus its squads, indexed by roster number."""
 
     def __init__(self, catalog: CatalogProvider, ejercito: str | None) -> None:
+        self.catalog = catalog
         self.reglas = catalog.reglas()
         self.uniforme = catalog.uniforme()["pasos"]
         self.tabla = self.reglas[REGLA]
@@ -95,7 +96,7 @@ class _Roster:
     def render(self, characters: dict[int, Character], formato: str, names: dict[int, str] | None = None) -> dict:
         ordered = sorted(characters.items())
         if formato == "hoja":
-            return envelope(self.tabla, [personaje_to_contract(c) for _, c in ordered], contrato="hoja")
+            return envelope(self.tabla, [personaje_to_contract(c, self.catalog) for _, c in ordered], contrato="hoja")
         names = names or {}
         return envelope(self.tabla, [self.export(c, n, names.get(n)) for n, c in ordered])
 
