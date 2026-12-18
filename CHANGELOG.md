@@ -2,10 +2,15 @@
 
 ## [Unreleased]
 
+- group: rango-patriota
+  priority: high
+  changes:
+    - chore(submodule): `vendor/syv-pj` con el slug `patriota` en el rango de entrada y el puesto 12 del Ejército Rojo (tag `rango/patriota`)
+    - feat(migración): `worker/migrate_slug.py` genera SQL idempotente para renombrar una palabra en `characters`, `squads` y `seed_index.rango` (la palabra vieja va por argumento, no en el repo), con test sobre SQLite
 - group: nombres-723180c
   priority: low
   changes:
-    - chore(submodule): `vendor/syv-pj` a `723180c` — «Soldado Confederado» pasa a «Fusilero» y «Piquetero» a «Patriota», con los mismos slugs; sin migrar D1 (las escuadras guardadas conservan su copia del nombre)
+    - chore(submodule): `vendor/syv-pj` a `723180c` — «Soldado Confederado» pasa a «Fusilero» y el rango de entrada del Ejército Rojo a «Patriota», con los mismos slugs; sin migrar D1 (las escuadras guardadas conservan su copia del nombre)
     - test: `test_nombres_puestos.py`; 411 passed, 5 xfailed
 - group: pieles-paletas
   priority: medium

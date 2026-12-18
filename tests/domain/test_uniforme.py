@@ -82,4 +82,4 @@ def test_profile_post_comes_from_rank_or_specialty():
     rojo = ARMIES["Rojo"]
     assert uniforme.profile_post(["rango/lider_revolucionario"], rojo) == "Sargento"
     assert uniforme.profile_post(["rango/soldado_revolucionario", "especialidad/oficio/medico"], rojo) == "Capellán"
-    assert uniforme.profile_post(["rango/piquetero"], rojo) == "Soldado"
+    assert uniforme.profile_post(["rango/patriota"], rojo) == "Soldado"
