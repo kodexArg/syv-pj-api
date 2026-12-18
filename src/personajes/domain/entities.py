@@ -11,6 +11,14 @@ class Identity:
     slug: str | None = None
     nickname: str | None = None
     specialty: str | None = None
+    role: str | None = None
+
+
+@dataclass
+class Appearance:
+    face: str | None = None
+    figure: str | None = None
+    presence: str | None = None
 
 
 @dataclass
@@ -46,3 +54,4 @@ class Character:
     story: str | None = None
     history: list[Milestone] = field(default_factory=list)
     extras: dict | None = None
+    appearance: Appearance | None = None

@@ -36,6 +36,10 @@ class InMemoryCharacterRepository:
     async def has_slug(self, slug: str) -> bool:
         return slug in self._by_slug
 
+    async def tagged(self, category: str) -> list[Character]:
+        prefix = category + "/"
+        return [deepcopy(c) for c in self._by_slug.values() if any(t.startswith(prefix) for t in c.tags)]
+
     async def find_by_seed(self, semilla: str, faccion: str | None, rango: str | None) -> Character | None:
         slug = self._seed_index.get(_seed_key(semilla, faccion, rango))
         return await self.get(slug) if slug else None

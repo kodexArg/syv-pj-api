@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict
 
-from ...domain.entities import Attributes, Character, Identity, Metadata, Milestone
+from ...domain.entities import Appearance, Attributes, Character, Identity, Metadata, Milestone
 
 _CREATE_CHARACTERS = (
     "CREATE TABLE IF NOT EXISTS characters ("
@@ -43,7 +43,17 @@ def _decode(data: str) -> Character:
         story=d.get("story"),
         history=[Milestone(**m) for m in d.get("history", [])],
         extras=d.get("extras"),
+        appearance=Appearance(**d["appearance"]) if d.get("appearance") else None,
     )
+
+
+def _like_prefix(category: str) -> str:
+    """LIKE pattern for `<category>/...` tags. `_` is a LIKE wildcard, so callers re-check the prefix."""
+    return category + "/%"
+
+
+def _has_category(character: Character, category: str) -> bool:
+    return any(t.startswith(category + "/") for t in character.tags)
 
 
 def _norm(faccion: str | None, rango: str | None) -> tuple[str, str]:
@@ -90,6 +100,14 @@ class D1CharacterRepository:
             "SELECT 1 FROM characters WHERE slug = ?"
         ).bind(slug).first()
         return row is not None
+
+    async def tagged(self, category: str) -> list[Character]:
+        await self._ensure_schema()
+        result = await self._db.prepare(
+            "SELECT data FROM characters WHERE EXISTS "
+            "(SELECT 1 FROM json_each(characters.data, '$.tags') WHERE json_each.value LIKE ?)"
+        ).bind(_like_prefix(category)).all()
+        return [c for c in (_decode(row["data"]) for row in result.results) if _has_category(c, category)]
 
     async def find_by_seed(self, semilla: str, faccion: str | None, rango: str | None) -> Character | None:
         f, r = _norm(faccion, rango)
