@@ -233,7 +233,7 @@ class SquadService:
             if canonized is not None and bool(squad.metadata.canonizado_en) != canonized:
                 continue
             out.append(squad)
-        return sorted(out, key=_recency, reverse=True)
+        return sorted(out, key=recency, reverse=True)
 
     async def armies(self) -> list[dict]:
         canonized = await self.list(canonized=True)
@@ -247,7 +247,7 @@ class SquadService:
         return squads[0] if squads else None
 
 
-def _recency(squad: Squad) -> tuple[str, str, str]:
+def recency(squad: Squad) -> tuple[str, str, str]:
     m = squad.metadata
     return (m.canonizado_en or "", m.creado_en or "", squad.slug)
 
