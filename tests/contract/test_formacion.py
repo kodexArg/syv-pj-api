@@ -64,7 +64,7 @@ def test_every_sheet_carries_its_godot_aspect(client):
     aspecto = sheet["aspecto"]
     assert GODOT_STEPS <= set(aspecto)
     assert (aspecto["sexo"], aspecto["plantilla"]) in {("Chica", "eva"), ("Chico", "peron")}
-    assert 0 <= aspecto["piel"] <= 5 and "peinado" in aspecto
+    assert 0 <= aspecto["piel"] <= 3 and "peinado" in aspecto
     barraca = client.get("/plantel", params={"canonizado": 1}).json()["personajes"][0]
     assert {k: v for k, v in aspecto.items() if k in barraca["uniforme"]} == barraca["uniforme"]
     assert client.get(f"/personaje/{sheet['identidad']['slug']}").json()["aspecto"] == aspecto

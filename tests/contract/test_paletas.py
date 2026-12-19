@@ -7,7 +7,7 @@ import re
 from personajes.adapters.catalog.files import FileCatalog
 
 HEX = re.compile(r"^#[0-9a-f]{6}$")
-GODOT_SKINS = ["#f1d3b8", "#e0b48f", "#c68a62", "#9a6342", "#6b4129", "#43281a"]  # PIELES, constantes-figura.gd
+GODOT_SKINS = ["#f1d3b8", "#e0b48f", "#c68a62", "#6b4129"]  # PIELES, constantes-figura.gd
 
 
 def test_palettes_are_served_from_the_ssot(client):
