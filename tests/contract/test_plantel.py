@@ -48,7 +48,7 @@ def test_plantel_rojo_leader_wears_red_beret_and_poncho(client):
 def test_plantel_values_stay_inside_godot_vocabulary(client):
     for p in client.get("/plantel", params={"semilla": 99}).json()["personajes"]:
         assert (p["cuerpo"]["sexo"], p["cuerpo"]["plantilla"]) in {("Chica", "eva"), ("Chico", "peron")}
-        assert 0 <= p["piel"]["tono"] <= 5
+        assert 0 <= p["piel"]["tono"] <= 3
         if "color" in p["pelo"]:
             assert 0 <= p["pelo"]["color"] <= 5
         if "cabeza" in p["uniforme"]:
