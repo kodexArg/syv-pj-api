@@ -110,7 +110,8 @@ def export_character(
     sexo = tabla["sexo"].get(genero, {})
     weapons = [t.split("/")[-1] for t in tags if t.startswith("equipo/arma/")]
     decision = uniforme.from_tags(reglas_uniforme, tags)
-    peinado = decision.pop("peinado", None)
+    # Steps the rules table moves from `uniforme` to `pelo` (hairstyle, beard, moustache).
+    hair = {name: decision.pop(name) for name in tabla.get("pelo", {}).get("pasos", ["peinado"]) if name in decision}
     mano = next((tabla["mano"][w] for w in weapons if w in tabla["mano"]), None)
     return {
         "semilla": semilla,
@@ -118,6 +119,6 @@ def export_character(
         "cuerpo": _compact({"sexo": sexo.get("sexo"), "plantilla": sexo.get("plantilla")}),
         "piel": _compact({"tono": _first_mapped(tags, "piel", tabla["piel_tono"])}),
         "rostro": tabla["rostro"],
-        "pelo": _compact({"color": _first_mapped(tags, "pelo", hair_colors(reglas_uniforme)), "peinado": peinado}),
+        "pelo": _compact({"color": _first_mapped(tags, "pelo", hair_colors(reglas_uniforme)), **hair}),
         "uniforme": _compact({**decision, "mano": mano}),
     }
