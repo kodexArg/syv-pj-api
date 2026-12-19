@@ -73,3 +73,18 @@ def test_plantel_character_seed_matches_the_army_subset(client):
 
 def test_plantel_unknown_ejercito_is_404(client):
     assert client.get("/plantel", params={"ejercito": "Iglesia"}).status_code == 404
+
+
+def test_plantel_facial_hair_travels_in_pelo_and_only_for_chico(client):
+    chicos = chicas = 0
+    for semilla in range(1, 6):
+        for p in client.get("/plantel", params={"semilla": semilla}).json()["personajes"]:
+            assert "barba" not in p["uniforme"] and "bigote" not in p["uniforme"]
+            if p["cuerpo"]["sexo"] == "Chico":
+                chicos += 1
+                assert p["pelo"]["barba"] in {"Ninguna", "Suave", "Completa", "Candado suave"}
+                assert p["pelo"]["bigote"] in {"No", "Sí"}
+            else:
+                chicas += 1
+                assert "barba" not in p["pelo"] and "bigote" not in p["pelo"]
+    assert chicos and chicas
