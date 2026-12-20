@@ -34,5 +34,6 @@ def dress(catalog: CatalogProvider, character: Character, seed: str) -> None:
     sexo = catalog.reglas()["cadena_de_mando"]["sexo"].get(character.identity.gender, {}).get("sexo")
     post = uniforme.profile_post(character.tags, profile or {})
     decision = uniforme.decide(rules, profile, post, sexo, PortableRng(f"{seed}:uniforme"))
+    uniforme.apply_vello(decision, profile, sexo, PortableRng(f"{seed}:vello"))
     kept = [t for t in character.tags if not t.startswith(VESTIDURA) and not uniforme.is_uniform_tag(t)]
     character.tags = dedupe_last_wins(kept + uniforme.to_tags(rules, decision))
