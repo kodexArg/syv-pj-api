@@ -39,3 +39,8 @@ def test_skins_change_the_rules_digest(tmp_path):
     pasos = copy / "uniforme" / "pasos.md"
     pasos.write_text(pasos.read_text().replace("#f1d3b8", "#f1d3b9"))
     assert FileCatalog(copy).rules_digest() != FileCatalog(src).rules_digest()
+
+
+def test_legacy_skins_still_map_to_a_tone():
+    tabla = FileCatalog().reglas()["cadena_de_mando"]["piel_tono"]
+    assert (tabla["triguena"], tabla["oscura"], tabla["muy_oscura"]) == (2, 3, 3)
