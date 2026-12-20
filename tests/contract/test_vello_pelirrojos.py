@@ -44,13 +44,21 @@ def test_confederacion_women_never_beard_nor_moustache(client):
             assert not {"barba", "bigote"} & set(hoja["aspecto"])
 
 
-def test_rojo_leader_always_full_beard_moustache_and_long_hair(client):
+def test_rojo_leader_always_long_beard_thick_moustache_and_very_long_hair(client):
     for hoja in _hojas(client, "Rojo"):
         if _puesto(hoja) == 1:
             a = hoja["aspecto"]
-            assert a["peinado"] == "Coleta"
+            assert a["peinado"] == "Muy largo"
             if a["sexo"] == "Chico":
-                assert (a["barba"], a["bigote"]) == ("Completa", "Sí")
+                assert (a["barba"], a["bigote"]) == ("Larga", "Tupido")
+
+
+def test_new_pieces_never_appear_outside_their_rules(client):
+    for ejercito in ("Rojo", "Confederación"):
+        for hoja in _hojas(client, ejercito):
+            a = hoja["aspecto"]
+            if _puesto(hoja) != 1:
+                assert a.get("barba") != "Larga" and a.get("bigote") != "Tupido"
 
 
 def test_rojo_women_beard_and_moustache_at_one_percent():
