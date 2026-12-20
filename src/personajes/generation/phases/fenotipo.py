@@ -24,7 +24,9 @@ CATEGORIAS = ("ascendencia", "piel", "pelo")
 
 def resolver(builder: CharacterBuilder, parametros: dict, anterior: dict) -> None:
     reglas = builder.catalog.reglas()
-    pelo_por_piel = reglas["fenotipo_pelo"]
+    # A faction may replace the hair table of some skins (fenotipo_pelo_por_faccion).
+    propias = reglas.get("fenotipo_pelo_por_faccion", {}).get(builder.faccion, {})
+    pelo_por_piel = {**reglas["fenotipo_pelo"], **propias}
     fijos = {c: parametros[c] for c in CATEGORIAS if parametros.get(c)}
     pesos_faccion = reglas.get("fenotipo_por_faccion", {}).get(builder.faccion)
     if not pesos_faccion:

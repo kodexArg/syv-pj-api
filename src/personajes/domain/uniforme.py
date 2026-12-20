@@ -182,6 +182,25 @@ def parse_fixed(rules: dict, pairs: list[tuple[str, str]]) -> dict:
     return out
 
 
+_BARE = {"barba": "Ninguna", "bigote": "No"}
+
+
+def apply_vello(decision: dict, army: dict | None, sexo: str | None, rng: _Rng) -> dict:
+    """Women's facial hair (`vello_chica` of the army profile), drawn with its own rng.
+
+    The general beard/moustache steps only run for `Chico`; an army with `vello_chica`
+    gives women a small chance of each. A bare result adds nothing, so a woman without
+    facial hair keeps exactly the decision she had. Returns `decision` (updated in place).
+    """
+    if sexo != "Chica" or not army or not army.get("vello_chica"):
+        return decision
+    for paso, weights in army["vello_chica"].items():
+        value = _pick(rng, {"nombre": paso}, weights)
+        if value != _BARE.get(paso):
+            decision[paso] = value
+    return decision
+
+
 def _slug(rules: dict, paso: str, value: object) -> str:
     if paso in _INDEXED:
         return rules["telas"][int(value)]["slug"]

@@ -56,6 +56,8 @@ async def aspecto(
         chosen_sexo = sexo or SEXOS[int(rng.random() * 2)]
         try:
             decision = uniforme.decide(rules, profile, puesto, chosen_sexo, rng, fixed)
+            if not {"barba", "bigote"} & set(fixed):
+                uniforme.apply_vello(decision, profile, chosen_sexo, PortableRng(f"{semilla}:aspecto:{attempt}:vello"))
         except uniforme.Incompatible as exc:
             reason = str(exc)
             continue

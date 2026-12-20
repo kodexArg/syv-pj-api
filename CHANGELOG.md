@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- group: vello-pelirrojos
+  priority: medium
+  changes:
+    - feat(uniforme): `apply_vello` da barba y bigote a las mujeres de un ejército con `vello_chica` (Ejército Rojo, 1 %), con azar propio; también en `GET /aspecto` si no se fijan
+    - feat(fenotipo): la fase usa `fenotipo_pelo_por_faccion` para las pieles que la facción nombra (Confederación con pelirrojos sobre la media)
+    - test: `test_vello_pelirrojos.py` (reglas 1–5) y `test_fenotipo` por ejército; regresión de 40 semillas × 32 puestos contra `main`: solo cambian barba, bigote, peinado del Líder y pelo de la Confederación; 442 passed, 5 xfailed (en Tuf); submódulo a `32a8e2f`
 - group: especialidad-guion-bajo
   priority: low
   changes:
