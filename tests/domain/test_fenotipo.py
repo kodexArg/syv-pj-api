@@ -1,14 +1,16 @@
-"""Phenotype phase: faction weights the ancestry, ancestry weights skin and hair."""
+"""Phenotype phase: faction weights the ancestry, ancestry the skin, skin the washed hair."""
 
 from __future__ import annotations
 
 import asyncio
 from collections import Counter
 
+import pytest
+
 from personajes.adapters.catalog.files import FileCatalog
 from personajes.adapters.prose.stub import StubProseProvider
-from personajes.generation.phases import fenotipo
 from personajes.generation.builder import CharacterBuilder
+from personajes.generation.phases import fenotipo
 from personajes.generation.pipeline import generate_character
 from personajes.generation.rng import PortableRng
 
@@ -40,7 +42,9 @@ def test_phenotype_tables_total_100():
         assert sum(tabla.values()) == 100
     for ascendencia in REGLAS["fenotipo_ascendencias"].values():
         assert sum(ascendencia["piel"].values()) == 100
-        assert sum(ascendencia["pelo"].values()) == 100
+        assert "pelo" not in ascendencia
+    for tabla in REGLAS["fenotipo_pelo"].values():
+        assert sum(tabla.values()) == 100
 
 
 def test_every_army_character_gets_one_ancestry_skin_and_hair():
@@ -54,20 +58,55 @@ def test_faction_without_entry_gets_no_phenotype():
     assert _draw("iglesia", "sin-entrada") == {}
 
 
-def test_skin_and_hair_come_from_the_drawn_ancestry():
+def test_skin_comes_from_the_ancestry_and_hair_from_the_skin():
     tablas = REGLAS["fenotipo_ascendencias"]
-    for fenotipo in _sample("ejercito_rojo")[:500]:
-        tabla = tablas[fenotipo["ascendencia"]]
-        assert fenotipo["piel"] in tabla["piel"]
-        assert fenotipo["pelo"] in tabla["pelo"]
+    for f in _sample("ejercito_rojo")[:500]:
+        assert f["piel"] in tablas[f["ascendencia"]]["piel"]
+        assert REGLAS["fenotipo_pelo"][f["piel"]].get(f["pelo"], 0) > 0
 
 
-def test_confederacion_is_about_twenty_percent_blond_and_rarely_black():
-    muestra = _sample("fuerzas_armadas")
-    rubios = sum(f["pelo"] == "rubio" for f in muestra) / N
-    negros = sum(f["ascendencia"] == "negra" for f in muestra) / N
-    assert 0.17 <= rubios <= 0.23
-    assert 0.005 <= negros <= 0.04
+def _share(muestra: list[dict[str, str]], categoria: str, *slugs: str) -> float:
+    return sum(f[categoria] in slugs for f in muestra) / N
+
+
+@pytest.mark.parametrize("faccion", ["fuerzas_armadas", "ejercito_rojo"])
+def test_hair_is_the_argentine_average_with_a_bit_more_blond_and_red(faccion):
+    muestra = _sample(faccion)
+    assert _share(muestra, "pelo", "negro", "castano_oscuro") > 0.5
+    assert _share(muestra, "pelo", "negro", "castano_oscuro", "castano", "castano_claro") > 0.85
+    assert 0.06 <= _share(muestra, "pelo", "rubio") <= 0.12
+    assert 0.01 <= _share(muestra, "pelo", "pelirrojo") <= 0.035
+    assert _share(muestra, "pelo", "canoso") == 0
+
+
+def test_blond_and_red_only_on_fair_skin():
+    for faccion in ("fuerzas_armadas", "ejercito_rojo"):
+        for f in _sample(faccion):
+            if f["pelo"] in ("rubio", "pelirrojo"):
+                assert f["piel"] in ("muy_clara", "clara")
+
+
+def test_skin_curves_per_army_are_unchanged():
+    rojo = _sample("ejercito_rojo")
+    assert abs(_share(rojo, "piel", "muy_clara") - 0.45) < 0.03
+    assert abs(_share(rojo, "piel", "oliva", "morena") - 0.45) < 0.03
+    assert abs(_share(rojo, "piel", "clara") - 0.10) < 0.02
+    confederacion = _sample("fuerzas_armadas")
+    tonos = [_share(confederacion, "piel", t) for t in ("muy_clara", "clara", "oliva", "morena")]
+    assert tonos == sorted(tonos, reverse=True)
+    assert 0.04 <= tonos[3] <= 0.10
+    assert 0.005 <= _share(confederacion, "ascendencia", "negra") <= 0.04
+
+
+def test_ancestry_and_skin_keep_the_draw_of_the_seed():
+    for faccion in ("fuerzas_armadas", "ejercito_rojo"):
+        for i in range(200):
+            semilla = f"{faccion}-{i}"
+            rng = PortableRng(f"{semilla}:{fenotipo.CLAVE}")
+            ascendencia = rng.weighted_choice(list(REGLAS["fenotipo_por_faccion"][faccion].items()), lambda kv: kv[1])[0]
+            piel = rng.weighted_choice(list(REGLAS["fenotipo_ascendencias"][ascendencia]["piel"].items()), lambda kv: kv[1])[0]
+            drawn = _draw(faccion, semilla)
+            assert (drawn["ascendencia"], drawn["piel"]) == (ascendencia, piel)
 
 
 def test_ejercito_rojo_leans_caucasian_with_black_characters():

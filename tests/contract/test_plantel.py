@@ -50,7 +50,7 @@ def test_plantel_values_stay_inside_godot_vocabulary(client):
         assert (p["cuerpo"]["sexo"], p["cuerpo"]["plantilla"]) in {("Chica", "eva"), ("Chico", "peron")}
         assert 0 <= p["piel"]["tono"] <= 3
         if "color" in p["pelo"]:
-            assert 0 <= p["pelo"]["color"] <= 5
+            assert p["pelo"]["color"] in {0, 1, 2, 3, 4, 6}
         if "cabeza" in p["uniforme"]:
             assert p["uniforme"]["cabeza"] in CABEZA
         if "torso" in p["uniforme"]:

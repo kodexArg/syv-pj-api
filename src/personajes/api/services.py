@@ -8,6 +8,7 @@ seed idempotency), event application, and unique encounter plates.
 from __future__ import annotations
 
 from ..domain.entities import Appearance, Attributes, Character, Identity, Metadata, Milestone
+from ..domain.fenotipo import FenotipoImposible
 from ..domain.tags import category_of, dedupe_last_wins, slug_of, with_category
 from ..generation.pipeline import generate_character
 from ..ports.catalog import CatalogProvider
@@ -29,7 +30,7 @@ class EjemploInmutable(Exception):
     """Mutation attempted on an immutable example character — surfaces as HTTP 409."""
 
 
-_PINNED_CATEGORIES = ("subfaccion", "especialidad")
+_PINNED_CATEGORIES = ("subfaccion", "especialidad", "ascendencia", "piel", "pelo")
 
 
 def _resolve_required_tags(
@@ -38,7 +39,7 @@ def _resolve_required_tags(
     """Split required tags into (faccion, rango, pinned, additive) or raise InviableTags.
 
     `pinned` maps a phase key to the value the pipeline must use instead of drawing
-    (subfaccion slug, full especialidad tag), so the draw never adds a rival tag.
+    (subfaccion, ascendencia, piel and pelo slugs; full especialidad tag), so the draw never adds a rival tag.
     """
     seen_faccion: set[str] = set()
     seen_rango: set[str] = set()
@@ -56,7 +57,7 @@ def _resolve_required_tags(
         elif cat == "rango":
             seen_rango.add(slug)
         elif cat in _PINNED_CATEGORIES:
-            value = slug if cat == "subfaccion" else tag
+            value = tag if cat == "especialidad" else slug
             if pinned.get(cat, value) != value:
                 raise InviableTags(f"{cat} exigida en conflicto")
             pinned[cat] = value
@@ -94,15 +95,18 @@ async def generate_ephemeral(
     required = required_tags or []
     faccion, rango, pinned, additive = _resolve_required_tags(required, faccion, rango)
 
-    character, semilla_usada = await generate_character(
-        catalog=catalog,
-        prose_provider=prose,
-        parametros=pinned,
-        faccion=faccion,
-        rango=rango,
-        semilla=semilla,
-        metadatos=metadatos,
-    )
+    try:
+        character, semilla_usada = await generate_character(
+            catalog=catalog,
+            prose_provider=prose,
+            parametros=pinned,
+            faccion=faccion,
+            rango=rango,
+            semilla=semilla,
+            metadatos=metadatos,
+        )
+    except FenotipoImposible as exc:
+        raise InviableTags(str(exc)) from exc
 
     # Enforce additive required tags that the draw did not already produce.
     if additive:
