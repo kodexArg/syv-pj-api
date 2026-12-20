@@ -69,13 +69,21 @@ def _share(muestra: list[dict[str, str]], categoria: str, *slugs: str) -> float:
     return sum(f[categoria] in slugs for f in muestra) / N
 
 
-@pytest.mark.parametrize("faccion", ["fuerzas_armadas", "ejercito_rojo"])
-def test_hair_is_the_argentine_average_with_a_bit_more_blond_and_red(faccion):
-    muestra = _sample(faccion)
+def test_hair_is_the_argentine_average_with_a_bit_more_blond_and_red():
+    muestra = _sample("ejercito_rojo")
     assert _share(muestra, "pelo", "negro", "castano_oscuro") > 0.5
     assert _share(muestra, "pelo", "negro", "castano_oscuro", "castano", "castano_claro") > 0.85
     assert 0.06 <= _share(muestra, "pelo", "rubio") <= 0.12
     assert 0.01 <= _share(muestra, "pelo", "pelirrojo") <= 0.035
+    assert _share(muestra, "pelo", "canoso") == 0
+
+
+def test_confederacion_has_redheads_above_the_average():
+    # fenotipo_pelo_por_faccion: the Confederación triples red hair on fair skin.
+    muestra = _sample("fuerzas_armadas")
+    assert _share(muestra, "pelo", "negro", "castano_oscuro", "castano", "castano_claro") > 0.80
+    assert 0.06 <= _share(muestra, "pelo", "rubio") <= 0.12
+    assert 0.05 <= _share(muestra, "pelo", "pelirrojo") <= 0.09
     assert _share(muestra, "pelo", "canoso") == 0
 
 
