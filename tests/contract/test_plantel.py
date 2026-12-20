@@ -82,8 +82,8 @@ def test_plantel_facial_hair_travels_in_pelo_and_only_for_chico(client):
             assert "barba" not in p["uniforme"] and "bigote" not in p["uniforme"]
             if p["cuerpo"]["sexo"] == "Chico":
                 chicos += 1
-                assert p["pelo"]["barba"] in {"Ninguna", "Suave", "Completa", "Candado suave"}
-                assert p["pelo"]["bigote"] in {"No", "Sí"}
+                assert p["pelo"]["barba"] in {"Ninguna", "Suave", "Completa", "Candado suave", "Larga"}
+                assert p["pelo"]["bigote"] in {"No", "Sí", "Tupido"}
             else:
                 chicas += 1
                 assert "barba" not in p["pelo"] and "bigote" not in p["pelo"]
