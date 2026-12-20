@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- group: piezas-vestuario
+  priority: medium
+  changes:
+    - chore(submodule): `vendor/syv-pj` a `bd6e0bf` — barba Larga, bigote Tupido, peinados Muy largo y Media melena despeinada; Líder Rojo con las tres piezas
+    - test: Líder con Larga/Tupido/Muy largo y piezas nuevas nunca fuera de su regla; regresión de 40 semillas × 32 puestos contra `main`: cambian el Líder y el peinado de 65/1280 (5 %, por el peso mínimo que `autorizados.gd` exige a los peinados nuevos), nada más; 443 passed, 5 xfailed (Tuf)
 - group: vello-pelirrojos
   priority: medium
   changes:
